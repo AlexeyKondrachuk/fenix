@@ -94,7 +94,7 @@ export default async function Admin({ searchParams }: Props) {
     {!contacts && <BackupDownload />}
     {contacts && <section aria-labelledby="contact-heading">
       <h2 id="contact-heading">Контакты</h2>
-      <p>Пустые поля скрываются на сайте.</p>
+      <p>Если поле электронной почты пустое, сайт показывает адрес специалиста по умолчанию.</p>
       {saved === "1" && <p role="status">Контакты сохранены.</p>}
       {error === "phone" && <p role="alert">Проверьте формат телефонов.</p>}
       {error === "link" && <p role="alert">Вставьте полные ссылки, начинающиеся с https://.</p>}
@@ -105,9 +105,13 @@ export default async function Admin({ searchParams }: Props) {
         </label>)}
         {specialistContacts.map(group => <fieldset key={group.label}><legend>{group.label}</legend>{group.fields.map(({key, label, type}) => <label key={key}>{label}<input type={type} name={key} maxLength={type === "email" ? 254 : 500} defaultValue={contacts[key]} placeholder={type === "email" ? "name@example.ru" : "https://"} /></label>)}</fieldset>)}
         {error === "email" && <p role="alert">{"\u041f\u0440\u043e\u0432\u0435\u0440\u044c\u0442\u0435 email."}</p>}
-        {messengers.map(({ key, label }) => <label key={key}>{label}
-          <input type="url" name={key} maxLength={500} defaultValue={contacts[key]} />
-        </label>)}
+        <fieldset>
+          <legend>Общие ссылки центра</legend>
+          <p>VK и Telegram используются в подвале. В карточках специалистов общая ссылка на VK, Telegram или MAX подставляется, если личная ссылка не указана.</p>
+          {messengers.map(({ key, label }) => <label key={key}>{label}
+            <input type="url" name={key} maxLength={500} defaultValue={contacts[key]} />
+          </label>)}
+        </fieldset>
         <button>Сохранить контакты</button>
       </form>
     </section>}

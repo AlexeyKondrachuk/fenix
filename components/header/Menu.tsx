@@ -2,22 +2,31 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { navigation, standalone } from "../../lib/navigation";
 import { useClickOutside } from "../../hooks/useClockOutside";
 import MenuIcon from "../icons/MenuIcon";
 import HomeIcon from "./HomeIcon";
 import styles from "./Header.module.scss";
 
-const icons = { training: "training", meditations: "meditation", tests: "tests", articles: "articles" } as const;
+const [therapist, child, , training] = navigation;
+const groups = [
+  { label: "Услуги", href: "/uslugi", icon: "services", items: [] },
+  { ...therapist, href: "/psyhoterapevt", icon: "therapist" },
+  { ...child, href: "/detskiy-psiholog", icon: "child" },
+  { ...training, href: "/treningi", icon: "training" },
+] as const;
+const icons = { meditations: "meditation", tests: "tests", articles: "articles" } as const;
 
-export default function Menu() {
+export default function Menu({ services }: { services: ReactNode }) {
   const pathname = usePathname();
   const isActive = (href: string) => pathname === href || (href !== "/" && pathname.startsWith(href + "/"));
   const [open, setOpen] = useState<string | null>(null);
 
   const activeGroup = useRef<HTMLLIElement>(null);
+  const hoverClose = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   useClickOutside(activeGroup, () => setOpen(null));
+  useEffect(() => () => clearTimeout(hoverClose.current), []);
 
   return (
     <nav
@@ -46,33 +55,53 @@ export default function Menu() {
             <HomeIcon />
           </Link>
         </li>
-        {navigation.slice(0, 2).map(({ label, items }, index) => (
+        {groups.map(({ label, href, icon, items }, index) => (
           <li
             key={label}
-            className={styles.menuGroup}
-            data-active={pathname === (index === 0 ? "/psyhoterapevt" : "/detskiy-psiholog") || items.some(item => isActive("href" in item ? item.href : `/sections/${item.slug}`)) || undefined}
+            className={icon === "services" ? `${styles.menuGroup} ${styles.serviceGroup}` : styles.menuGroup}
+            data-active={isActive(href) || (icon !== "services" && items.some(item => isActive("href" in item ? item.href : `/sections/${item.slug}`))) || undefined}
             ref={open === label ? activeGroup : null}
-            onMouseEnter={() => setOpen(label)}
-            onMouseLeave={event => {
-              if (!event.currentTarget.contains(document.activeElement)) {
-                setOpen(current => current === label ? null : current);
+            onPointerEnter={event => {
+              if (event.pointerType !== "mouse") return;
+              clearTimeout(hoverClose.current);
+              setOpen(label);
+            }}
+            onPointerLeave={event => {
+              if (event.pointerType !== "mouse" || event.currentTarget.contains(document.activeElement)) return;
+              const close = () => setOpen(current => current === label ? null : current);
+              if (icon === "services") {
+                clearTimeout(hoverClose.current);
+                hoverClose.current = setTimeout(close, 180);
+              } else {
+                close();
               }
             }}
           >
-            <Link href={index === 0 ? "/psyhoterapevt" : "/detskiy-psiholog"} className={styles.specialistLink} aria-current={pathname === (index === 0 ? "/psyhoterapevt" : "/detskiy-psiholog") ? "page" : undefined} onClick={() => setOpen(null)}><MenuIcon name={index === 0 ? "therapist" : "child"} />{label}</Link>
+            <Link href={href} aria-current={pathname === href ? "page" : isActive(href) ? "location" : undefined} onClick={() => setOpen(null)}><MenuIcon name={icon} />{label}</Link>
             <button
               type="button"
-              aria-label={index === 0 ? "Направления психотерапии" : "Направления детской психологии"}
+              aria-label={`Подразделы: ${label}`}
               aria-expanded={open === label}
               aria-controls={`menu-group-${index}`}
               onClick={event => {
                 const mouseHover = event.detail > 0 && window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+                clearTimeout(hoverClose.current);
                 setOpen(current => current === label && !mouseHover ? null : label);
               }}
             >
               <span className={styles.chevron} aria-hidden="true" />
             </button>
-            <ul
+            {icon === "services" ? <div
+              id={`menu-group-${index}`}
+              className={styles.servicesPanel}
+              hidden={open !== label}
+              onClick={event => {
+                if (event.target instanceof Element && event.target.closest("a")) {
+                  activeGroup.current?.querySelector("button")?.focus({ preventScroll: true });
+                  setOpen(null);
+                }
+              }}
+            >{services}</div> : <ul
               id={`menu-group-${index}`}
               className={styles.dropdown}
               hidden={open !== label}
@@ -88,12 +117,12 @@ export default function Menu() {
                   </Link>
                 </li>
               ))}
-            </ul>
+            </ul>}
           </li>
         ))}
-        {standalone.map(({ label, slug }) => slug !== "contacts" && (
+        {standalone.map(({ label, slug }) => slug !== "contacts" && slug !== "training" && (
           <li key={slug}>
-            <Link aria-current={isActive(slug === "articles" ? "/articles" : slug === "training" ? "/treningi" : `/sections/${slug}`) ? (pathname === "/articles" || slug !== "articles" ? "page" : "location") : undefined} href={slug === "articles" ? "/articles" : slug === "training" ? "/treningi" : `/sections/${slug}`} onClick={() => setOpen(null)}>
+            <Link aria-current={isActive(slug === "articles" ? "/articles" : `/sections/${slug}`) ? (pathname === "/articles" || slug !== "articles" ? "page" : "location") : undefined} href={slug === "articles" ? "/articles" : `/sections/${slug}`} onClick={() => setOpen(null)}>
               <MenuIcon name={icons[slug]} />
               {label}
             </Link>

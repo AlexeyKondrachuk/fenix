@@ -82,6 +82,7 @@
 
 @media (max-width: 48rem) {
   .publicMain { padding-bottom: calc(64px + env(safe-area-inset-bottom, 0px)); }
+  .home :is([id="formats"], [id="booking"]) { scroll-margin-block-start: 6rem; }
 }
 
 @media (min-width: 48.001rem) {

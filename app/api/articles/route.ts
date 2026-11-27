@@ -22,9 +22,17 @@ export async function POST(request: Request) {
       return Response.json({ id });
     }
     const { id, title, blocks, published, categoryId, seoTitle, seoDescription } = body;
+    const articleBlocks: unknown = blocks;
     if (typeof id !== "string" || !articleId.test(id) || typeof title !== "string" ||
-      !Array.isArray(blocks) || !blocks.every(validBlock) || typeof published !== "boolean") {
+      !Array.isArray(articleBlocks) || !articleBlocks.every(validBlock) || typeof published !== "boolean") {
       return error("Проверьте данные статьи.");
+    }
+    const targetIds = [...new Set(articleBlocks.flatMap(block =>
+      block.type === "text" ? (block.links ?? []).map(link => link.articleId) : []))];
+    if (targetIds.includes(id) || (targetIds.length && await db().article.count({
+      where: { id: { in: targetIds }, published: true },
+    }) !== targetIds.length)) {
+      return error("Для ссылок выберите другие опубликованные статьи.");
     }
     if (seoTitle !== undefined && (typeof seoTitle !== "string" || seoTitle.trim().length > seoTitleLimit)) {
       return error(`SEO-заголовок должен быть не длиннее ${seoTitleLimit} символов.`);
@@ -36,12 +44,12 @@ export async function POST(request: Request) {
       !articleId.test(categoryId) || !await db().articleCategory.findUnique({ where: { id: categoryId }, select: { id: true } }))) {
       return error("Выберите существующую категорию.");
     }
-    if (published && (!title.trim() || !blocks.length || blocks.some(block =>
+    if (published && (!title.trim() || !articleBlocks.length || articleBlocks.some(block =>
       block.type === "text" ? !block.text.trim() : !block.files.length))) {
       return error("Укажите название и заполните все блоки перед публикацией.");
     }
     try {
-      await Promise.all(blocks.flatMap(block => block.type === "text" ? [] :
+      await Promise.all(articleBlocks.flatMap(block => block.type === "text" ? [] :
         block.files.map((file: string) => access(join(uploadRoot, id, file)))));
     } catch {
       return error("Один из файлов отсутствует. Загрузите его снова.");
@@ -55,7 +63,7 @@ export async function POST(request: Request) {
     }
     const result = await db().article.updateMany({
       where: { id },
-      data: { title: title.trim(), blocks, published, seoTitle: seoTitle?.trim(), seoDescription: seoDescription?.trim(),
+      data: { title: title.trim(), blocks: articleBlocks, published, seoTitle: seoTitle?.trim(), seoDescription: seoDescription?.trim(),
         ...(categoryId !== undefined ? { categoryId } : {}), ...(slug ? { slug } : {}) },
     });
     return result.count ? Response.json({ id }) : error("Статья не найдена.", 404);

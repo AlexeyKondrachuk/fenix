@@ -7,6 +7,7 @@ import ConcernsSection from "../../../components/psychotherapist/ConcernsSection
 import PricesSection from "../../../components/psychotherapist/PricesSection";
 import CertificatesSection from "../../../components/psychotherapist/CertificatesSection";
 import Reviews from "../../../components/reviews/Reviews";
+import SpecialistServices from "../uslugi/SpecialistServices";
 import styles from "./page.module.scss";
 
 export const dynamic = "force-dynamic";
@@ -17,6 +18,7 @@ export default async function PsychotherapistPage({ searchParams }: { searchPara
   return <main className={styles.main}>
     <Breadcrumbs items={[{ label: "Главная", href: "/" }, { label: "Психотерапевт" }]} />
     <PsychotherapistIntro />
+    <SpecialistServices specialist="adult" />
     <EducationSection />
     <AdvantagesSection />
     <ConcernsSection />

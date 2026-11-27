@@ -78,6 +78,16 @@
   gap: 16px;
   justify-content: space-between;
 }
+.email {
+  display: inline-flex;
+  align-items: center;
+  gap: .5rem;
+  min-height: brand.$touch-min;
+  overflow-wrap: anywhere;
+
+  svg { flex: none; }
+}
+
 .phone {
   font-weight: 700;
   font-size: 20px;
@@ -108,8 +118,8 @@
     border-radius: 12px;
   }
   svg {
-    width: 24px;
-    height: 24px;
+    width: 34px;
+    height: 33px;
   }
 }
 .legal {

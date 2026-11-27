@@ -22,10 +22,10 @@ model SiteContacts {
   childVk String @default("")
   adultMax String @default("")
   adultWhatsapp String @default("")
-  adultEmail String @default("")
+  adultEmail String @default("v.volkov@bk.ru")
   childMax String @default("")
   childWhatsapp String @default("")
-  childEmail String @default("")
+  childEmail String @default("psy63@mail.ru")
 }
 
 model Article {
@@ -105,4 +105,25 @@ model ReviewMedia {
   mimeType String
 
   @@index([reviewId])
+}
+
+model Service {
+  id       String @id @default(uuid())
+  title    String
+  category String
+  kind     String
+  href     String?
+  slug     String? @unique
+  content  String?
+  position Int    @default(0)
+  published Boolean @default(false)
+  summary String @default("")
+  audience String @default("")
+  process String @default("")
+  specialist String @default("")
+  catalogGroup String @default("")
+}
+
+model ServiceAnchor {
+  href String @id
 }

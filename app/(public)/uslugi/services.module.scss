@@ -1,0 +1,195 @@
+@use "../../styles/variables" as brand;
+
+.main {
+  max-width: 1160px;
+  margin-inline: auto;
+  padding: 1.75rem clamp(1rem, 4vw, 2.5rem) 5rem;
+}
+
+
+
+.hero {
+  margin-block: 1.5rem 2rem;
+  padding: clamp(1.5rem, 5vw, 3.75rem);
+  border: 1px solid brand.$sage;
+  border-radius: 1.75rem;
+  background: linear-gradient(125deg, #faf8f0 45%, brand.$sage);
+  color: brand.$green;
+
+  h1 {
+    max-width: 19ch;
+    margin: 0;
+    font-size: clamp(2.125rem, 5.25vw, 4rem);
+    font-weight: 500;
+    letter-spacing: -.035em;
+    overflow-wrap: anywhere;
+  }
+
+  p { max-width: 58ch; margin: 1rem 0 0; }
+}
+
+.category {
+  display: inline-block;
+  margin-block-end: .75rem;
+  font-size: brand.$font-caption;
+  text-underline-offset: .2em;
+}
+
+.navigation {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem;
+  margin-block-end: 2rem;
+
+  a {
+    padding: .55rem 1rem;
+    border: 1px solid brand.$sage;
+    border-radius: 999px;
+    color: brand.$green;
+    font-size: brand.$font-caption;
+    text-decoration: none;
+    &:hover { background: brand.$sage; }
+    &[aria-current] { background: brand.$green; border-color: brand.$green; color: brand.$milk; }
+  }
+}
+
+.group {
+  margin-block-start: 2rem;
+  scroll-margin-block-start: 7rem;
+
+  h2 {
+    display: flex;
+    align-items: center;
+    gap: .75rem;
+    margin: 0 0 1rem;
+    color: brand.$green;
+    font-size: clamp(1.375rem, 3vw, 2rem);
+  }
+}
+
+.icon,
+.arrow {
+  display: grid;
+  place-items: center;
+  flex: 0 0 2.5rem;
+  height: 2.5rem;
+  border-radius: brand.$radius-small;
+  background: brand.$green;
+  color: brand.$milk;
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.subgroup {
+  margin-block-start: .75rem;
+  padding: .5rem 1rem;
+  border: 1px solid brand.$sage;
+  border-radius: brand.$radius-small;
+  color: brand.$green;
+
+  summary {
+    padding-block: .45rem;
+    font-weight: brand.$font-bold;
+    cursor: pointer;
+  }
+
+  &[open] summary { margin-block-end: .5rem; }
+}
+
+.textItems {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+  gap: .75rem 2rem;
+  margin: 0;
+  padding: 1rem 1rem 1rem 2rem;
+  border-radius: brand.$radius-large;
+  background: brand.$sage;
+  color: brand.$green;
+
+  li { scroll-margin-block-start: 7rem; }
+  li:target {
+    border-radius: .375rem;
+    background: brand.$milk;
+    outline: 2px solid rgba(brand.$green, .35);
+    outline-offset: .25rem;
+  }
+}
+
+.subgroupLinks {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li + li { border-block-start: 1px solid brand.$sage; }
+  a {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: .75rem;
+    min-height: brand.$touch-min;
+    padding: .35rem .25rem;
+    text-decoration: none;
+    &:hover { text-decoration: underline; }
+  }
+}
+
+.card,
+.booking {
+  border-radius: brand.$radius-large;
+  background: brand.$sage;
+  color: brand.$green;
+
+  &[data-category="child"] { background: brand.$peach; }
+}
+
+.card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  height: 100%;
+  padding: clamp(1rem, 3vw, 1.5rem);
+  text-decoration: none;
+
+  h3 { margin: 0; font-size: clamp(1.125rem, 2.2vw, 1.5rem); overflow-wrap: anywhere; }
+  p { margin: .5rem 0 0; font-size: brand.$font-caption; }
+  &:hover h3 { text-decoration: underline; text-underline-offset: .15em; }
+}
+
+.arrow {
+  background: rgba(brand.$green, .08);
+  color: brand.$green;
+}
+
+.detail {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(15rem, 20rem);
+  align-items: start;
+  gap: clamp(1.25rem, 5vw, 4rem);
+}
+
+.copy {
+  section + section { margin-block-start: 1.75rem; }
+  h2 { margin: 0; color: brand.$green; font-size: clamp(1.375rem, 2.5vw, 1.75rem); }
+  p { margin: .625rem 0 0; white-space: pre-line; overflow-wrap: anywhere; }
+}
+
+.booking {
+  display: grid;
+  justify-items: start;
+  gap: .875rem;
+  padding: clamp(1.125rem, 3vw, 1.75rem);
+
+  h2, p { margin: 0; }
+}
+
+@media (max-width: 44rem) {
+  .cards, .detail { grid-template-columns: minmax(0, 1fr); }
+}

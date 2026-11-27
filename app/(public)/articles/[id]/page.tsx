@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
-import { cache } from "react";
+import { cache, Fragment } from "react";
 import { articlePath, articleSeo, siteUrl } from "../../../../lib/article-seo";
 import { titleSlug } from "../../../../lib/article-slug";
 import Breadcrumbs from "../../../../components/Breadcrumbs";
 import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
 import ArticlePhotos from "../../../../components/ArticlePhotos";
-import { articleId, mediaUrl, validBlock } from "../../../../lib/articles";
+import { articleId, articleLinkRanges, mediaUrl, validBlock } from "../../../../lib/articles";
 import { db } from "../../../../lib/db";
 import styles from "../articles.module.scss";
 
@@ -43,6 +43,13 @@ export default async function Article({ params }: { params: Promise<{ id: string
     ...(origin ? { mainEntityOfPage: origin + articlePath(article), ...(seo.image ? { image: [origin + seo.image] } : {}) } : {}),
     publisher: { "@type": "Organization", name: "Феникс" } };
   const blocks = Array.isArray(article.blocks) ? article.blocks.filter(validBlock) : [];
+  const targetIds = [...new Set(blocks.flatMap(block =>
+    block.type === "text" ? (block.links ?? []).map(link => link.articleId) : []))];
+  const targets = targetIds.length ? await db().article.findMany({
+    where: { id: { in: targetIds, not: id }, published: true },
+    select: { id: true, slug: true },
+  }) : [];
+  const targetPaths = new Map(targets.map(target => [target.id, articlePath(target)]));
   return <main className={`${styles.main} ${styles.detail}`}>
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData).replace(/</g, "\\u003c") }} />
     <Breadcrumbs items={[{ label: "\u0413\u043b\u0430\u0432\u043d\u0430\u044f", href: "/" }, { label: "\u0421\u0442\u0430\u0442\u044c\u0438", href: "/articles" }, { label: article.title }]} />
@@ -69,7 +76,17 @@ export default async function Article({ params }: { params: Promise<{ id: string
         }
         if (block.type !== "text") return null;
         const Tag = block.heading ? "h2" : "p";
-        return <Tag key={block.id} style={{ fontFamily: block.font, color: block.color, fontSize: block.size, whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>{block.text}</Tag>;
+        const ranges = articleLinkRanges(block.text, block.links ?? []);
+        return <Tag key={block.id} style={{ fontFamily: block.font, color: block.color, fontSize: block.size, whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>
+          {ranges.map(({ start, text, articleId }, index) => {
+            const href = targetPaths.get(articleId);
+            return <Fragment key={start}>
+              {block.text.slice(ranges[index - 1]?.end ?? 0, start)}
+              {href ? <Link className={styles.articleLink} href={href}>{text}</Link> : text}
+            </Fragment>;
+          })}
+          {block.text.slice(ranges.at(-1)?.end ?? 0)}
+        </Tag>;
       })}
     </article>
   </main>;

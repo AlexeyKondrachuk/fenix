@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import styles from "./Header.module.scss";
 
-export default function StickyMenu({ children, contacts }: { children: ReactNode; contacts: ReactNode }) {
+export default function StickyMenu({ children }: { children: ReactNode }) {
   const marker = useRef<HTMLDivElement>(null);
   const [pinned, setPinned] = useState(false);
 
@@ -19,10 +19,7 @@ export default function StickyMenu({ children, contacts }: { children: ReactNode
   return <>
     <div className={styles.stickyMarker} ref={marker} aria-hidden="true" />
     <div className={styles.stickyMenu} data-pinned={pinned}>
-      <div className={styles.capsule}>
-        {children}
-        {pinned && <div className={styles.capsuleContacts}>{contacts}</div>}
-      </div>
+      {children}
     </div>
   </>;
 }

@@ -1,0 +1,162 @@
+@use "../../styles/variables" as brand;
+
+.editor,
+.editorFields,
+.content,
+.panel,
+.links,
+.mediaDetails,
+.deleteForm {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+  min-width: 0;
+}
+
+.editor {
+  max-width: 58rem;
+  margin-block: 1.5rem;
+
+  :is(h2, h3, h4, p, figure) { margin: 0; }
+  h2 { font-size: 1.25rem; }
+  h3 { font-size: 1.125rem; }
+  h4 { font-size: 1rem; }
+  :is(h2, h3, h4) { color: brand.$green; }
+
+  label {
+    display: grid;
+    gap: .375rem;
+    min-width: 0;
+    font-weight: 600;
+    font-size: .9375rem;
+  }
+
+  :is(input, textarea, select, button) {
+    min-height: brand.$touch-min;
+    border: 1px solid #a8b6ab;
+    border-radius: brand.$radius-small;
+    padding: .625rem .75rem;
+    background-color: #fff;
+    color: brand.$graphite;
+    font: inherit;
+  }
+
+  :is(input, textarea, select) {
+    width: 100%;
+    min-width: 0;
+    font-weight: 400;
+  }
+
+  select { cursor: pointer; }
+  textarea { resize: vertical; line-height: 1.5; }
+  input[type="color"] { padding: .375rem; }
+  :is(input, textarea, select, button, summary):focus-visible {
+    outline: 2px solid brand.$green;
+    outline-offset: 2px;
+  }
+
+  button {
+    cursor: pointer;
+    color: brand.$green;
+    font-size: .9375rem;
+    &:hover:enabled { background-color: brand.$sage; }
+    &:disabled { opacity: .5; cursor: default; }
+  }
+
+  .primary {
+    border-color: brand.$green;
+    background-color: brand.$green;
+    color: brand.$milk;
+    &:hover:enabled { background-color: #245545; }
+  }
+
+  .danger {
+    color: #80382e;
+    border-color: #cb9b91;
+    &:hover:enabled { background-color: #fbf0ed; }
+  }
+
+  summary { width: fit-content; cursor: pointer; color: #80382e; }
+  figcaption { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin-top: .5rem; }
+  [role="alert"] { color: #80382e; overflow-wrap: anywhere; }
+}
+
+.editorFields {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  gap: 1.5rem;
+}
+
+.panel,
+.links {
+  padding: clamp(.875rem, 2.5vw, 1.5rem);
+  border: 1px solid #ccd6ca;
+  border-radius: brand.$radius-large;
+  background-color: #fff;
+}
+
+.links {
+  gap: .75rem;
+  background-color: brand.$milk;
+}
+
+.columns,
+.textSettings {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .875rem;
+}
+
+.textSettings { grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(4rem, .45fr); }
+
+.panelHeader,
+.actions,
+.linkList li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .5rem;
+}
+
+.panelHeader,
+.linkList li { justify-content: space-between; }
+
+.status {
+  padding: .25rem .75rem;
+  border-radius: 999px;
+  background-color: brand.$sage;
+  color: brand.$green;
+  font-size: .875rem;
+}
+
+.hint { color: #515e55; font-size: .875rem; }
+
+.linkList {
+  display: grid;
+  gap: .5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    padding: .5rem .75rem;
+    border-radius: brand.$radius-small;
+    background-color: #fff;
+  }
+
+  span { min-width: 0; overflow-wrap: anywhere; }
+}
+
+.mediaDetails { padding-top: 1rem; border-top: 1px solid #ccd6ca; }
+.mediaDetails button,
+.deleteForm button { justify-self: start; }
+.deleteForm { margin-top: .75rem; }
+
+@media (max-width: 46rem) {
+  .textSettings { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 36rem) {
+  .columns { grid-template-columns: minmax(0, 1fr); }
+}

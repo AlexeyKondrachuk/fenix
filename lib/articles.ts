@@ -10,10 +10,39 @@ export const articleId = /^[0-9a-f-]{36}$/;
 export const mediaName = /^[0-9a-f-]{36}\.(jpg|png|webp|gif|mp4|webm)$/;
 export const mediaTextLimit = 1000;
 export type ArticleMediaDetails = Record<string, { alt?: string; title?: string; description?: string }>;
+export type ArticleLink = { text: string; articleId: string };
+
+export function articleLinkRanges(text: string, links: ArticleLink[]) {
+  return links.map(link => {
+    const start = text.indexOf(link.text);
+    return { ...link, start, end: start + link.text.length };
+  }).sort((first, second) => first.start - second.start);
+}
 
 export type Block =
-  | { id: string; type: "text"; text: string; heading: boolean; font: string; color: string; size: number }
+  | { id: string; type: "text"; text: string; heading: boolean; font: string; color: string; size: number; links?: ArticleLink[] }
   | { id: string; type: "photo" | "video"; files: string[]; details?: ArticleMediaDetails };
+
+const authorLabel = /^автор(?:\s+статьи)?\s*[:—–-]\s*(.+)$/iu;
+const specialistByline = /^(?:Волков\s+Виталий\s+Владимирович|Виталий\s+(?:Владимирович\s+)?Волков|Волкова\s+Алла\s+Владимировна|Алла\s+(?:Владимировна\s+)?Волкова)$/iu;
+
+export function articleByline(blocks: Block[]) {
+  const lines = blocks.flatMap(block => block.type === "text" ? block.text.split(/\r?\n/).map(line => line.trim()).filter(Boolean) : []);
+  const labelled = lines.map(line => authorLabel.exec(line)?.[1].trim()).find(name => name && name.length <= 160);
+  return labelled ?? [lines[0], lines.at(-1)].find(line => line && specialistByline.test(line));
+}
+
+export function articleExcerpt(blocks: Block[], author?: string) {
+  for (const block of blocks) {
+    if (block.type !== "text" || block.heading) continue;
+    const text = block.text.split(/\r?\n/).filter(line => {
+      const trimmed = line.trim();
+      return !author || (trimmed !== author && authorLabel.exec(trimmed)?.[1].trim() !== author);
+    }).join("\n").trim();
+    if (text) return text;
+  }
+  return "";
+}
 
 export function validBlock(value: unknown): value is Block {
   if (!value || typeof value !== "object") return false;
@@ -22,7 +51,12 @@ export function validBlock(value: unknown): value is Block {
   if (block.type === "text") {
     return typeof block.text === "string" && typeof block.heading === "boolean" &&
       fonts.includes(block.font) && /^#[0-9a-f]{6}$/i.test(block.color) &&
-      Number.isInteger(block.size) && block.size >= 12 && block.size <= 96;
+      Number.isInteger(block.size) && block.size >= 12 && block.size <= 96 &&
+      (block.links === undefined || (Array.isArray(block.links) && block.links.every(link =>
+        link && typeof link.text === "string" && link.text.trim() && link.text === link.text.trim() &&
+        typeof link.articleId === "string" && articleId.test(link.articleId)) &&
+        articleLinkRanges(block.text, block.links).every((range, index, ranges) =>
+          range.start >= (ranges[index - 1]?.end ?? 0))));
   }
   return (block.type === "photo" || block.type === "video") && Array.isArray(block.files) &&
     (block.type === "photo" || block.files.length <= 1) && block.files.every(file =>

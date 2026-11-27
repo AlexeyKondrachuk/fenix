@@ -3,19 +3,20 @@ import { getContacts } from "../../lib/site";
 import styles from "./Footer.module.scss";
 import MenuIcon from "../icons/MenuIcon";
 import PhoneIcon from "../icons/PhoneIcon";
+import SocialIcon from "../icons/SocialIcon";
 
 function SocialLinks({ telegram, vk }: { telegram: string; vk: string }) {
   return <div className={styles.socials}>
-    {telegram && <a href={telegram} aria-label="Telegram"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m21 3-4 18-6-5-3 3 1-6 9-7-11 6-5-2Z" /></svg></a>}
-    {vk && <a href={vk} aria-label="ВКонтакте"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 6c1 8 5 12 10 12V6m0 8c3 0 5-4 8-8m-8 7c4 0 6 3 8 5" /></svg></a>}
+    {telegram && <a href={telegram} aria-label="Telegram"><SocialIcon name="telegram" /></a>}
+    {vk && <a href={vk} aria-label="ВКонтакте"><SocialIcon name="vk" /></a>}
   </div>;
 }
 
 export default async function Footer() {
   const contacts = await getContacts();
   const specialists = [
-    { name: "Волков Виталий Владимирович", role: "Врач-психотерапевт, директор", phone: contacts.adultPhone, href: "/sections/individual-therapy" },
-    { name: "Волкова Алла Владимировна", role: "Детский нейропсихолог", phone: contacts.childPhone, href: "/detskiy-psiholog" },
+    { name: "Волков Виталий Владимирович", role: "Врач-психотерапевт, директор", phone: contacts.adultPhone, email: contacts.adultEmail, href: "/sections/individual-therapy" },
+    { name: "Волкова Алла Владимировна", role: "Детский нейропсихолог", phone: contacts.childPhone, email: contacts.childEmail, href: "/detskiy-psiholog" },
   ];
   return <footer className={styles.footer}>
     <div className={styles.columns}>
@@ -37,6 +38,10 @@ export default async function Footer() {
         {specialists.map(person => <div className={styles.person} key={person.href}>
           <h3><Link href={person.href}>{person.name}</Link></h3><p>{person.role}</p>
           <div className={styles.contactRow}>{person.phone ? <a className={styles.phone} href={`tel:${person.phone.replace(/[^+\d]/g, "")}`}><span className={styles.phoneIcon}><PhoneIcon /></span>{person.phone}</a> : <span>Телефон уточняется</span>}<SocialLinks telegram={contacts.telegram} vk={contacts.vk} /></div>
+          <a className={styles.email} href={`mailto:${person.email}`}>
+            <SocialIcon name="email" />
+            <span>{person.email}</span>
+          </a>
         </div>)}
       </section>
     </div>

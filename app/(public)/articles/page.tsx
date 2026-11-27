@@ -2,7 +2,8 @@ import { articlePath, siteUrl } from "../../../lib/article-seo";
 import Breadcrumbs from "../../../components/Breadcrumbs";
 import Link from "next/link";
 import { db } from "../../../lib/db";
-import { mediaUrl, validBlock } from "../../../lib/articles";
+import { getPageAnchors } from "../../../lib/page-anchors";
+import { articleByline, articleExcerpt, mediaUrl, validBlock } from "../../../lib/articles";
 import ProfileIcon, { type ProfileIconName } from "../../../components/icons/ProfileIcon";
 import styles from "./articles.module.scss";
 
@@ -24,7 +25,7 @@ export default async function Articles({ searchParams }: { searchParams: Promise
   const database = db();
   const categories = await database.articleCategory.findMany({ orderBy: { name: "asc" } });
   const selected = categories.find(item => item.id === category);
-  const [articles, recent] = await Promise.all([
+  const [articles, recent, anchors] = await Promise.all([
     database.article.findMany({
       where: { published: true, ...(selected ? { categoryId: selected.id } : {}) },
       select: { id: true, slug: true, title: true, blocks: true, category: { select: { name: true } } },
@@ -34,6 +35,7 @@ export default async function Articles({ searchParams }: { searchParams: Promise
       where: { published: true }, select: { id: true, slug: true, title: true },
       orderBy: { updatedAt: "desc" }, take: 4,
     }),
+    getPageAnchors("/articles"),
   ]);
 
   return <main className={`${styles.main} ${styles.catalog}`}>
@@ -42,7 +44,8 @@ export default async function Articles({ searchParams }: { searchParams: Promise
       <h1>Статьи</h1>
       <p>Материалы о психическом здоровье, психотерапии и личностном развитии.</p>
     </header>
-    <nav aria-label="Категории статей" className={styles.categories}>
+    <nav id={anchors.has("article-categories") ? "article-categories" : undefined}
+      aria-label="Категории статей" className={styles.categories}>
       <Link href="/articles" aria-current={!selected ? "page" : undefined}>Все статьи</Link>
       {categories.map(item => <Link key={item.id} href={`/articles?category=${item.id}`} aria-current={selected?.id === item.id ? "page" : undefined}>
         <ProfileIcon name={Object.hasOwn(categoryIcons, item.name) ? categoryIcons[item.name] : "certificate"} /><span>{item.name}</span>
@@ -52,9 +55,9 @@ export default async function Articles({ searchParams }: { searchParams: Promise
       <div className={styles.articleList}>
         {articles.map(article => {
           const blocks = Array.isArray(article.blocks) ? article.blocks.filter(validBlock) : [];
+          const author = articleByline(blocks);
           const photo = blocks.find(block => block.type === "photo" && block.files.length);
-          const text = blocks.find(block => block.type === "text" && !block.heading);
-          const excerpt = text?.type === "text" ? text.text.trim() : "";
+          const excerpt = articleExcerpt(blocks, author);
           return <article className={styles.story} key={article.id}>
             <Link href={articlePath(article)} className={styles.storyCover} aria-label={article.title}>
               {photo?.type === "photo" ? <img src={mediaUrl(article.id, photo.files[0])} alt="" loading="lazy" /> : <ProfileIcon name="sprout" />}
@@ -62,6 +65,7 @@ export default async function Articles({ searchParams }: { searchParams: Promise
             <div className={styles.storyBody}>
               {article.category && <span className={styles.categoryLabel}>{article.category.name}</span>}
               <h2><Link href={articlePath(article)}>{article.title}</Link></h2>
+              {author && <p className={styles.byline}>Автор — {author}</p>}
               {excerpt && <p>{excerpt.length > 200 ? `${excerpt.slice(0, 197).trimEnd()}…` : excerpt}</p>}
               <Link className={styles.readStory} href={articlePath(article)} aria-label={`Читать статью «${article.title}»`}>Читать статью <span aria-hidden="true">→</span></Link>
             </div>

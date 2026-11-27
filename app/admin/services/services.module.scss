@@ -1,0 +1,42 @@
+@use "../../styles/variables" as brand;
+
+.editor {
+  [hidden] { display: none; }
+
+  select {
+    min-height: brand.$control-min;
+    padding: .5rem 1rem;
+    border: 1px solid brand.$green;
+    border-radius: brand.$radius-small;
+    font: inherit;
+  }
+
+  fieldset {
+    display: grid;
+    gap: 1rem;
+    margin: 0;
+    border: 1px solid brand.$sage;
+    border-radius: brand.$radius-small;
+  }
+}
+
+.editor .publish {
+  display: flex;
+  align-items: center;
+  gap: .625rem;
+}
+
+.groups {
+  display: grid;
+  gap: 1rem;
+  margin-block-start: 1.5rem;
+
+  section {
+    padding: 1rem;
+    border-radius: brand.$radius-small;
+    background: brand.$sage;
+  }
+
+  h2 { margin-block-start: 0; }
+  li span { display: block; font-size: .875rem; }
+}

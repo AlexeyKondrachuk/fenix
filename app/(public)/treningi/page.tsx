@@ -5,6 +5,7 @@ import TrainingIcon from "../../../components/icons/TrainingIcon";
 import TrainingCard from "../../../components/trainings/TrainingCard";
 import TrainingContact from "../../../components/trainings/TrainingContact";
 import { getTrainings } from "../../../lib/trainings";
+import { upcomingTrainings } from "../../../lib/trainings-data";
 import styles from "../../../components/trainings/trainings.module.scss";
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Психологические тренинги — Феникс", description: "Расписание психотерапевтических групп и тренингов центра «Феникс». Программы, даты, стоимость и условия участия." };
@@ -13,7 +14,7 @@ const benefits = [
   { icon: "shield" as const, text: "Поддержка и безопасная среда" }, { icon: "leaf" as const, text: "Осознанность, ресурсы и изменения" },
 ];
 export default async function TrainingsPage() {
-  const trainings = await getTrainings();
+  const trainings = upcomingTrainings(await getTrainings());
   const years = [...new Set(trainings.flatMap(t => t.dates.flatMap(d => [d.start.slice(0, 4), d.end.slice(0, 4)])))].sort();
   const period = years.length ? years[0] === years[years.length - 1] ? ` на ${years[0]} год` : ` на ${years[0]}–${years[years.length - 1]} гг.` : "";
   return <main className={styles.main}>

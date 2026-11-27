@@ -1,6 +1,7 @@
 import Link from "next/link";
 import styles from "../site.module.scss";
 import { specialists } from "../../lib/hero";
+import { getPageAnchors } from "../../lib/page-anchors";
 import SpecialistPhoto from "../../components/SpecialistPhoto";
 import ActionLink from "../../components/ActionLink";
 import ProfileIcon, { type ProfileIconName } from "../../components/icons/ProfileIcon";
@@ -51,7 +52,7 @@ const specialistCards = [
 }[];
 
 export default async function Home({ searchParams }: { searchParams: Promise<{ reviewPage?: string | string[] }> }) {
-  const { reviewPage } = await searchParams;
+  const [{ reviewPage }, anchors] = await Promise.all([searchParams, getPageAnchors("/")]);
   return <>
     <main className={`${styles.publicMain} ${styles.home}`}>
       <header className={styles.hero}>
@@ -125,7 +126,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ r
           <path d="M0 0H1120V10C1082 10 1080 46 1014 51C950 56 920 38 850 36C773 33 725 55 639 54C536 53 498 31 425 33C353 35 324 50 251 46C173 42 132 16 78 18C41 19 23 28 0 27Z" />
         </svg>
       </section>
-      <section className={styles.content}>
+      <section id={anchors.has("formats") ? "formats" : undefined} className={styles.content}>
         <h2>Форматы работы</h2>
         <ul className={`${styles.cards} ${styles.formats}`}>
           {formats.map(({ title, href, description }) => (
@@ -137,7 +138,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ r
         </ul>
       </section>
       <Reviews className={styles.content} requestedPage={reviewPage} />
-      <section className={styles.content}>
+      <section id={anchors.has("booking") ? "booking" : undefined} className={styles.content}>
         <div className={styles.booking}>
           <div>
             <h2>Запись на первую встречу</h2>

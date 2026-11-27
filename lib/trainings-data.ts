@@ -10,6 +10,20 @@ export type TrainingData = {
   seoTitle?: string; seoDescription?: string;
 };
 export type Training = TrainingData & { id: string };
+const scheduleDateFormat = new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Samara" });
+
+export function trainingScheduleDate(now = new Date()) {
+  return scheduleDateFormat.format(now);
+}
+
+export function upcomingTrainings(trainings: Training[], today = trainingScheduleDate()) {
+  return trainings.flatMap(training => {
+    if (!training.dates.length) return [training];
+    const dates = training.dates.filter(date => date.start > today);
+    return dates.length ? [{ ...training, dates }] : [];
+  });
+}
+
 export const trainingSlug = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 export const trainingPhoto = /^[a-f0-9-]{36}\.jpg$/;
 export const trainingId = /^[a-f0-9-]{36}$/;

@@ -5,7 +5,7 @@ $sage: #e7ebdd;
 $peach: #f5dfcf;
 $graphite: #26342e;
 
-$font-family: Arial, Helvetica, sans-serif;
+$font-family: var(--font-manrope, Arial), Helvetica, sans-serif;
 $font-regular: 400;
 $font-bold: 700;
 $font-hero: clamp(2rem, 6vw, 4rem);

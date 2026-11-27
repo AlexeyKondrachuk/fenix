@@ -1,0 +1,81 @@
+@use "../../styles/variables" as brand;
+
+.main {
+  max-width: 58rem;
+  margin-inline: auto;
+  padding: 1.75rem clamp(1rem, 4vw, 2.5rem) 6rem;
+  color: brand.$green;
+
+  h1 { margin-block: 1.5rem 1rem; font-size: brand.$font-section; }
+  mark { border-radius: .2em; background: #f8ebc6; color: inherit; }
+}
+
+.form {
+  display: flex;
+  align-items: center;
+  gap: .375rem;
+  padding: .25rem;
+  border: 1px solid brand.$sage;
+  border-radius: 999px;
+  background: #faf8f0;
+
+  &:focus-within { border-color: brand.$green; }
+  input {
+    flex: 1;
+    min-width: 0;
+    min-height: brand.$touch-min;
+    padding-inline: .875rem .25rem;
+    border: 0;
+    outline: none;
+    background: transparent;
+    color: inherit;
+  }
+  button {
+    min-height: brand.$touch-min;
+    padding-inline: clamp(.875rem, 3vw, 1.5rem);
+    border: 0;
+    border-radius: 999px;
+    background: brand.$green;
+    color: brand.$milk;
+    cursor: pointer;
+    &:hover { background: brand.$graphite; }
+  }
+}
+
+.count { margin-block: 1.25rem; font-size: brand.$font-caption; }
+
+.results {
+  display: grid;
+  gap: .75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    padding: clamp(.875rem, 3vw, 1.5rem);
+    border: 1px solid brand.$sage;
+    border-radius: brand.$radius-large;
+    background: #faf8f0;
+    overflow-wrap: anywhere;
+  }
+  h2 { margin: .5rem 0 0; font-size: clamp(1.125rem, 2.5vw, 1.5rem); }
+  h2 a { text-decoration: none; &:hover { text-decoration: underline; } }
+  p { margin: .5rem 0 0; font-size: brand.$font-caption; }
+}
+
+.category {
+  display: inline-block;
+  padding: .2rem .625rem;
+  border-radius: 999px;
+  background: brand.$sage;
+  font-size: .8125rem;
+}
+
+.pages {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .5rem 1rem;
+  margin-block-start: 1.25rem;
+  font-size: brand.$font-caption;
+}

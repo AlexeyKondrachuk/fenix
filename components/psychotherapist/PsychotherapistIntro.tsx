@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { getContacts } from "../../lib/site";
+import { getContacts, getSpecialistChannels } from "../../lib/site";
 import { getExperience } from "../../lib/experience";
 import { specialists } from "../../lib/hero";
 import SpecialistPhoto from "../SpecialistPhoto";
@@ -24,24 +24,23 @@ const values: { icon: ProfileIconName; text: string }[] = [
 
 export default async function PsychotherapistIntro() {
   const contacts = await getContacts();
-  const vk = contacts.adultVk || contacts.vk;
-  const telegram = contacts.adultTelegram || contacts.telegram;
+  const channels = getSpecialistChannels(contacts, "adult");
   return <section className={styles.intro} aria-labelledby="therapist-greeting">
     <aside className={styles.card} aria-label="О специалисте">
       <div className={styles.portrait}><SpecialistPhoto role="adult" alt={specialists.adult.fullName} /></div>
       <div className={styles.cardBody}>
       <h2>{specialists.adult.fullName}</h2><span className={styles.divider} aria-hidden="true" />
       <ul className={styles.qualifications}>{qualifications.map(item => <li key={item.icon}><ProfileIcon name={item.icon} /><span>{item.text}</span></li>)}</ul>
-      {(contacts.adultPhone || contacts.adultEmail || vk || telegram) && <div className={styles.contacts}>
+      <div className={styles.contacts}>
         <div className={styles.direct}>
           {contacts.adultPhone && <a className={styles.phone} href={`tel:${contacts.adultPhone.replace(/[^+\d]/g, "")}`}><PhoneIcon badge /><span>{contacts.adultPhone}</span></a>}
-          {contacts.adultEmail && <a href={`mailto:${contacts.adultEmail}`}><ProfileIcon name="email" />{contacts.adultEmail}</a>}
+          <a href={`mailto:${contacts.adultEmail}`}><SocialIcon name="email" />{contacts.adultEmail}</a>
         </div>
-        {(vk || telegram) && <div className={styles.socials}>
-          {vk && <a href={vk} aria-label={contacts.adultVk ? "ВКонтакте: Волков Виталий Владимирович" : "ВКонтакте центра «Феникс»"}><SocialIcon name="vk" /></a>}
-          {telegram && <a href={telegram} aria-label={contacts.adultTelegram ? "Telegram: Волков Виталий Владимирович" : "Telegram центра «Феникс»"}><SocialIcon name="telegram" /></a>}
+        {channels.length > 0 && <div className={styles.socials}>
+          {channels.map(({ key, label, href, shared }) => <a key={key} href={href}
+            aria-label={shared ? `${label} — контакт центра` : label}><SocialIcon name={key} /></a>)}
         </div>}
-      </div>}
+      </div>
       </div>
     </aside>
     <div className={styles.copy}>

@@ -14,6 +14,11 @@ export default async function AdminArticles({ searchParams }: { searchParams: Pr
   const { id, categoryError, categorySaved, deleted } = await searchParams;
   const categories = await db().articleCategory.findMany({ orderBy: { name: "asc" } });
   const article = id && articleId.test(id) ? await db().article.findUnique({ where: { id } }) : null;
+  const linkTargets = article ? await db().article.findMany({
+    where: { published: true, id: { not: article.id } },
+    select: { id: true, title: true },
+    orderBy: [{ title: "asc" }, { id: "asc" }],
+  }) : [];
   const articles = id ? [] : await db().article.findMany({
     select: { id: true, title: true, published: true, category: { select: { name: true } } }, orderBy: { updatedAt: "desc" },
   });
@@ -21,7 +26,7 @@ export default async function AdminArticles({ searchParams }: { searchParams: Pr
     <h1>{id ? "Редактирование статьи" : "Статьи"}</h1>
     {!id && deleted === "1" && <p role="status">Статья удалена.</p>}
     {id && <Link href="/admin/articles">← Статьи и категории</Link>}
-    {article ? <ArticleEditor key={article.id} id={article.id} categories={categories} initial={{
+    {article ? <ArticleEditor key={article.id} id={article.id} categories={categories} linkTargets={linkTargets} initial={{
       title: article.title, published: article.published, categoryId: article.categoryId,
       seoTitle: article.seoTitle, seoDescription: article.seoDescription,
       blocks: Array.isArray(article.blocks) ? article.blocks.filter(validBlock) : [],

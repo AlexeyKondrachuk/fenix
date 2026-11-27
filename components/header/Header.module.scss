@@ -13,7 +13,7 @@
 }
 .tagline {
   margin: 0;
-  padding: brand.$space brand.$space * 2;
+  padding: brand.$space brand.$space * 2 0;
   border-radius: brand.$radius-large;
   background: brand.$sage;
   text-align: center;
@@ -24,17 +24,16 @@
   flex-wrap: wrap;
   align-items: center;
   gap: brand.$space * 3;
-  padding-top: brand.$space * 2;
 }
 .logo {
-  display: inline-grid;
-  line-height: brand.$leading-heading;
-  text-decoration: none;
-  font-size: brand.$font-caption;
+  display: block;
+  width: clamp(15rem, 25vw, 21rem);
+  max-width: 100%;
 }
-.wordmark {
-  font-size: clamp(1.75rem, 4vw, 2.5rem);
-  font-weight: brand.$font-bold;
+.logoImage {
+  display: block;
+  width: 100%;
+  height: auto;
 }
 .description {
   margin: 0;
@@ -168,7 +167,6 @@
 .mobileMenu {
   display: none;
 }
-.searchPanel,
 .mobileCall .phoneList {
   position: absolute;
   z-index: 3;
@@ -179,18 +177,97 @@
   border-radius: brand.$radius-small;
   background: brand.$milk;
 }
-.searchPanel input {
-  display: block;
-  width: 100%;
-  min-height: brand.$touch-min;
-  margin-top: brand.$space;
+.searchPanel {
+  position: absolute;
+  z-index: 20;
+  inset: calc(100% + .625rem) 0 auto auto;
+  width: min(24rem, calc(100vw - 1.5rem));
+  color: brand.$green;
+  font-size: .9375rem;
+  font-weight: brand.$font-regular;
 }
-.searchPanel ul {
-  margin-bottom: 0;
-  padding-left: 1.25rem;
+
+.searchField,
+.searchResults {
+  border: 1px solid brand.$sage;
+  background: brand.$milk;
+  box-shadow: 0 8px 24px rgba(brand.$green, .14);
 }
-.searchPanel li + li {
-  margin-top: brand.$space;
+
+.searchField {
+  display: flex;
+  align-items: center;
+  gap: .625rem;
+  min-height: brand.$control-min;
+  padding-inline: 1rem;
+  border-radius: 999px;
+  cursor: text;
+
+  &:focus-within { border-color: brand.$green; }
+  svg { flex: none; }
+  input {
+    flex: 1;
+    min-width: 0;
+    min-height: brand.$touch-min;
+    padding: 0;
+    border: 0;
+    outline: none;
+    background: transparent;
+    color: inherit;
+    &::placeholder { color: rgba(brand.$green, .72); }
+  }
+}
+
+.searchResults {
+  display: grid;
+  margin: .5rem 0 0;
+  padding: .5rem;
+  border-radius: brand.$radius-large;
+
+  a {
+    display: flex;
+    align-items: center;
+    min-height: brand.$touch-min;
+    padding: .375rem .65rem;
+    border-radius: brand.$radius-small;
+    text-decoration: none;
+    &:hover, &:focus-visible { background: brand.$sage; }
+  }
+}
+
+.searchMatches {
+  max-height: min(15rem, 45dvh);
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  list-style: none;
+
+  a {
+    display: grid;
+    align-content: center;
+    gap: .125rem;
+    overflow-wrap: anywhere;
+  }
+
+  small {
+    overflow: hidden;
+    color: brand.$graphite;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
+.searchStatus { margin: 0; padding: .5rem .65rem; }
+
+.searchResults .fullSearchLink {
+  justify-content: space-between;
+  font-weight: brand.$font-bold;
+}
+
+:is(.searchMatches, .searchStatus) + .fullSearchLink {
+  margin-block-start: .375rem;
+  border-block-start: 1px solid brand.$sage;
 }
 
 @media (max-width: 48rem) {
@@ -219,7 +296,6 @@
   .mobileCall {
     display: block;
   }
-  .searchPanel,
   .mobileCall .phoneList,
   .messengers ul {
     inset-inline: 0 auto;
@@ -247,30 +323,6 @@
   }
 }
 
-.logo {
-  display: inline-flex;
-  align-items: center;
-  gap: brand.$space * 1.5;
-  white-space: nowrap;
-}
-.logoMark {
-  display: grid;
-  place-items: center;
-  width: clamp(3rem, 6vw, 4.5rem);
-  aspect-ratio: 1;
-  border: 1px solid currentColor;
-  border-radius: 50%;
-  font-family: Georgia, serif;
-  font-size: 1.5rem;
-}
-.logoText {
-  display: grid;
-}
-.wordmark {
-  font-family: Georgia, serif;
-  font-size: clamp(1.5rem, 3vw, 2rem);
-  font-weight: brand.$font-regular;
-}
 .tagline {
   display: flex;
   align-items: center;
@@ -307,19 +359,13 @@
   display: flex;
   align-items: center;
 }
-.menuList .specialistLink {
-  gap: 0.45em;
-  white-space: nowrap;
-  text-decoration: none;
-}
 .mobileSpecialistLink {
   display: grid;
   place-items: center;
   text-align: center;
   min-height: 44px;
-  padding: 10px 8px;
-  font-size: clamp(12px, 3.2vw, 16px);
-  border-radius: 24px;
+  padding: .25rem .125rem;
+  border-radius: .75rem;
   text-decoration: none;
 }
 .mobileSpecialistLink[aria-current] {
@@ -333,10 +379,7 @@
   cursor: pointer;
   font: inherit;
 }
-.menuGroup > button:hover,
-.menuGroup > button[aria-expanded="true"] {
-  text-decoration: underline;
-}
+.menuGroup > button:focus-visible { outline-offset: -2px; }
 .menuGroup .chevron {
   display: block;
   padding: 0;
@@ -367,11 +410,14 @@
   display: flex;
   min-height: 2rem;
   border-radius: 0.35rem;
+  text-decoration: none;
 }
 .dropdown a:hover,
 .dropdown a:focus-visible {
   background: brand.$sage;
+  text-decoration: none;
 }
+.dropdown a:focus-visible { outline-offset: -2px; }
 
 @media (min-width: 48.001rem) {
   .identity {
@@ -426,66 +472,7 @@
   position: sticky;
   top: 12px;
   z-index: 10;
-  height: 44px;
 }
-.stickyMenu[data-pinned="true"] .capsule {
-  display: grid;
-  gap: brand.$space;
-  width: min(70rem, calc(100% - 2rem));
-  margin-inline: auto;
-}
-.stickyMenu[data-pinned="true"] .menu,
-.capsuleContacts {
-  border-radius: 24px;
-  background: brand.$green;
-  box-shadow: 0 6px 20px rgb(38 52 46 / 14%);
-}
-.capsuleContacts {
-  position: relative;
-  z-index: 1;
-  justify-self: end;
-}
-.capsuleContacts:empty {
-  display: none;
-}
-
-@supports (backdrop-filter: blur(12px)) {
-  .stickyMenu[data-pinned="true"] .menu,
-  .capsuleContacts {
-    background: rgb(36 72 61 / 90%);
-    backdrop-filter: blur(12px) saturate(120%);
-  }
-}
-.capsuleContacts > .contacts {
-  justify-content: center;
-  padding: brand.$space brand.$space * 2;
-  color: brand.$milk;
-}
-.capsuleContacts .desktopPhones,
-.capsuleContacts .actions {
-  border: 0;
-  padding: 0;
-}
-.capsuleContacts .phoneList {
-  display: flex;
-  align-items: center;
-  gap: brand.$space * 2;
-}
-.capsuleContacts .phoneList li + li {
-  margin: 0;
-}
-.capsuleContacts .phoneList small {
-  font-size: 0.75rem;
-}
-.capsuleContacts .actions summary {
-  background: brand.$sage;
-  color: brand.$green;
-}
-.capsuleContacts .messengers ul {
-  z-index: 6;
-  color: brand.$green;
-}
-
 @media (max-width: 48rem) {
   .stickyMarker,
   .stickyMenu {
@@ -511,21 +498,6 @@
   background: #faf8f0;
 }
 
-.neurons {
-  position: absolute;
-  z-index: -1;
-  inset-block-start: 0;
-  inset-inline-start: 50%;
-  transform: translateX(-50%);
-  width: min(100%, 96rem);
-  height: auto;
-  pointer-events: none;
-  top: -25px;
-}
-
-:global(html[data-reading-mode]) .neurons {
-  display: none;
-}
 .header .inner {
   max-width: 96rem;
   padding-block: 0.6rem 0.85rem;
@@ -535,62 +507,9 @@
   font-size: clamp(0.875rem, 1.35vw, 1.2rem);
   font-weight: brand.$font-bold;
 }
-.header .identity {
-  padding-top: 0.6rem;
-}
-.phoenix {
-  width: clamp(3rem, 5.5vw, 5.25rem);
-  height: auto;
-  mix-blend-mode: multiply;
-}
-.logoText {
-  gap: 0.35rem;
-}
-.logoText > span:last-child {
-  text-transform: uppercase;
-  letter-spacing: 0.075em;
-  font-weight: brand.$font-bold;
-  font-size: clamp(0.625rem, 1.15vw, 0.875rem);
-}
-.header .wordmark {
-  font-size: clamp(1.5rem, 3vw, 2.65rem);
-}
-.location strong {
-  font-size: clamp(1.2rem, 2.3vw, 1.65rem);
-}
-.location ul {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  padding: 0;
-  margin: 0.65rem 0 0;
-  list-style: none;
-  font-size: brand.$font-caption;
-}
-.location li {
-  padding: 0.3rem 0.75rem;
-  border-radius: 99px;
-  background: brand.$sage;
-}
-.location li + li {
-  background: #fce9b8;
-}
-.stickyMenu[data-pinned="false"] .menu {
-  width: calc(100% - 2rem);
-  max-width: 96rem;
-  margin-inline: auto;
-  border-radius: brand.$radius-large;
-}
-.stickyMenu[data-pinned="false"] .menuList {
-  max-width: none;
-}
 @media (min-width: 60rem) {
   .header .identity {
     grid-template-columns: auto minmax(8rem, 1fr) auto;
-  }
-  .header .location {
-    padding-inline-start: 1rem;
-    border-inline-start: 1px solid rgb(36 72 61 / 40%);
   }
   .header .desktopPhones {
     font-size: clamp(0.875rem, 1.5vw, 1.125rem);
@@ -604,36 +523,160 @@
 
 .fullContacts .actions summary {
   display: flex;
+  align-items: center;
   justify-content: center;
   gap: 0.5rem;
   padding-inline: 0.85rem;
 }
-.fullContacts .search summary,
-.readingMode {
-  border: 1px solid rgb(36 72 61 / 35%);
-  background: brand.$milk;
-  color: brand.$green;
+
+.fullContacts .search summary {
+  border: 1px solid brand.$sage;
+  border-radius: 999px;
+  background: linear-gradient(brand.$green, brand.$graphite);
+  color: brand.$milk;
+  box-shadow: 0 3px 8px rgba(brand.$green, .18);
+  font-weight: brand.$font-bold;
+  transition: box-shadow .15s ease, border-color .15s ease;
+}
+.searchText {
+  border-inline-start: 1px solid rgba(brand.$milk, .45);
+  padding-inline-start: .5rem;
 }
 .readingMode {
   display: grid;
   place-items: center;
-  min-width: brand.$touch-min;
+  width: brand.$touch-min;
   min-height: brand.$touch-min;
-  border-radius: 99px;
+  padding: 0;
+  border: 2px solid brand.$peach;
+  border-radius: 50%;
+  background: brand.$milk;
+  color: brand.$green;
+  box-shadow: 0 3px 8px rgba(brand.$green, .16);
   cursor: pointer;
+  transition: background-color .15s ease, box-shadow .15s ease;
 }
 .readingMode[aria-pressed="true"] {
   background: brand.$green;
   color: brand.$milk;
 }
-@media (min-width: 60rem) {
+@media (hover: hover) {
+  .fullContacts .search summary:hover {
+    background: brand.$green;
+    border-color: brand.$peach;
+    box-shadow: 0 5px 12px rgba(brand.$green, .25);
+  }
+
+  .readingMode:hover {
+    background: brand.$sage;
+    box-shadow: 0 5px 12px rgba(brand.$green, .25);
+  }
+
+  .readingMode[aria-pressed="true"]:hover { background: brand.$graphite; }
+}
+@media (width > 48rem) {
+  .header .identity {
+    --control-gap: clamp(1.125rem, 2.6vw, 2.25rem);
+    column-gap: var(--control-gap);
+  }
+  .fullContacts .actions summary,
+  .fullContacts .readingMode {
+    height: brand.$control-max;
+  }
+  .fullContacts .actions summary {
+    font-size: clamp(.8125rem, 1.35vw, 1.125rem);
+  }
+  .fullContacts .actions > :first-child > summary {
+    min-width: clamp(11.5rem, 17.5vw, 17.5rem);
+  }
+  .fullContacts .search summary {
+    min-width: clamp(7.75rem, 11vw, 11.5rem);
+  }
+  .fullContacts .search summary > svg {
+    flex: none;
+    width: 32px;
+    height: 32px;
+  }
+  .fullContacts .readingMode { width: brand.$control-max; }
   .fullContacts .actions {
-    display: grid;
-    grid-template-columns: auto auto;
+    align-items: center;
+    flex-wrap: nowrap;
+    border-inline-start: 0;
+    padding-inline-start: 0;
+    gap: var(--control-gap);
   }
-  .fullContacts .search {
-    grid-column: 1 / -1;
+  .fullContacts .actions > * + * {
+    position: relative;
   }
+  .fullContacts .actions > *::before {
+    content: "";
+    position: absolute;
+    inset-block: -.25rem;
+    inset-inline-start: calc(var(--control-gap) / -2);
+    width: 1px;
+    background: rgba(brand.$green, .32);
+    pointer-events: none;
+  }
+}
+@media (48rem < width < 68rem) {
+  .fullContacts .actions > :first-child::before { content: none; }
+}
+
+@media (48rem < width < 1137px) {
+  .header .identity {
+    --control-gap: clamp(.625rem, 1.4vw, 1rem);
+    --header-control-height: 48px;
+    grid-template-columns: minmax(0, 1fr) max-content max-content;
+    row-gap: .75rem;
+  }
+
+  .header .logo {
+    width: clamp(12rem, 22vw, 16rem);
+  }
+
+  .fullContacts .actions summary,
+  .fullContacts .readingMode {
+    height: var(--header-control-height);
+  }
+
+  .fullContacts .readingMode {
+    width: var(--header-control-height);
+  }
+
+  .fullContacts .actions summary {
+    gap: .375rem;
+    padding-inline: .625rem;
+    font-size: .8125rem;
+  }
+
+  .fullContacts .actions > :first-child > summary,
+  .fullContacts .search summary {
+    min-width: 0;
+  }
+
+  .fullContacts .actions summary > svg {
+    width: 26px;
+    height: auto;
+  }
+}
+
+@media (48rem < width < 980px) {
+  .header .identity {
+    display: flex;
+    justify-content: center;
+  }
+
+  .header .fullContacts {
+    justify-content: center;
+    margin-inline-start: 0;
+  }
+
+  .fullContacts .actions > :first-child::before {
+    content: none;
+  }
+}
+
+@media (min-width: 60rem) {
   .fullContacts .phoneList a svg {
     width: 36px;
     height: 36px;
@@ -650,72 +693,140 @@
   background: white;
   color: #111;
 }
-:global(html[data-reading-mode]) .menu,
-:global(html[data-reading-mode]) .mobileMenu,
-:global(html[data-reading-mode]) .capsuleContacts {
+:global(html[data-reading-mode]) .mobileMenu {
   background: #111;
   color: white;
 }
 
-.stickyMenu {
-  height: 64px;
-}
-.stickyMenu .capsule .menu {
-  background: #faf8f0;
-  color: brand.$green;
+.stickyMenu .menu {
+  width: min(100% - 1.25rem, 96rem);
+  margin-inline: auto;
+  padding: 0;
   border-radius: 2rem;
+  background: brand.$milk;
+  color: brand.$green;
   box-shadow: 0 6px 16px rgb(38 52 46 / 12%);
 }
-.stickyMenu[data-pinned="true"] .capsule .menu {
-  background: rgb(250 248 240 / 93%);
+
+.stickyMenu[data-pinned="true"] .menu {
+  border-radius: 999px;
+  box-shadow: 0 5px 15px rgb(38 52 46 / 20%);
 }
+
 .stickyMenu .menuList {
-  padding: 0.35rem clamp(0.45rem, 1.6vw, 1.4rem);
-  font-size: clamp(0.69rem, 1.35vw, 1.1rem);
+  max-width: none;
+  gap: 0;
+  padding: .35rem clamp(.25rem, 1.1vw, 1.1rem);
+  font-size: clamp(.72rem, 1.32vw, 1.15rem);
   font-weight: brand.$font-bold;
 }
+
+.menuList > li {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 1 0 auto;
+  padding-inline: clamp(.15rem, .6vw, .65rem);
+}
+
+.menuList > li:not(:first-of-type) {
+  --menu-divider-color: #{rgba(brand.$green, .28)};
+  border-inline-start: 1px solid;
+  border-image: linear-gradient(
+    to bottom,
+    transparent calc(100% / 6),
+    var(--menu-divider-color) calc(100% / 6) calc(500% / 6),
+    transparent calc(500% / 6)
+  ) 1;
+}
+
 .menuList > li > a,
 .menuGroup > button {
-  min-height: 52px;
+  min-height: clamp(44px, 4.6vw, 72px);
 }
-.menuList > li > a svg,
-.menuGroup > button svg {
+
+.menuList > li > a {
+  gap: clamp(.3rem, .65vw, .8rem);
+  padding-inline: clamp(.18rem, .45vw, .55rem);
+}
+
+.menuList > li > a svg {
   flex: none;
-  width: clamp(17px, 2.4vw, 28px);
+  width: clamp(18px, 2.6vw, 38px);
   height: auto;
 }
+
 .menuList .home {
+  min-width: 0;
   background: transparent;
   color: inherit;
 }
 
-:global(html[data-reading-mode]) .stickyMenu .capsule .menu {
+.menuList .menuGroup > button {
+  padding-inline: clamp(.25rem, .42vw, .5rem);
+}
+
+.menuList > .serviceGroup { position: static; }
+
+.servicesPanel {
+  position: absolute;
+  z-index: 20;
+  inset: calc(100% + .375rem) .625rem auto;
+  max-width: 94rem;
+  max-height: min(62dvh, 36rem);
+  margin-inline: auto;
+  padding: clamp(.75rem, 2vw, 1.25rem);
+  overflow: auto;
+  overscroll-behavior: contain;
+  border: 1px solid brand.$sage;
+  border-radius: brand.$radius-large;
+  background: #faf8f0;
+  color: brand.$green;
+  box-shadow: 0 16px 44px rgba(brand.$green, .16);
+
+  a:hover,
+  a:focus-visible { text-decoration: none; }
+}
+
+@media (48rem < width < 1350px) {
+  .stickyMenu .menuList {
+    justify-content: center;
+    flex-wrap: wrap;
+    row-gap: .25rem;
+    padding-inline: .5rem;
+    font-size: clamp(.75rem, 1.2vw, 1rem);
+  }
+
+  .menuList > li {
+    flex: 1 1 auto;
+    padding-inline: clamp(.125rem, .35vw, .375rem);
+  }
+
+  .menuList > li > a {
+    gap: clamp(.1875rem, .4vw, .375rem);
+    padding-inline: .1875rem;
+  }
+
+  .menuList > li > a svg {
+    width: clamp(16px, 1.85vw, 26px);
+  }
+
+  .menuList .menuGroup > button {
+    padding-inline: .1875rem;
+  }
+}
+
+:global(html[data-reading-mode]) .stickyMenu .menu {
   background: #111;
   color: white;
 }
 
+:global(html[data-reading-mode]) .menuList > li:not(:first-of-type) {
+  --menu-divider-color: #{rgba(brand.$sage, .35)};
+}
 .header .inner {
   position: relative;
-}
-.location {
-  justify-self: start;
-  text-align: left;
-}
-.location strong,
-.location li {
-  display: flex;
-  align-items: center;
-  gap: 0.4rem;
-}
-.location li svg {
-  width: 1.05rem;
-  height: 1.05rem;
-  flex: none;
-}
-.location strong svg {
-  width: 1.2em;
-  height: 1.2em;
-  flex: none;
 }
 
 .header .tagline span {
@@ -725,15 +836,6 @@
 :global(html[data-reading-mode]) .header .tagline span {
   background: white;
   box-shadow: none;
-}
-
-@media (min-width: 60rem) {
-  .header .location {
-    justify-self: stretch;
-    display: flex;
-    flex-direction: column;
-    align-items: flex-end;
-  }
 }
 
 @media (min-width: 88rem) {
@@ -761,12 +863,37 @@
   flex: none;
 }
 
-.menuList > li:not(.menuGroup) > a[aria-current],
+.menuList > li:where(:not(.menuGroup):has(> a[aria-current])),
 .menuGroup[data-active="true"] {
   background: brand.$sage;
   color: brand.$green;
   border-radius: brand.$radius-small;
   text-decoration: none;
+}
+
+.menuList > li { border-radius: brand.$radius-small; }
+
+.menuList > li > a:hover,
+.menuList > li > a:focus-visible {
+  text-decoration: none;
+  outline-offset: -2px;
+}
+
+.menuList > li:where(:has(> :focus-visible), :has(> button[aria-expanded="true"])) {
+  background: brand.$sage;
+  color: brand.$green;
+}
+
+@media (hover: hover) {
+  .menuList > li:hover {
+    background: brand.$green;
+    color: brand.$milk;
+  }
+
+  .menuList > li:hover > a {
+    background: transparent;
+    color: inherit;
+  }
 }
 .dropdown a[aria-current] {
   background: brand.$sage;
@@ -783,7 +910,8 @@
   }
 }
 
-.mobileTopMenu {
+.mobileTopMenu,
+.mobileBrand {
   display: none;
 }
 @media (max-width: 48rem) {
@@ -801,9 +929,6 @@
   }
   .header .logo {
     grid-column: 1;
-  }
-  .header .location {
-    display: none;
   }
   .header .mobileTopMenu {
     display: grid;
@@ -826,8 +951,8 @@
     display: none;
   }
   .header .fullContacts .actions summary {
-    width: 44px;
-    height: 44px;
+    width: 54px;
+    height: 54px;
     padding: 0;
     display: grid;
     place-items: center;
@@ -836,8 +961,7 @@
   .header .search summary span {
     display: none;
   }
-  .header .mobileCall .phoneList,
-  .header .searchPanel {
+  .header .mobileCall .phoneList {
     inset: calc(100% - 8px) 16px auto;
     width: auto;
     max-width: none;
@@ -933,22 +1057,111 @@
     padding: 0;
   }
   .header .identity > .logo,
-  .header .identity > .location,
   .header .identity > .fullContacts,
-  .header .tagline,
-  .header .neurons {
+  .header .tagline {
     display: none;
   }
   .header .mobileTopMenu {
     display: grid;
     position: relative;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 44px 44px;
+    grid-template-columns: minmax(0, .85fr) minmax(0, 1.25fr) minmax(0, 1fr) 44px;
+    align-items: center;
     gap: 4px;
     padding: 6px;
-    border-radius: 30px;
+    border-radius: 1rem;
     background: #faf8f0;
     color: brand.$green;
     box-shadow: 0 6px 16px rgb(38 52 46 / 12%);
+    font-size: clamp(.6875rem, 2.65vw, 1rem);
+    font-weight: brand.$font-bold;
+    line-height: brand.$leading-heading;
+  }
+  .mobileTopMenu .search > summary {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: brand.$touch-min;
+    border-radius: .75rem;
+    cursor: pointer;
+    list-style: none;
+  }
+  .mobileServicesLink,
+  .mobileTopMenu .mobileSpecialistLink {
+    display: grid;
+    grid-template-rows: 20px auto;
+    justify-items: center;
+    align-content: center;
+    gap: .25rem;
+    min-height: 56px;
+    padding: .25rem .125rem;
+    border-radius: .75rem;
+    text-align: center;
+  }
+  .mobileServices {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(1.25rem, 30%);
+    align-items: center;
+    border-radius: .75rem;
+  }
+  .mobileServicesLink {
+    text-decoration: none;
+  }
+  .mobileServicesToggle > summary {
+    display: grid;
+    place-items: center;
+    min-height: brand.$touch-min;
+    border-radius: .5rem;
+    cursor: pointer;
+    list-style: none;
+  }
+  .mobileServices :is(.mobileServicesLink, summary):focus-visible {
+    background: brand.$sage;
+    outline-offset: -2px;
+  }
+  .mobileServicesLink > svg,
+  .mobileSpecialistLink > svg {
+    width: 20px;
+    height: 20px;
+  }
+  .mobileServicesToggle > summary::-webkit-details-marker {
+    display: none;
+  }
+  .mobileServices:has(> details[open], > a[aria-current]) {
+    background: brand.$sage;
+  }
+  .mobileChevron {
+    width: .45em;
+    height: .45em;
+    border-inline-end: 2px solid;
+    border-block-end: 2px solid;
+    transform: translateY(-.1em) rotate(45deg);
+  }
+  .mobileServices .servicesPanel {
+    inset-inline: 0;
+  }
+  .mobileTopMenu .search > summary {
+    background: linear-gradient(brand.$green, brand.$graphite);
+    color: brand.$peach;
+  }
+  .header .mobileTopMenu .searchPanel {
+    inset: calc(100% + .5rem) 0 auto;
+    width: auto;
+  }
+  .mobileBrand {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: .75rem;
+    margin: .75rem 12px 1rem;
+    padding: .75rem;
+    border-radius: 1.25rem;
+    background: linear-gradient(115deg, #faf8f0 62%, brand.$sage);
+    box-shadow: 0 6px 16px rgb(38 52 46 / 12%);
+  }
+  .mobileBrand .logo {
+    width: min(100%, 24rem);
+    min-width: 0;
   }
   .specialistDropdown summary {
     display: flex;
@@ -1070,9 +1283,6 @@
 .messengers summary::marker {
   content: "";
 }
-.capsuleContacts .writePanel {
-  inset-block-start: calc(100% + 12px);
-}
 .dropdown {
   border: 0;
   box-shadow: 0 12px 36px rgb(24 61 50 / 16%);
@@ -1094,15 +1304,11 @@
 .header:has(details[open]) {
   z-index: 60;
 }
-.capsuleContacts:has(details[open]) {
-  z-index: 60;
-}
 .messengers:has(.writePanel) {
   z-index: 61;
 }
 .dropdown,
 .specialistDropdown ul,
-.searchPanel,
 .mobileCall .phoneList {
   border: 0;
   border-radius: 22px;
@@ -1118,7 +1324,6 @@
 }
 @media (max-width: 48rem) {
   .header .mobileCall .phoneList,
-  .header .searchPanel,
   .specialistDropdown ul {
     border: 0;
     box-shadow:

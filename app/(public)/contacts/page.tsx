@@ -4,7 +4,7 @@ import YandexMap from "../../../components/YandexMap/YandexMap";
 import MenuIcon from "../../../components/icons/MenuIcon";
 import PhoneIcon from "../../../components/icons/PhoneIcon";
 import SocialIcon from "../../../components/icons/SocialIcon";
-import { getContacts, messengers, specialistContacts } from "../../../lib/site";
+import { centerAddress, getContacts, getSpecialistChannels } from "../../../lib/site";
 import styles from "./page.module.scss";
 
 export const dynamic = "force-dynamic";
@@ -19,10 +19,12 @@ export default async function ContactsPage() {
   const people = [
     {
       name: "Волков Виталий Владимирович",
-      role: "Врач-психотерапевт",
+      role: "Врач-психотерапевт, директор центра",
       caption: "Помощь взрослым",
       icon: "therapist" as const,
       phone: contacts.adultPhone,
+      email: contacts.adultEmail,
+      key: "adult" as const,
     },
     {
       name: "Волкова Алла Владимировна",
@@ -30,6 +32,8 @@ export default async function ContactsPage() {
       caption: "Помощь детям и родителям",
       icon: "child" as const,
       phone: contacts.childPhone,
+      email: contacts.childEmail,
+      key: "child" as const,
     },
   ];
   return (
@@ -51,7 +55,7 @@ export default async function ContactsPage() {
             Запись к специалистам
           </h2>
           <div className={styles.cards}>
-            {people.map((person, index) => (
+            {people.map((person) => (
               <article className={styles.card} key={person.name}>
                 <span className={styles.icon}>
                   <MenuIcon name={person.icon} />
@@ -70,31 +74,16 @@ export default async function ContactsPage() {
                     </a>
                   )}
                   <div className={styles.channels}>
-                    {specialistContacts[index].fields.map(
-                      ({ key, label, type }) => {
-                        const channel = messengers.find(
-                          (messenger) => messenger.label === label,
-                        )?.key;
-                        if (channel === "max" || channel === "whatsapp") return null;
-                        const contact =
-                          contacts[key] || (channel ? contacts[channel] : "");
-                        if (!contact) return null;
-                        return (
-                          <a
-                            key={key}
-                            href={
-                              type === "email" ? `mailto:${contact}` : contact
-                            }
-                            aria-label={label}
-                          >
-                            {channel === "vk" || channel === "telegram" ? (
-                              <SocialIcon name={channel} />
-                            ) : (
-                              label
-                            )}
-                          </a>
-                        );
-                      },
+                    {getSpecialistChannels(contacts, person.key).map(({ key, label, href, shared }) => (
+                      <a key={key} href={href} aria-label={shared ? `${label} — контакт центра` : label}>
+                        <SocialIcon name={key} />
+                      </a>
+                    ))}
+                    {person.email && (
+                      <a className={styles.email} href={`mailto:${person.email}`}>
+                        <SocialIcon name="email" />
+                        {person.email}
+                      </a>
                     )}
                   </div>
                 </div>
@@ -109,6 +98,12 @@ export default async function ContactsPage() {
             {contacts.address ? (
               <>
                 <address>{contacts.address}</address>
+                {contacts.address === centerAddress && (
+                  <dl className={styles.offices}>
+                    <div><dt>Офис 1</dt><dd>2-й подъезд, 1-й этаж, кабинет 7</dd></div>
+                    <div><dt>Офис 2</dt><dd>7-й подъезд, 2-й этаж, кабинет 26А</dd></div>
+                  </dl>
+                )}
                 <p className={styles.note}>
                   Перед визитом договоритесь со специалистом о дате и времени
                   встречи.
@@ -129,6 +124,25 @@ export default async function ContactsPage() {
           {contacts.address && (
             <YandexMap center={contacts.address} hintContent="Центр «Феникс»" />
           )}
+        </section>
+        <section className={styles.contactGuide} aria-labelledby="contact-guide-title">
+          <h2 id="contact-guide-title">
+            <span className={styles.guideIcon}>
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M5 4h8a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2H8l-4 3V6a2 2 0 0 1 2-2M9 16a2 2 0 0 0 2 2h5l4 3v-9a2 2 0 0 0-2-2" />
+              </svg>
+            </span>
+            Как с нами связаться
+          </h2>
+          <p>На телефонные звонки отвечают непосредственно специалисты нашего центра. Во время консультаций телефон может быть недоступен.</p>
+          <div className={styles.guideNote}>
+            <h3>Если мы не ответили на ваш звонок</h3>
+            <p>Вы можете позвонить позже или написать нам по электронной почте, во ВКонтакте, Telegram или MAX.</p>
+            <p>Из-за большого количества спам-звонков на пропущенные вызовы мы не перезваниваем.</p>
+          </div>
+          <p>В сообщении кратко опишите, что вас беспокоит и с какой целью вы обращаетесь. Это поможет специалисту лучше понять ваш запрос.</p>
+          <p><strong>Мы ответим вам, как только освободимся.</strong></p>
         </section>
       </main>
     </>

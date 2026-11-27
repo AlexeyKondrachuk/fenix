@@ -8,8 +8,9 @@ import ActionLink from "../../../components/ActionLink";
 import EducationPanel from "../../../components/education/EducationPanel";
 import ChildPsychologyDetails from "../../../components/child-psychologist/ChildPsychologyDetails";
 import Reviews from "../../../components/reviews/Reviews";
-import { getContacts } from "../../../lib/site";
+import { getContacts, getSpecialistChannels } from "../../../lib/site";
 import { childEducation } from "../../../lib/child-education";
+import SpecialistServices from "../uslugi/SpecialistServices";
 import layout from "../psyhoterapevt/page.module.scss";
 import styles from "./page.module.scss";
 
@@ -30,9 +31,7 @@ export default async function ChildPsychologistPage({ searchParams }: { searchPa
   const { reviewPage } = await searchParams;
   const contacts = await getContacts();
   const phone = contacts.childPhone || "+7 (927) 891-16-66";
-  const email = contacts.childEmail || "psy63@mail.ru";
-  const vk = contacts.childVk || contacts.vk;
-  const telegram = contacts.childTelegram || contacts.telegram;
+  const channels = getSpecialistChannels(contacts, "child");
 
   return <main className={layout.main}>
     <Breadcrumbs items={[{ label: "Главная", href: "/" }, { label: "Детский психолог" }]} />
@@ -45,11 +44,11 @@ export default async function ChildPsychologistPage({ searchParams }: { searchPa
           <div className={styles.contacts}>
             <div className={styles.direct}>
               <a className={styles.phone} href={`tel:${phone.replace(/[^+\d]/g, "")}`}><PhoneIcon badge /><span>{phone}</span></a>
-              <a href={`mailto:${email}`}><ProfileIcon name="email" />{email}</a>
+              <a href={`mailto:${contacts.childEmail}`}><SocialIcon name="email" />{contacts.childEmail}</a>
             </div>
-            {(vk || telegram) && <div className={styles.socials}>
-              {vk && <a href={vk} aria-label="ВКонтакте"><SocialIcon name="vk" /></a>}
-              {telegram && <a href={telegram} aria-label="Telegram"><SocialIcon name="telegram" /></a>}
+            {channels.length > 0 && <div className={styles.socials}>
+              {channels.map(({ key, label, href, shared }) => <a key={key} href={href}
+                aria-label={shared ? `${label} — контакт центра` : label}><SocialIcon name={key} /></a>)}
             </div>}
           </div>
         </div>
@@ -64,6 +63,7 @@ export default async function ChildPsychologistPage({ searchParams }: { searchPa
         <EducationPanel id="child-education" className={styles.education} title="Профессиональная подготовка и деятельность" theme="peach" items={childEducation.map(([year, text]) => `${year} – ${text}`)} />
       </div>
     </section>
+    <SpecialistServices specialist="child" />
     <ChildPsychologyDetails phone={phone} />
     <Reviews specialist="child" requestedPage={reviewPage} />
   </main>;

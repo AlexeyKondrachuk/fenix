@@ -24,9 +24,12 @@ export const specialistContacts = [
   ] },
 ] as const;
 
+export const centerAddress = "г. Тольятти, ул. Офицерская, 35";
+
 const emptyContacts = {
-  address: "г. Тольятти, ул. Офицерская, 31, офис 10",
-  adultMax: "", adultWhatsapp: "", adultEmail: "", childMax: "", childWhatsapp: "", childEmail: "",
+  address: centerAddress,
+  adultMax: "", adultWhatsapp: "", adultEmail: "v.volkov@bk.ru",
+  childMax: "", childWhatsapp: "", childEmail: "psy63@mail.ru",
   adultTelegram: "", adultVk: "", childTelegram: "", childVk: "",
   adultPhone: "",
   childPhone: "",
@@ -37,5 +40,28 @@ const emptyContacts = {
 };
 
 export const getContacts = cache(async () => {
-  return await db().siteContacts.findUnique({ where: { id: 1 } }) ?? emptyContacts;
+  const contacts = await db().siteContacts.findUnique({ where: { id: 1 } });
+  if (!contacts) return emptyContacts;
+  return {
+    ...contacts,
+    address: contacts.address === "г. Тольятти, ул. Офицерская, 31, офис 10" ? centerAddress : contacts.address,
+    adultEmail: contacts.adultEmail.trim() || emptyContacts.adultEmail,
+    childEmail: contacts.childEmail.trim() || emptyContacts.childEmail,
+  };
 });
+
+type ContactData = Awaited<ReturnType<typeof getContacts>>;
+
+const publicChannels = [
+  { key: "vk", field: "Vk", label: "VK" },
+  { key: "telegram", field: "Telegram", label: "Telegram" },
+  { key: "max", field: "Max", label: "MAX" },
+] as const;
+
+export function getSpecialistChannels(contacts: ContactData, specialist: "adult" | "child") {
+  return publicChannels.flatMap(({ key, field, label }) => {
+    const personal = contacts[`${specialist}${field}`].trim();
+    const href = personal || contacts[key].trim();
+    return href ? [{ key, label, href, shared: !personal }] : [];
+  });
+}

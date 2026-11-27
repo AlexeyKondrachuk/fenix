@@ -14,7 +14,7 @@ export default function ReadingMode() {
     }}>
     <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
       <path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6Z" />
-      <circle cx="12" cy="12" r="3" />
+      <circle cx="12" cy="12" r="3.25" fill="currentColor" stroke="none" />
     </svg>
   </button>;
 }

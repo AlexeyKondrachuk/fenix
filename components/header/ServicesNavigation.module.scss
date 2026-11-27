@@ -1,0 +1,108 @@
+@use "../../app/styles/variables" as brand;
+
+.all,
+.group a,
+.details > summary {
+  display: flex;
+  align-items: center;
+  min-height: brand.$touch-min;
+  padding: .4rem .625rem;
+  border-radius: .625rem;
+  text-decoration: none;
+
+  &:hover,
+  &:focus-visible {
+    background: brand.$sage;
+    text-decoration: none;
+  }
+
+  &:focus-visible { outline-offset: -2px; }
+}
+
+.all {
+  justify-content: space-between;
+  gap: .75rem;
+  width: fit-content;
+  margin-block-end: .75rem;
+  background: brand.$sage;
+  font-weight: brand.$font-bold;
+
+  &:hover,
+  &:focus-visible {
+    background: brand.$green;
+    color: brand.$milk;
+  }
+}
+
+.groups {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: .75rem;
+}
+
+.group {
+  min-width: 0;
+  font-size: .875rem;
+  line-height: 1.4;
+
+  h2 {
+    margin: 0 0 .375rem;
+    padding-block-end: .375rem;
+    border-block-end: 1px solid rgba(brand.$green, .2);
+    font-size: 1rem;
+  }
+
+  ul { margin: 0; padding: .125rem 0 .25rem .625rem; list-style: none; }
+  li { padding-block: .125rem; font-weight: brand.$font-regular; overflow-wrap: anywhere; }
+}
+
+.group .heading {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  min-height: 3.25rem;
+  padding: .4rem .625rem;
+  border-radius: .625rem;
+  opacity: 1;
+}
+
+.group .icon {
+  display: grid;
+  place-items: center;
+  flex: 0 0 2rem;
+  min-height: 2rem;
+  padding: 0;
+  border-radius: .5rem;
+  background: brand.$sage;
+  opacity: 1;
+  svg { width: 1.125rem; height: 1.125rem; }
+}
+
+.details > summary {
+  gap: .625rem;
+  cursor: pointer;
+  list-style: none;
+
+  &::-webkit-details-marker { display: none; }
+  &::before {
+    content: "";
+    flex: 0 0 .375rem;
+    height: .375rem;
+    border-block-end: 1px solid;
+    border-inline-end: 1px solid;
+    transform: rotate(-45deg);
+  }
+}
+
+.details[open] > summary {
+  background: brand.$sage;
+  &::before { transform: rotate(45deg); }
+}
+
+@media (max-width: 65rem) {
+  .groups { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 36rem) {
+  .groups { grid-template-columns: minmax(0, 1fr); }
+}

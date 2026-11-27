@@ -1,0 +1,150 @@
+@use "../../app/styles/variables" as brand;
+
+.contactMenu {
+  position: relative;
+
+  > summary {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: .5rem;
+    min-height: brand.$touch-min;
+    padding: .375rem .75rem;
+    border-radius: 999px;
+    background: brand.$green;
+    color: brand.$milk;
+    cursor: pointer;
+    list-style: none;
+    white-space: nowrap;
+  }
+
+  > summary::-webkit-details-marker { display: none; }
+  > summary :is(svg, img) { flex: none; }
+  &[open] > summary { background: brand.$sage; color: brand.$green; }
+}
+
+.desktopTrigger > summary {
+  border: 2px solid brand.$peach;
+  background: linear-gradient(brand.$green, brand.$graphite);
+  box-shadow: 0 3px 8px rgba(brand.$green, .16);
+  font-weight: brand.$font-bold;
+  transition: box-shadow .15s ease, border-color .15s ease;
+
+  > span {
+    padding-inline-start: .55rem;
+    border-inline-start: 1px solid rgba(brand.$milk, .45);
+  }
+}
+
+@media (hover: hover) {
+  .desktopTrigger > summary:hover {
+    border-color: brand.$sage;
+    box-shadow: 0 5px 12px rgba(brand.$green, .25);
+  }
+
+  .desktopTrigger:not([open]) > summary:hover { background: brand.$green; }
+}
+
+.panel {
+  position: absolute;
+  z-index: 20;
+  inset-block-start: calc(100% + .75rem);
+  inset-inline-end: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .75rem;
+  width: min(28rem, calc(100vw - 1rem));
+  max-height: 65vh;
+  overflow: auto;
+  padding: .75rem;
+  border-radius: brand.$radius-large;
+  background: brand.$milk;
+  color: brand.$green;
+  box-shadow: 0 16px 44px rgba(brand.$green, .18), 0 3px 10px rgba(brand.$green, .06);
+}
+
+.specialist {
+  display: grid;
+  align-content: start;
+  gap: .5rem;
+  padding: .75rem;
+  border-radius: brand.$radius-small;
+  background: brand.$sage;
+
+  &[data-specialist="child"] { background: brand.$peach; }
+
+  h2 {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    margin: 0;
+    font-size: 1rem;
+  }
+
+  p { margin: 0; font-size: .875rem; }
+  svg { flex: none; }
+
+  a {
+    display: inline-flex;
+    align-items: center;
+    gap: .375rem;
+    min-height: brand.$touch-min;
+    overflow-wrap: anywhere;
+  }
+}
+
+.phone { font-size: .9375rem; font-weight: brand.$font-bold; }
+.email {
+  font-size: .875rem;
+  svg { width: 1.125rem; height: 1.125rem; }
+}
+
+.networks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .375rem;
+
+  &:empty { display: none; }
+  a {
+    padding: 0 .5rem;
+    border-radius: brand.$radius-small;
+    background: brand.$milk;
+    font-size: .875rem;
+    text-decoration: none;
+    &:hover { text-decoration: underline; }
+  }
+  :is(svg, img) { width: 1rem; height: 1rem; flex: none; }
+}
+
+@media (max-width: 48rem) {
+  .contactMenu {
+    position: static;
+
+    > summary {
+      width: 60px;
+      height: 60px;
+      padding: 0;
+      border: 1px solid rgba(brand.$green, .18);
+      border-radius: brand.$radius-small;
+      background: brand.$sage;
+      color: brand.$green;
+    }
+
+    > summary > svg {
+      width: 42.5px;
+      height: 32.5px;
+    }
+
+    > summary span { display: none; }
+    &[open] > summary { background: brand.$green; color: brand.$milk; }
+  }
+
+  .panel {
+    inset-inline: 0;
+    width: auto;
+  }
+}
+
+@media (max-width: 27rem) {
+  .panel { grid-template-columns: minmax(0, 1fr); }
+}

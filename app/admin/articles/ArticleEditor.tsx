@@ -3,10 +3,12 @@
 import { useCreateArticleMutation, useSaveArticleMutation, useUploadArticleMediaMutation } from "../../../Redux/articlesApi";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { fonts, mediaUrl, mediaTextLimit, photoLimit, photoTypes, seoTitleLimit, seoDescriptionLimit, videoLimit, videoTypes, type ArticleMediaDetails, type Block } from "../../../lib/articles";
+import { fonts, mediaUrl, mediaTextLimit, photoLimit, photoTypes, seoTitleLimit, seoDescriptionLimit, validBlock, videoLimit, videoTypes, type ArticleMediaDetails, type Block } from "../../../lib/articles";
 import ArticlePhotos from "../../../components/ArticlePhotos";
 import { deleteArticle, unpublishArticle } from "./actions";
-import styles from "../../site.module.scss";
+import styles from "./article-editor.module.scss";
+
+const blockLabels = { text: "Текст", photo: "Фото", video: "Видео" } as const;
 
 function errorMessage(error: unknown) {
   if (error instanceof Error) return error.message;
@@ -38,7 +40,65 @@ export function CreateArticle() {
   </>;
 }
 
-export default function ArticleEditor({ id, initial, categories }: { id: string; initial: { title: string; blocks: Block[]; published: boolean; categoryId: string | null; seoTitle: string; seoDescription: string }; categories: { id: string; name: string }[] }) {
+type LinkTarget = { id: string; title: string };
+type TextBlock = Extract<Block, { type: "text" }>;
+
+function ArticleLinks({ block, targets, update }: {
+  block: TextBlock;
+  targets: LinkTarget[];
+  update: (block: TextBlock) => void;
+}) {
+  const [text, setText] = useState("");
+  const [targetId, setTargetId] = useState("");
+  const [error, setError] = useState("");
+  const links = block.links ?? [];
+
+  function addLink() {
+    const phrase = text.trim();
+    if (!phrase || !block.text.includes(phrase)) {
+      setError("Введите фрагмент, который точно совпадает с текстом блока.");
+      return;
+    }
+    const next = { ...block, links: [...links, { text: phrase, articleId: targetId }] };
+    if (!validBlock(next)) {
+      setError("Фрагменты ссылок не должны пересекаться. Проверьте также, что все добавленные фрагменты есть в тексте.");
+      return;
+    }
+    update(next);
+    setText("");
+    setTargetId("");
+    setError("");
+  }
+
+  return <section className={styles.links} aria-label="Ссылки на статьи">
+    <h4>Ссылки на статьи</h4>
+    {links.length > 0 && <ul className={styles.linkList}>{links.map(link => {
+      const target = targets.find(target => target.id === link.articleId);
+      return <li key={link.text}>
+        <span>«{link.text}» → {target?.title ?? "Статья недоступна"}</span>
+        <button className={styles.danger} type="button" onClick={() => {
+          update({ ...block, links: links.filter(item => item !== link) });
+          setError("");
+        }}>Удалить ссылку</button>
+      </li>;
+    })}</ul>}
+    {!validBlock(block) && <p role="alert">Проверьте, что фрагменты ссылок есть в тексте и не пересекаются.</p>}
+    {targets.length ? <>
+      <div className={styles.columns}>
+        <label>Текст ссылки<input value={text} onChange={event => { setText(event.target.value); setError(""); }} /></label>
+        <label>Статья для перехода<select value={targetId} onChange={event => setTargetId(event.target.value)}>
+          <option value="">Выберите статью</option>
+          {targets.map(target => <option key={target.id} value={target.id}>{target.title}</option>)}
+        </select></label>
+      </div>
+      <p className={styles.hint}>Если фраза повторяется, ссылкой станет первое совпадение в этом блоке.</p>
+      <div className={styles.actions}><button type="button" disabled={!targetId || !text.trim()} onClick={addLink}>Добавить ссылку</button></div>
+      {error && <p role="alert">{error}</p>}
+    </> : <p>Для ссылки нужна другая опубликованная статья.</p>}
+  </section>;
+}
+
+export default function ArticleEditor({ id, initial, categories, linkTargets }: { id: string; initial: { title: string; blocks: Block[]; published: boolean; categoryId: string | null; seoTitle: string; seoDescription: string }; categories: { id: string; name: string }[]; linkTargets: LinkTarget[] }) {
   const [saveArticle] = useSaveArticleMutation();
   const [uploadMedia] = useUploadArticleMediaMutation();
   const [title, setTitle] = useState(initial.title);
@@ -72,6 +132,9 @@ export default function ArticleEditor({ id, initial, categories }: { id: string;
   }
   function save(nextPublished: boolean) {
     void run(async () => {
+      if (blocks.some(block => block.type === "text" && !validBlock(block))) {
+        throw new Error("Проверьте текстовые блоки и фрагменты ссылок перед сохранением.");
+      }
       await saveArticle({ id, title, blocks, published: nextPublished, categoryId: categoryId || null, seoTitle, seoDescription }).unwrap();
       setPublished(nextPublished);
       setMessage(nextPublished ? "Статья опубликована." : "Черновик сохранён.");
@@ -90,84 +153,106 @@ export default function ArticleEditor({ id, initial, categories }: { id: string;
       }
     });
   }
-  return <section className={styles.form}>
-    <p>Статус: {published ? "Опубликована" : "Черновик"}</p>
-    <fieldset disabled={busy}>
-      <label>Название статьи<input value={title} onChange={event => setTitle(event.target.value)} /></label>
-      <fieldset>
-        <legend>SEO и превью ссылки</legend>
-        <p>Если поля пустые, используются название статьи и фрагмент её текста.</p>
+  return <section className={styles.editor} aria-label="Редактор статьи">
+    <fieldset className={styles.editorFields} disabled={busy} aria-label="Поля статьи">
+      <section className={styles.panel}>
+        <div className={styles.panelHeader}>
+          <h2>Основное</h2>
+          <span className={styles.status}>{published ? "Опубликована" : "Черновик"}</span>
+        </div>
+        <div className={styles.columns}>
+          <label>Название статьи<input value={title} onChange={event => setTitle(event.target.value)} /></label>
+          <label>Категория<select value={categoryId} onChange={event => setCategoryId(event.target.value)}>
+            <option value="">Без категории</option>
+            {categories.map(category => <option key={category.id} value={category.id}>{category.name}</option>)}
+          </select></label>
+        </div>
+      </section>
+      <section className={styles.panel}>
+        <h2>SEO и превью ссылки</h2>
+        <p className={styles.hint}>Если поля пустые, используются название статьи и фрагмент её текста.</p>
         <label>SEO-заголовок<input value={seoTitle} maxLength={seoTitleLimit} onChange={event => setSeoTitle(event.target.value)} /></label>
         <label>SEO-описание<textarea value={seoDescription} maxLength={seoDescriptionLimit} rows={3} onChange={event => setSeoDescription(event.target.value)} /></label>
-      </fieldset>
-      <label>Категория<select value={categoryId} onChange={event => setCategoryId(event.target.value)}>
-        <option value="">Без категории</option>
-        {categories.map(category => <option key={category.id} value={category.id}>{category.name}</option>)}
-      </select></label>
-      {blocks.map((block, index) => <fieldset key={block.id} style={{ minWidth: 0, marginBlock: "1rem" }}>
-        <legend>{block.type === "text" ? "Текст" : block.type === "photo" ? "Фото" : "Видео"}</legend>
-        <button type="button" disabled={index === 0} onClick={() => move(index, -1)}>Выше</button>{" "}
-        <button type="button" disabled={index === blocks.length - 1} onClick={() => move(index, 1)}>Ниже</button>{" "}
-        <button type="button" onClick={() => setBlocks(blocks.filter(item => item.id !== block.id))}>Удалить блок</button>
-        {block.type === "text" ? <>
-          <label>Оформление<select value={block.heading ? "heading" : "text"} onChange={event => update({ ...block, heading: event.target.value === "heading" })}>
-            <option value="text">Обычный текст</option><option value="heading">Заголовок</option>
-          </select></label>
-          <label>Шрифт<select value={block.font} onChange={event => update({ ...block, font: event.target.value })}>
-            {fonts.map(font => <option key={font}>{font}</option>)}
-          </select></label>
-          <label>Цвет<input type="color" value={block.color} onChange={event => update({ ...block, color: event.target.value })} /></label>
-          <label>Размер букв<select value={block.size} onChange={event => update({ ...block, size: Number(event.target.value) })}>
-            {Array.from({ length: 43 }, (_, index) => 12 + index * 2).map(size => <option key={size} value={size}>{size} пикс.</option>)}
-          </select></label>
-          <label>Текст блока<textarea rows={5} value={block.text} style={{ fontFamily: block.font, color: block.color, fontSize: block.size, fontWeight: block.heading ? 700 : 400 }} onChange={event => update({ ...block, text: event.target.value })} /></label>
-        </> : <>
-          <label>{block.type === "photo" ? "Загрузить фото до 300 КБ каждое" : "Загрузить видео до 50 МБ"}
-            <input type="file" multiple={block.type === "photo"} accept={Object.values(block.type === "photo" ? photoTypes : videoTypes).join(",")} onChange={event => {
-              const selected = Array.from(event.target.files ?? []);
-              event.target.value = "";
-              if (selected.length) upload(block, selected);
-            }} />
-          </label>
-          {block.type === "photo" ? <ArticlePhotos id={id} files={block.files} details={block.details} admin /> :
-            block.files[0] && <video src={mediaUrl(id, block.files[0], true)} controls preload="metadata" style={{ maxWidth: "100%" }} />}
-          {block.files.map((file, index) => {
-            const details = block.details?.[file];
-            const setDetails = (patch: ArticleMediaDetails[string]) => {
-              update({ ...block, details: { ...block.details, [file]: { ...details, ...patch } } });
-            };
-            return <div key={file}>
-              {block.type === "photo" ? (
-                <label>Альтернативный текст для фото {index + 1}<input value={details?.alt ?? ""} maxLength={mediaTextLimit} onChange={event => setDetails({ alt: event.target.value })} /></label>
-              ) : <>
-                <label>Название видео<input value={details?.title ?? ""} maxLength={mediaTextLimit} onChange={event => setDetails({ title: event.target.value })} /></label>
-                <label>Описание видео<textarea value={details?.description ?? ""} maxLength={mediaTextLimit} onChange={event => setDetails({ description: event.target.value })} /></label>
-              </>}
-              <button type="button" onClick={() => {
-                const remaining = { ...block.details };
-                delete remaining[file];
-                update({ ...block, details: remaining, files: block.files.filter(item => item !== file) });
-              }}>{block.type === "photo" ? `Удалить фото ${index + 1}` : "Удалить видео"}</button>
-            </div>;
-          })}
-        </>}
-      </fieldset>)}
-      <p>{(["text", "photo", "video"] as const).map((type, index) =>
-        <button key={type} type="button" onClick={() => add(type)} style={{ marginInlineEnd: ".5rem" }}>Добавить {["текст", "фото", "видео"][index]}</button>)}</p>
-      <button type="button" onClick={() => save(false)}>Сохранить черновик</button>{" "}
-      <button type="button" onClick={() => save(true)}>Опубликовать статью</button>
-      {published && <button type="button" onClick={() => void run(async () => {
-        if (!await unpublishArticle(id)) throw new Error("Статья не найдена.");
-        setPublished(false);
-        setMessage("Статья снята с публикации.");
-      })}>Снять с публикации</button>}
-      <details>
-        <summary>Удалить статью</summary>
-        <form action={deleteArticle.bind(null, id)}>
-          <p>Статья будет удалена окончательно.</p>
-          <button type="submit">Подтвердить удаление</button>
-        </form>
-      </details>
+      </section>
+      <section className={styles.content} aria-label="Содержимое статьи">
+        <h2>Содержимое статьи</h2>
+        {blocks.map((block, index) => <section key={block.id} className={styles.panel}>
+          <div className={styles.panelHeader}>
+            <h3>{blockLabels[block.type]}</h3>
+            <div className={styles.actions}>
+              <button type="button" disabled={index === 0} onClick={() => move(index, -1)}>Выше</button>
+              <button type="button" disabled={index === blocks.length - 1} onClick={() => move(index, 1)}>Ниже</button>
+              <button className={styles.danger} type="button" onClick={() => setBlocks(blocks.filter(item => item.id !== block.id))}>Удалить блок</button>
+            </div>
+          </div>
+          {block.type === "text" ? <>
+            <div className={styles.textSettings}>
+              <label>Оформление<select value={block.heading ? "heading" : "text"} onChange={event => update({ ...block, heading: event.target.value === "heading" })}>
+                <option value="text">Обычный текст</option><option value="heading">Заголовок</option>
+              </select></label>
+              <label>Шрифт<select value={block.font} onChange={event => update({ ...block, font: event.target.value })}>
+                {fonts.map(font => <option key={font}>{font}</option>)}
+              </select></label>
+              <label>Размер букв<select value={block.size} onChange={event => update({ ...block, size: Number(event.target.value) })}>
+                {Array.from({ length: 43 }, (_, index) => 12 + index * 2).map(size => <option key={size} value={size}>{size} пикс.</option>)}
+              </select></label>
+              <label>Цвет<input type="color" value={block.color} onChange={event => update({ ...block, color: event.target.value })} /></label>
+            </div>
+            <label>Текст блока<textarea rows={5} value={block.text} style={{ fontFamily: block.font, color: block.color, fontSize: block.size, fontWeight: block.heading ? 700 : 400 }} onChange={event => update({ ...block, text: event.target.value })} /></label>
+            <ArticleLinks block={block} targets={linkTargets} update={update} />
+          </> : <>
+            <label>{block.type === "photo" ? "Загрузить фото до 300 КБ каждое" : "Загрузить видео до 50 МБ"}
+              <input type="file" multiple={block.type === "photo"} accept={Object.values(block.type === "photo" ? photoTypes : videoTypes).join(",")} onChange={event => {
+                const selected = Array.from(event.target.files ?? []);
+                event.target.value = "";
+                if (selected.length) upload(block, selected);
+              }} />
+            </label>
+            {block.type === "photo" ? <ArticlePhotos id={id} files={block.files} details={block.details} admin /> :
+              block.files[0] && <video src={mediaUrl(id, block.files[0], true)} controls preload="metadata" style={{ maxWidth: "100%" }} />}
+            {block.files.map((file, index) => {
+              const details = block.details?.[file];
+              const setDetails = (patch: ArticleMediaDetails[string]) => {
+                update({ ...block, details: { ...block.details, [file]: { ...details, ...patch } } });
+              };
+              return <div key={file} className={styles.mediaDetails}>
+                {block.type === "photo" ? (
+                  <label>Альтернативный текст для фото {index + 1}<input value={details?.alt ?? ""} maxLength={mediaTextLimit} onChange={event => setDetails({ alt: event.target.value })} /></label>
+                ) : <>
+                  <label>Название видео<input value={details?.title ?? ""} maxLength={mediaTextLimit} onChange={event => setDetails({ title: event.target.value })} /></label>
+                  <label>Описание видео<textarea value={details?.description ?? ""} maxLength={mediaTextLimit} onChange={event => setDetails({ description: event.target.value })} /></label>
+                </>}
+                <button className={styles.danger} type="button" onClick={() => {
+                  const remaining = { ...block.details };
+                  delete remaining[file];
+                  update({ ...block, details: remaining, files: block.files.filter(item => item !== file) });
+                }}>{block.type === "photo" ? `Удалить фото ${index + 1}` : "Удалить видео"}</button>
+              </div>;
+            })}
+          </>}
+        </section>)}
+        <div className={styles.actions}>{(["text", "photo", "video"] as const).map(type =>
+          <button key={type} type="button" onClick={() => add(type)}>Добавить {blockLabels[type].toLowerCase()}</button>)}</div>
+      </section>
+      <section className={styles.panel}>
+        <h2>Публикация</h2>
+        <div className={styles.actions}>
+          <button type="button" onClick={() => save(false)}>Сохранить черновик</button>
+          <button className={styles.primary} type="button" onClick={() => save(true)}>Опубликовать статью</button>
+          {published && <button type="button" onClick={() => void run(async () => {
+            if (!await unpublishArticle(id)) throw new Error("Статья не найдена.");
+            setPublished(false);
+            setMessage("Статья снята с публикации.");
+          })}>Снять с публикации</button>}
+        </div>
+        <details>
+          <summary>Удалить статью</summary>
+          <form className={styles.deleteForm} action={deleteArticle.bind(null, id)}>
+            <p>Статья будет удалена окончательно.</p>
+            <button className={styles.danger} type="submit">Подтвердить удаление</button>
+          </form>
+        </details>
+      </section>
     </fieldset>
     {busy && <p role="status">Подождите…</p>}
     {error && <p role="alert">{error}</p>}
