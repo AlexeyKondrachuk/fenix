@@ -34,7 +34,7 @@ export default function CertificatesEditor({ initial }: { initial: Certificates 
       <ol className={styles.list}>{items.map((item, index) => <li key={item.id}>
         <img className={local.preview} src={`/api/certificates/${item.file}`} alt={item.title} />
         <label>Название документа<input required maxLength={300} value={item.title} onChange={e => update(item.id, { title: e.target.value })} /></label>
-        <label>Год (необязательно)<input maxLength={9} placeholder="2016 или 2010–2011" pattern="[0-9]{4}([–-][0-9]{4})?" value={item.year} onChange={e => update(item.id, { year: e.target.value })} /></label>
+        <label>Год (необязательно)<input maxLength={9} placeholder="2016 или 2010–2011" pattern="[0-9]{4}(?:(?:–|-)[0-9]{4})?" value={item.year} onChange={e => update(item.id, { year: e.target.value })} /></label>
         <label>Заменить фото<input type="file" accept="image/jpeg,image/png,image/webp" onChange={e => { const file = e.target.files?.[0]; if (file) void upload(file, item.id); e.target.value = ""; }} /></label>
         <div className={styles.tools}><button type="button" disabled={index === 0} onClick={() => move(index, -1)} aria-label={`Переместить документ ${index + 1} выше`}>↑ Выше</button><button type="button" disabled={index === items.length - 1} onClick={() => move(index, 1)} aria-label={`Переместить документ ${index + 1} ниже`}>↓ Ниже</button><button type="button" onClick={() => { setItems(current => current.filter(i => i.id !== item.id)); setDirty(true); }} aria-label={`Удалить документ ${index + 1}`}>Удалить</button></div>
       </li>)}</ol>

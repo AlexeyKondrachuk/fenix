@@ -15,8 +15,10 @@ export function sessionToken() {
 }
 
 export async function authorized() {
+  // Keep admin routes request-bound even when deployment secrets are absent at build time.
+  const cookie = (await cookies()).get("fenix_admin")?.value ?? "";
   const expected = sessionToken();
-  return expected !== null && matches((await cookies()).get("fenix_admin")?.value ?? "", expected);
+  return expected !== null && matches(cookie, expected);
 }
 
 
