@@ -1,5 +1,6 @@
 "use client";
 import { useActionState, useState } from "react";
+import { createClientId } from "../../../lib/client-id";
 import type { Prices } from "../../../lib/prices-data";
 import { savePrices } from "./actions";
 import styles from "../concerns/concerns.module.scss";
@@ -34,7 +35,11 @@ export default function PricesEditor({ initial }: { initial: Prices }) {
           <button type="button" onClick={() => { setServices(current => current.filter(s => s.id !== service.id)); setDirty(true); }} aria-label={`Удалить услугу ${index + 1}`}>Удалить</button>
         </div>
       </li>)}</ol>
-      <button type="button" disabled={services.length >= 100} onClick={() => { setServices(current => [...current, { id: crypto.randomUUID(), name: "", price: "", note: "" }]); setDirty(true); }}>+ Добавить услугу</button>
+      <button type="button" disabled={services.length >= 100} onClick={() => {
+        const id = createClientId();
+        setServices(current => [...current, { id, name: "", price: "", note: "" }]);
+        setDirty(true);
+      }}>+ Добавить услугу</button>
     </fieldset>
     <div className={styles.save}><button type="submit" disabled={pending}>{pending ? "Сохраняем…" : "Сохранить изменения"}</button>
       <span role="status" aria-live="polite">{state.error || (dirty ? "Есть несохранённые изменения" : state.saved ? "Изменения сохранены." : "")}</span>

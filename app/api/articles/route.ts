@@ -1,15 +1,17 @@
-import { titleSlug } from "../../../lib/article-seo";
+import { articleSlugLimit, articleSlugPattern, titleSlug } from "../../../lib/article-slug";
 import { randomUUID } from "node:crypto";
 import { access, mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { authorized } from "../../../lib/admin-auth";
-import { articleId, photoLimit, photoTypes, seoTitleLimit, seoDescriptionLimit, validBlock, videoLimit, videoTypes } from "../../../lib/articles";
+import { articleAuthorLimit, articleId, isArticleTextColor, photoLimit, photoTypes, seoTitleLimit, seoDescriptionLimit, validBlock, videoLimit, videoTypes } from "../../../lib/articles";
 import { uploadRoot } from "../../../lib/article-storage";
 import { db } from "../../../lib/db";
 
 function error(message: string, status = 400) {
   return Response.json({ error: message }, { status });
 }
+
+const validSlug = new RegExp(`^${articleSlugPattern}$`);
 
 export async function POST(request: Request) {
   if (!await authorized()) return error("Войдите в админку.", 401);
@@ -21,11 +23,19 @@ export async function POST(request: Request) {
       const { id } = await db().article.create({ data: {} });
       return Response.json({ id });
     }
-    const { id, title, blocks, published, categoryId, seoTitle, seoDescription } = body;
+    const { id, title, slug: rawSlug, author, blocks, published, categoryId, seoTitle, seoDescription } = body;
     const articleBlocks: unknown = blocks;
     if (typeof id !== "string" || !articleId.test(id) || typeof title !== "string" ||
       !Array.isArray(articleBlocks) || !articleBlocks.every(validBlock) || typeof published !== "boolean") {
       return error("Проверьте данные статьи.");
+    }
+    if (author !== undefined && (typeof author !== "string" || author.trim().length > articleAuthorLimit || /[\r\n]/.test(author))) {
+      return error(`Укажите имя автора в одной строке, до ${articleAuthorLimit} символов.`);
+    }
+    if (rawSlug !== undefined && typeof rawSlug !== "string") return error("Проверьте адрес статьи.");
+    const requestedSlug = rawSlug?.trim().toLowerCase();
+    if (requestedSlug && (requestedSlug.length > articleSlugLimit || !validSlug.test(requestedSlug) || articleId.test(requestedSlug))) {
+      return error("Укажите адрес латинскими буквами, цифрами и одиночными дефисами.");
     }
     const targetIds = [...new Set(articleBlocks.flatMap(block =>
       block.type === "text" ? (block.links ?? []).map(link => link.articleId) : []))];
@@ -54,19 +64,49 @@ export async function POST(request: Request) {
     } catch {
       return error("Один из файлов отсутствует. Загрузите его снова.");
     }
-    const existing = await db().article.findUnique({ where: { id }, select: { slug: true } });
-    let slug = existing?.slug;
-    if (!slug && title.trim()) {
-      const base = titleSlug(title);
-      const conflict = await db().article.findUnique({ where: { slug: base }, select: { id: true } });
-      slug = conflict ? `${base}-${id}` : base;
+    try {
+      return await db().$transaction(async tx => {
+        const existing = await tx.article.findUnique({ where: { id }, select: { slug: true, blocks: true } });
+        if (!existing) return error("Статья не найдена.", 404);
+        const previousColors = new Map((Array.isArray(existing.blocks) ? existing.blocks.filter(validBlock) : [])
+          .flatMap(block => block.type === "text" ? [[block.id, block.color.toLowerCase()] as const] : []));
+        if (articleBlocks.some(block => block.type === "text" && !isArticleTextColor(block.color) &&
+          previousColors.get(block.id) !== block.color.toLowerCase())) {
+          return error("Выберите цвет текста из палитры сайта.");
+        }
+
+        const isTaken = async (slug: string) => {
+          const [active, history] = await Promise.all([
+            tx.article.findUnique({ where: { slug }, select: { id: true } }),
+            tx.articleSlugHistory.findUnique({ where: { slug }, select: { articleId: true } }),
+          ]);
+          return Boolean((active && active.id !== id) || history);
+        };
+
+        let slug = requestedSlug || existing.slug;
+        if (!slug && title.trim()) {
+          const base = titleSlug(title);
+          slug = articleId.test(base) || await isTaken(base) ? `${base}-${id}` : base;
+        }
+        if (slug && slug !== existing.slug) {
+          if (await isTaken(slug)) return error("Этот адрес уже используется или сохранён для перенаправления.", 409);
+          if (existing.slug) await tx.articleSlugHistory.create({ data: { slug: existing.slug, articleId: id } });
+        }
+
+        await tx.article.update({
+          where: { id },
+          data: { title: title.trim(), slug, author: author?.trim(), blocks: articleBlocks, published,
+            seoTitle: seoTitle?.trim(), seoDescription: seoDescription?.trim(),
+            ...(categoryId !== undefined ? { categoryId } : {}) },
+        });
+        return Response.json({ id, slug });
+      }, { isolationLevel: "Serializable" });
+    } catch (cause) {
+      if (cause && typeof cause === "object" && "code" in cause && ["P2002", "P2034"].includes(String(cause.code))) {
+        return error("Не удалось занять адрес статьи. Проверьте его и повторите сохранение.", 409);
+      }
+      throw cause;
     }
-    const result = await db().article.updateMany({
-      where: { id },
-      data: { title: title.trim(), blocks: articleBlocks, published, seoTitle: seoTitle?.trim(), seoDescription: seoDescription?.trim(),
-        ...(categoryId !== undefined ? { categoryId } : {}), ...(slug ? { slug } : {}) },
-    });
-    return result.count ? Response.json({ id }) : error("Статья не найдена.", 404);
   }
 
   const id = new URL(request.url).searchParams.get("id") ?? "";
@@ -96,7 +136,11 @@ export async function POST(request: Request) {
   if (!size) return error("Файл пуст.");
   const file = `${randomUUID()}.${extension}`;
   const directory = join(uploadRoot, id);
-  await mkdir(directory, { recursive: true });
-  await writeFile(join(directory, file), Buffer.concat(chunks), { flag: "wx" });
+  try {
+    await mkdir(directory, { recursive: true });
+    await writeFile(join(directory, file), Buffer.concat(chunks), { flag: "wx" });
+  } catch {
+    return error("Сервер не смог сохранить файл. Попробуйте загрузить его позже.", 500);
+  }
   return Response.json({ file });
 }

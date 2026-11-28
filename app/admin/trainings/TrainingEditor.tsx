@@ -1,6 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useActionState, useState } from "react";
+import { uploadAdminPhoto, validateAdminPhoto } from "../../../lib/admin-photo-upload";
 import { trainingIcons, trainingSeoTitleLimit, trainingSeoDescriptionLimit, type TrainingData, type TrainingDate } from "../../../lib/trainings-data";
 import TrainingIcon from "../../../components/icons/TrainingIcon";
 import { saveTraining } from "./actions";
@@ -16,20 +17,20 @@ export default function TrainingEditor({ id, initial, saved = false }: { id: str
   const [dirty, setDirty] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [uploadError, setUploadError] = useState("");
+  const [uploadMessage, setUploadMessage] = useState("");
   function update(patch: Partial<TrainingData>) { setData(current => ({ ...current, ...patch })); setDirty(true); }
   function date(index: number, patch: Partial<TrainingDate>) { update({ dates: data.dates.map((d, i) => i === index ? { ...d, ...patch } : d) }); }
   async function upload(files: File[]) {
+    setUploadMessage("");
     if (files.length + data.photos.length > 12) { setUploadError("Можно добавить до 12 фото."); return; }
-    if (files.some(f => f.size > 10 * 1024 * 1024)) { setUploadError("Максимальный размер одного фото — 10 МБ."); return; }
     setUploading(true); setUploadError("");
     try {
+      files.forEach(validateAdminPhoto);
       for (const file of files) {
-        const form = new FormData(); form.set("image", file);
-        const response = await fetch("/api/admin/trainings/upload", { method: "POST", body: form });
-        const result = await response.json();
-        if (!response.ok || !result.file) throw new Error(result.error || "Не удалось загрузить фото.");
-        setData(current => ({ ...current, photos: [...current.photos, result.file] })); setDirty(true);
+        const uploaded = await uploadAdminPhoto("trainings", file);
+        setData(current => ({ ...current, photos: [...current.photos, uploaded] })); setDirty(true);
       }
+      setUploadMessage("Фото загружены. Нажмите «Сохранить тренинг».");
     } catch (error) { setUploadError(error instanceof Error ? error.message : "Не удалось загрузить фото."); }
     finally { setUploading(false); }
   }
@@ -61,10 +62,11 @@ export default function TrainingEditor({ id, initial, saved = false }: { id: str
       <h2>Фотографии (необязательно)</h2><p>JPG, PNG или WebP до 10 МБ, не более 12 фотографий. Первое фото используется в карточке. Изображения публикуются после сохранения тренинга.</p>
       <div className={styles.photos}>{data.photos.map((file, index) => <div key={`${file}-${index}`}><img src={`/api/training-images/${file}`} alt={`Фото ${index + 1}`} /><div className={shared.tools}><button type="button" disabled={index === 0} onClick={() => { const photos = [...data.photos]; [photos[index - 1], photos[index]] = [photos[index], photos[index - 1]]; update({ photos }); }}>← Раньше</button><button type="button" disabled={index === data.photos.length - 1} onClick={() => { const photos = [...data.photos]; [photos[index + 1], photos[index]] = [photos[index], photos[index + 1]]; update({ photos }); }}>Позже →</button><button type="button" onClick={() => update({ photos: data.photos.filter((_, i) => i !== index) })}>Убрать фото</button></div></div>)}</div>
       {data.photos.length < 12 && <label>Загрузить фотографии<input type="file" multiple accept="image/jpeg,image/png,image/webp" onChange={e => { const files = Array.from(e.target.files || []); e.target.value = ""; if (files.length) void upload(files); }} /></label>}
+      {uploadError ? <p role="alert">{uploadError}</p> : (uploading || uploadMessage)
+        ? <p role="status">{uploading ? "Загружаем фото…" : uploadMessage}</p> : null}
       <label>Порядок в расписании<input type="number" min={0} max={10000} required value={data.position} onChange={e => update({ position: Number(e.target.value) })} /></label>
       <label className={styles.checkbox}><input type="checkbox" checked={data.published} onChange={e => update({ published: e.target.checked })} />Опубликован — показывать на сайте</label>
     </fieldset>
-    <p role="status" aria-live="polite">{uploading ? "Загружаем фото…" : uploadError}</p>
     <div className={shared.save}><button type="submit" disabled={pending || uploading}>{pending ? "Сохраняем…" : "Сохранить тренинг"}</button><span role="status" aria-live="polite">{state.error || (dirty ? "Есть несохранённые изменения" : state.saved || saved ? "Тренинг сохранён." : "")}</span>{initial.published && initial.slug && <Link href={`/treningi/${initial.slug}`} target="_blank">Открыть на сайте ↗</Link>}</div>
   </form>;
 }

@@ -30,6 +30,7 @@ model SiteContacts {
 
 model Article {
   id        String   @id @default(uuid())
+  author    String   @default("")
   seoTitle String @default("")
   seoDescription String @default("")
   slug      String?  @unique
@@ -39,8 +40,17 @@ model Article {
   updatedAt DateTime @updatedAt
   categoryId String?
   category ArticleCategory? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  slugHistory ArticleSlugHistory[]
 
   @@index([categoryId])
+}
+
+model ArticleSlugHistory {
+  slug String @id
+  articleId String
+  article Article @relation(fields: [articleId], references: [id], onDelete: Cascade)
+
+  @@index([articleId])
 }
 
 model ArticleCategory {

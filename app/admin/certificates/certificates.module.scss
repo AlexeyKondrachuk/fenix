@@ -1,1 +1,18 @@
+@use "../../styles/variables" as brand;
+
 .preview { display: block; width: 100%; max-width: 360px; height: 220px; object-fit: contain; background: #fffaf4; border-radius: 12px; padding: 12px; }
+
+.notice,
+.error {
+  margin: 0;
+  padding: .625rem .875rem;
+  border-radius: brand.$radius-small;
+  font-size: .9375rem;
+}
+
+.notice { background: brand.$sage; color: brand.$green; }
+.error {
+  border: 1px solid #d6a3a0;
+  background: #fff2ef;
+  color: #7a302a;
+}

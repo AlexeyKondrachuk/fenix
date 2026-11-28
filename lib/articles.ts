@@ -1,6 +1,20 @@
 export const fonts = ["Arial", "Georgia", "Verdana", "Times New Roman", "Courier New"];
+export const articleTextColors = [
+  { value: "#000000", label: "Чёрный" },
+  // Keep the brand colors in sync with app/styles/_variables.scss.
+  { value: "#26342e", label: "Графитовый" },
+  { value: "#183d32", label: "Тёмно-зелёный" },
+  { value: "#e7ebdd", label: "Шалфейный" },
+  { value: "#f5dfcf", label: "Персиковый" },
+  { value: "#f7f6f2", label: "Молочный" },
+] as const;
+
+export const isArticleTextColor = (color: string) =>
+  articleTextColors.some(({ value }) => value === color.toLowerCase());
+
 export const photoLimit = 300 * 1024;
 export const seoTitleLimit = 120;
+export const articleAuthorLimit = 160;
 export const seoDescriptionLimit = 320;
 export const videoLimit = 50 * 1024 * 1024;
 export const photoTypes = { jpg: "image/jpeg", png: "image/png", webp: "image/webp", gif: "image/gif" };
@@ -26,9 +40,10 @@ export type Block =
 const authorLabel = /^автор(?:\s+статьи)?\s*[:—–-]\s*(.+)$/iu;
 const specialistByline = /^(?:Волков\s+Виталий\s+Владимирович|Виталий\s+(?:Владимирович\s+)?Волков|Волкова\s+Алла\s+Владимировна|Алла\s+(?:Владимировна\s+)?Волкова)$/iu;
 
-export function articleByline(blocks: Block[]) {
+export function articleByline(blocks: Block[], author?: string) {
+  if (author?.trim()) return author.trim();
   const lines = blocks.flatMap(block => block.type === "text" ? block.text.split(/\r?\n/).map(line => line.trim()).filter(Boolean) : []);
-  const labelled = lines.map(line => authorLabel.exec(line)?.[1].trim()).find(name => name && name.length <= 160);
+  const labelled = lines.map(line => authorLabel.exec(line)?.[1].trim()).find(name => name && name.length <= articleAuthorLimit);
   return labelled ?? [lines[0], lines.at(-1)].find(line => line && specialistByline.test(line));
 }
 

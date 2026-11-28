@@ -1,5 +1,6 @@
 "use client";
 import { useActionState, useState } from "react";
+import { createClientId } from "../../../lib/client-id";
 import type { Education } from "../../../lib/education";
 import { saveEducation, type SaveState } from "./actions";
 import styles from "./education.module.scss";
@@ -32,7 +33,11 @@ export default function EducationEditor({ initial }: { initial: Education }) {
           <button type="button" aria-label={`Удалить пункт ${index + 1}`} onClick={() => { setItems(current => current.filter(entry => entry.id !== item.id)); setDirty(true); }}>Удалить</button>
         </div>
       </li>)}</ol>
-      <button type="button" disabled={items.length >= 200} onClick={() => { setItems(current => [...current, { id: crypto.randomUUID(), text: "" }]); setDirty(true); }}>+ Добавить пункт</button>
+      <button type="button" disabled={items.length >= 200} onClick={() => {
+        const id = createClientId();
+        setItems(current => [...current, { id, text: "" }]);
+        setDirty(true);
+      }}>+ Добавить пункт</button>
     </fieldset>
     <div className={styles.save}><button type="submit" disabled={pending}>{pending ? "Сохраняем…" : "Сохранить изменения"}</button>
       <span role="status" aria-live="polite">{state.error || (dirty ? "Есть несохранённые изменения" : state.saved ? "Изменения сохранены." : "")}</span>

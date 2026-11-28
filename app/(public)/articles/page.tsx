@@ -28,7 +28,7 @@ export default async function Articles({ searchParams }: { searchParams: Promise
   const [articles, recent, anchors] = await Promise.all([
     database.article.findMany({
       where: { published: true, ...(selected ? { categoryId: selected.id } : {}) },
-      select: { id: true, slug: true, title: true, blocks: true, category: { select: { name: true } } },
+      select: { id: true, slug: true, title: true, author: true, blocks: true, category: { select: { name: true } } },
       orderBy: { updatedAt: "desc" },
     }),
     database.article.findMany({
@@ -55,7 +55,7 @@ export default async function Articles({ searchParams }: { searchParams: Promise
       <div className={styles.articleList}>
         {articles.map(article => {
           const blocks = Array.isArray(article.blocks) ? article.blocks.filter(validBlock) : [];
-          const author = articleByline(blocks);
+          const author = articleByline(blocks, article.author);
           const photo = blocks.find(block => block.type === "photo" && block.files.length);
           const excerpt = articleExcerpt(blocks, author);
           return <article className={styles.story} key={article.id}>

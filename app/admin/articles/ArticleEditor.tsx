@@ -3,20 +3,28 @@
 import { useCreateArticleMutation, useSaveArticleMutation, useUploadArticleMediaMutation } from "../../../Redux/articlesApi";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { fonts, mediaUrl, mediaTextLimit, photoLimit, photoTypes, seoTitleLimit, seoDescriptionLimit, validBlock, videoLimit, videoTypes, type ArticleMediaDetails, type Block } from "../../../lib/articles";
+import { articleSlugLimit, articleSlugPattern, titleSlug } from "../../../lib/article-slug";
+import { createClientId } from "../../../lib/client-id";
+import { articleAuthorLimit, articleByline, articleTextColors, fonts, isArticleTextColor, mediaUrl, mediaTextLimit, photoLimit, photoTypes, seoTitleLimit, seoDescriptionLimit, validBlock, videoLimit, videoTypes, type ArticleMediaDetails, type Block } from "../../../lib/articles";
 import ArticlePhotos from "../../../components/ArticlePhotos";
 import { deleteArticle, unpublishArticle } from "./actions";
 import styles from "./article-editor.module.scss";
 
 const blockLabels = { text: "Текст", photo: "Фото", video: "Видео" } as const;
 
-function errorMessage(error: unknown) {
+function errorMessage(error: unknown, fallback = "Не удалось сохранить данные.") {
   if (error instanceof Error) return error.message;
+  if (error && typeof error === "object" && "status" in error && error.status === 401) {
+    return "Сессия закончилась. Войдите в админку в новой вкладке и повторите действие.";
+  }
   if (error && typeof error === "object" && "data" in error) {
     const data = error.data as { error?: string };
     if (data?.error) return data.error;
   }
-  return "Не удалось сохранить данные.";
+  if (error && typeof error === "object" && "status" in error) {
+    if (error.status === "FETCH_ERROR" || error.status === "TIMEOUT_ERROR") return "Проверьте соединение с сервером и повторите действие.";
+  }
+  return fallback;
 }
 
 export function CreateArticle() {
@@ -98,10 +106,12 @@ function ArticleLinks({ block, targets, update }: {
   </section>;
 }
 
-export default function ArticleEditor({ id, initial, categories, linkTargets }: { id: string; initial: { title: string; blocks: Block[]; published: boolean; categoryId: string | null; seoTitle: string; seoDescription: string }; categories: { id: string; name: string }[]; linkTargets: LinkTarget[] }) {
+export default function ArticleEditor({ id, initial, categories, linkTargets }: { id: string; initial: { title: string; slug: string | null; author: string; blocks: Block[]; published: boolean; categoryId: string | null; seoTitle: string; seoDescription: string }; categories: { id: string; name: string }[]; linkTargets: LinkTarget[] }) {
   const [saveArticle] = useSaveArticleMutation();
   const [uploadMedia] = useUploadArticleMediaMutation();
   const [title, setTitle] = useState(initial.title);
+  const [slug, setSlug] = useState(initial.slug ?? "");
+  const [author, setAuthor] = useState(articleByline(initial.blocks, initial.author) ?? "");
   const [seoTitle, setSeoTitle] = useState(initial.seoTitle);
   const [seoDescription, setSeoDescription] = useState(initial.seoDescription);
   const [categoryId, setCategoryId] = useState(initial.categoryId ?? "");
@@ -110,9 +120,10 @@ export default function ArticleEditor({ id, initial, categories, linkTargets }: 
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
+  const [mediaStatus, setMediaStatus] = useState<{ id: string; error?: boolean; text: string }>();
   function add(type: Block["type"]) {
-    const id = crypto.randomUUID();
-    setBlocks([...blocks, type === "text" ? { id, type, text: "", heading: false, font: fonts[0], color: "#222222", size: 18 } : { id, type, files: [] }]);
+    const id = createClientId();
+    setBlocks([...blocks, type === "text" ? { id, type, text: "", heading: false, font: fonts[0], color: articleTextColors[0].value, size: 18 } : { id, type, files: [] }]);
   }
   function update(block: Block) {
     setBlocks(current => current.map(item => item.id === block.id ? block : item));
@@ -122,12 +133,12 @@ export default function ArticleEditor({ id, initial, categories, linkTargets }: 
     [reordered[index], reordered[index + step]] = [reordered[index + step], reordered[index]];
     setBlocks(reordered);
   }
-  async function run(work: () => Promise<void>) {
+  async function run(work: () => Promise<void>, onError = (error: unknown) => setError(errorMessage(error))) {
     setBusy(true);
     setError("");
     setMessage("");
     try { await work(); }
-    catch (error) { setError(errorMessage(error)); }
+    catch (error) { onError(error); }
     finally { setBusy(false); }
   }
   function save(nextPublished: boolean) {
@@ -135,23 +146,36 @@ export default function ArticleEditor({ id, initial, categories, linkTargets }: 
       if (blocks.some(block => block.type === "text" && !validBlock(block))) {
         throw new Error("Проверьте текстовые блоки и фрагменты ссылок перед сохранением.");
       }
-      await saveArticle({ id, title, blocks, published: nextPublished, categoryId: categoryId || null, seoTitle, seoDescription }).unwrap();
+      const saved = await saveArticle({ id, title, slug, author, blocks, published: nextPublished, categoryId: categoryId || null, seoTitle, seoDescription }).unwrap();
+      setSlug(saved.slug ?? "");
       setPublished(nextPublished);
       setMessage(nextPublished ? "Статья опубликована." : "Черновик сохранён.");
     });
   }
   function upload(block: Extract<Block, { files: string[] }>, selected: File[]) {
+    setMediaStatus({ id: block.id, text: "Загружаем файлы…" });
     void run(async () => {
       const photo = block.type === "photo";
-      const files = photo ? [...block.files] : [];
+      let current = { ...block };
+      const types = Object.entries(photo ? photoTypes : videoTypes);
       const limit = photo ? photoLimit : videoLimit;
-      if (selected.some(file => file.size > limit)) throw new Error(photo ? "Максимальный размер фото — 300 КБ." : "Максимальный размер видео — 50 МБ.");
-      for (const item of selected) {
-        const { file } = await uploadMedia({ id, file: item }).unwrap();
-        files.push(file);
-        update({ ...block, files: [...files] });
+      const uploads = selected.map(file => {
+        if (!file.size) throw new Error(`Файл «${file.name}» пуст.`);
+        if (file.size > limit) throw new Error(`Файл «${file.name}» больше ${photo ? "300 КБ" : "50 МБ"}.`);
+        const contentType = file.type || types.find(([extension]) => file.name.toLowerCase().endsWith(`.${extension}`))?.[1];
+        if (!contentType || !types.some(([, mime]) => mime === contentType)) {
+          throw new Error(photo ? "Выберите фото в формате JPG, PNG, WebP или GIF." : "Выберите видео в формате MP4 или WebM.");
+        }
+        return { file, contentType };
+      });
+      for (const item of uploads) {
+        const { file } = await uploadMedia({ id, ...item }).unwrap();
+        current = photo ? { ...current, files: [...current.files, file] }
+          : { ...current, files: [file], details: undefined };
+        update(current);
       }
-    });
+      setMediaStatus({ id: block.id, text: "Файлы загружены. Сохраните статью, чтобы изменения остались в редакторе." });
+    }, error => setMediaStatus({ id: block.id, error: true, text: errorMessage(error, "Не удалось загрузить файл. Попробуйте ещё раз.") }));
   }
   return <section className={styles.editor} aria-label="Редактор статьи">
     <fieldset className={styles.editorFields} disabled={busy} aria-label="Поля статьи">
@@ -162,6 +186,14 @@ export default function ArticleEditor({ id, initial, categories, linkTargets }: 
         </div>
         <div className={styles.columns}>
           <label>Название статьи<input value={title} onChange={event => setTitle(event.target.value)} /></label>
+          <label>Адрес статьи (slug)
+            <input value={slug} maxLength={articleSlugLimit} pattern={articleSlugPattern}
+              autoCorrect="off" autoCapitalize="none" spellCheck={false}
+              placeholder={title.trim() ? titleSlug(title) : "nazvanie-stati"}
+              onChange={event => setSlug(event.target.value)} />
+            <small>Латинские буквы, цифры и дефисы. Старый адрес продолжит работать после сохранения.</small>
+          </label>
+          <label>Автор<input value={author} maxLength={articleAuthorLimit} onChange={event => setAuthor(event.target.value)} /></label>
           <label>Категория<select value={categoryId} onChange={event => setCategoryId(event.target.value)}>
             <option value="">Без категории</option>
             {categories.map(category => <option key={category.id} value={category.id}>{category.name}</option>)}
@@ -196,7 +228,12 @@ export default function ArticleEditor({ id, initial, categories, linkTargets }: 
               <label>Размер букв<select value={block.size} onChange={event => update({ ...block, size: Number(event.target.value) })}>
                 {Array.from({ length: 43 }, (_, index) => 12 + index * 2).map(size => <option key={size} value={size}>{size} пикс.</option>)}
               </select></label>
-              <label>Цвет<input type="color" value={block.color} onChange={event => update({ ...block, color: event.target.value })} /></label>
+              <label>Цвет текста
+                <select value={block.color.toLowerCase()} onChange={event => update({ ...block, color: event.target.value })}>
+                  {!isArticleTextColor(block.color) && <option value={block.color.toLowerCase()} disabled>Прежний цвет ({block.color})</option>}
+                  {articleTextColors.map(({ value, label }) => <option key={value} value={value}>{label}</option>)}
+                </select>
+              </label>
             </div>
             <label>Текст блока<textarea rows={5} value={block.text} style={{ fontFamily: block.font, color: block.color, fontSize: block.size, fontWeight: block.heading ? 700 : 400 }} onChange={event => update({ ...block, text: event.target.value })} /></label>
             <ArticleLinks block={block} targets={linkTargets} update={update} />
@@ -208,6 +245,7 @@ export default function ArticleEditor({ id, initial, categories, linkTargets }: 
                 if (selected.length) upload(block, selected);
               }} />
             </label>
+            {mediaStatus?.id === block.id && <p className={styles.hint} role={mediaStatus.error ? "alert" : "status"}>{mediaStatus.text}</p>}
             {block.type === "photo" ? <ArticlePhotos id={id} files={block.files} details={block.details} admin /> :
               block.files[0] && <video src={mediaUrl(id, block.files[0], true)} controls preload="metadata" style={{ maxWidth: "100%" }} />}
             {block.files.map((file, index) => {

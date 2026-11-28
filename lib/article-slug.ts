@@ -18,3 +18,6 @@ export function titleSlug(title: string) {
   return transliterate(title).toLowerCase()
     .replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 100).replace(/-$/, "") || "article";
 }
+
+export const articleSlugLimit = 160;
+export const articleSlugPattern = "[a-z0-9]+(?:-[a-z0-9]+)*";

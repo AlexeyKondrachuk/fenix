@@ -27,7 +27,7 @@ export default async function AdminArticles({ searchParams }: { searchParams: Pr
     {!id && deleted === "1" && <p role="status">Статья удалена.</p>}
     {id && <Link href="/admin/articles">← Статьи и категории</Link>}
     {article ? <ArticleEditor key={article.id} id={article.id} categories={categories} linkTargets={linkTargets} initial={{
-      title: article.title, published: article.published, categoryId: article.categoryId,
+      title: article.title, slug: article.slug, author: article.author, published: article.published, categoryId: article.categoryId,
       seoTitle: article.seoTitle, seoDescription: article.seoDescription,
       blocks: Array.isArray(article.blocks) ? article.blocks.filter(validBlock) : [],
     }} /> : id ? <p>Статья не найдена.</p> : <>

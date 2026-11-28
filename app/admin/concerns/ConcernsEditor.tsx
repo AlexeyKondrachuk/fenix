@@ -1,5 +1,6 @@
 "use client";
 import { useActionState, useState } from "react";
+import { createClientId } from "../../../lib/client-id";
 import { concernIcons, type Concerns, type ConcernIconName } from "../../../lib/concerns-data";
 import ConcernIcon from "../../../components/icons/ConcernIcon";
 import { saveConcerns } from "./actions";
@@ -39,7 +40,11 @@ export default function ConcernsEditor({ initial }: { initial: Concerns }) {
           <button type="button" onClick={() => { setCards(current => current.filter(c => c.id !== card.id)); setDirty(true); }} aria-label={`Удалить карточку ${index + 1}`}>Удалить</button>
         </div>
       </li>)}</ol>
-      <button type="button" disabled={cards.length >= 30} onClick={() => { setCards(current => [...current, { id: crypto.randomUUID(), title: "", icon: "anxiety", text: "" }]); setDirty(true); }}>+ Добавить карточку</button>
+      <button type="button" disabled={cards.length >= 30} onClick={() => {
+        const id = createClientId();
+        setCards(current => [...current, { id, title: "", icon: "anxiety", text: "" }]);
+        setDirty(true);
+      }}>+ Добавить карточку</button>
     </fieldset>
     <div className={styles.save}><button type="submit" disabled={pending}>{pending ? "Сохраняем…" : "Сохранить изменения"}</button>
       <span role="status" aria-live="polite">{state.error || (dirty ? "Есть несохранённые изменения" : state.saved ? "Изменения сохранены." : "")}</span>
