@@ -1,11 +1,14 @@
 import type { Metadata } from "next";
-import { cache, Fragment } from "react";
+import { cache } from "react";
 import { articlePath, articleSeo, siteUrl } from "../../../../lib/article-seo";
 import { titleSlug } from "../../../../lib/article-slug";
 import Breadcrumbs from "../../../../components/Breadcrumbs";
 import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
 import ArticlePhotos from "../../../../components/ArticlePhotos";
+import InternalLinkText from "../../../../components/InternalLinkText";
+import { getInternalLinkRanges } from "../../../../lib/internal-links";
+import { normalizeLinkText } from "../../../../lib/internal-link-text";
 import { articleByline, articleId, articleLinkRanges, mediaUrl, validBlock } from "../../../../lib/articles";
 import { db } from "../../../../lib/db";
 import styles from "../articles.module.scss";
@@ -62,10 +65,10 @@ export default async function Article({ params }: { params: Promise<{ id: string
     publisher: { "@type": "Organization", name: "Феникс" } };
   const targetIds = [...new Set(blocks.flatMap(block =>
     block.type === "text" ? (block.links ?? []).map(link => link.articleId) : []))];
-  const targets = targetIds.length ? await db().article.findMany({
+  const [internalLinks, targets] = await Promise.all([getInternalLinkRanges(`article:${id}`), targetIds.length ? db().article.findMany({
     where: { id: { in: targetIds, not: id }, published: true },
     select: { id: true, slug: true },
-  }) : [];
+  }) : []]);
   const targetPaths = new Map(targets.map(target => [target.id, articlePath(target)]));
   return <main className={`${styles.main} ${styles.detail}${cover ? ` ${styles.detailWithCover}` : ""}`}>
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData).replace(/</g, "\\u003c") }} />
@@ -74,7 +77,7 @@ export default async function Article({ params }: { params: Promise<{ id: string
     <article className={`${styles.article}${cover ? ` ${styles.articleWithCover}` : ""}`}>
       <header className={styles.articleHeader}>
         {article.category && <Link className={styles.categoryLabel} href={`/articles?category=${article.category.id}`}>{article.category.name}</Link>}
-        <h1>{article.title}</h1>
+        <h1><InternalLinkText text={article.title} ranges={internalLinks.get("title")} className={styles.articleLink} /></h1>
         {author && <p className={styles.articleAuthor}>Автор — {author}</p>}
       </header>
       {cover?.type === "photo" && <div className={styles.articleCover}>
@@ -98,16 +101,13 @@ export default async function Article({ params }: { params: Promise<{ id: string
         }
         if (block.type !== "text") return null;
         const Tag = block.heading ? "h2" : "p";
-        const ranges = articleLinkRanges(block.text, block.links ?? []);
+        const existing = articleLinkRanges(block.text, block.links ?? []).flatMap(({ start, end, articleId }) => {
+          const href = targetPaths.get(articleId);
+          return href ? [{ href, start: normalizeLinkText(block.text.slice(0, start)).length,
+            end: normalizeLinkText(block.text.slice(0, end)).length }] : [];
+        });
         return <Tag key={block.id} style={{ fontFamily: block.font, color: block.color, fontSize: block.size, whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>
-          {ranges.map(({ start, text, articleId }, index) => {
-            const href = targetPaths.get(articleId);
-            return <Fragment key={start}>
-              {block.text.slice(ranges[index - 1]?.end ?? 0, start)}
-              {href ? <Link className={styles.articleLink} href={href}>{text}</Link> : text}
-            </Fragment>;
-          })}
-          {block.text.slice(ranges.at(-1)?.end ?? 0)}
+          <InternalLinkText text={block.text} existing={existing} ranges={internalLinks.get(block.id)} className={styles.articleLink} />
         </Tag>;
       })}
       </div>

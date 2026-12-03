@@ -22,6 +22,7 @@ export default function AdminSidebar() {
     <Link href="/admin" className={styles.brand}>ФЕНИКС<span>Управление сайтом</span></Link>
     <nav aria-label="Разделы админки">
       <Link href="/admin" aria-current={pathname === "/admin" && !contacts ? "page" : undefined}>Обзор</Link>
+      <Link href="/admin/statistics" aria-current={pathname === "/admin/statistics" ? "page" : undefined}>Статистика</Link>
       <Link href="/admin/hero" aria-current={hero ? "page" : undefined}>Фото на главной</Link>
       <Link href="/admin/education" aria-current={education ? "page" : undefined}>Образование</Link>
       <Link href="/admin/concerns" aria-current={concerns ? "page" : undefined}>С чем я работаю</Link>
@@ -32,6 +33,7 @@ export default function AdminSidebar() {
       <Link href="/admin/reviews" aria-current={reviews ? "page" : undefined}>Отзывы</Link>
       <Link href="/admin?section=contacts" aria-current={contacts ? "page" : undefined}>Контакты</Link>
       <Link href="/admin/articles" aria-current={articles ? "page" : undefined}>Статьи</Link>
+      <Link href="/admin/internal-links" aria-current={pathname === "/admin/internal-links" ? "page" : undefined}>Внутренние ссылки</Link>
     </nav>
     <div className={styles.bottom}><Link href="/">Открыть сайт ↗</Link><form action={logout}><button type="submit">Выйти из админки</button></form></div>
   </aside>;

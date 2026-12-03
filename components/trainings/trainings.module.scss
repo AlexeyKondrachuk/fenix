@@ -2,10 +2,9 @@
 @use '../../app/styles/typography' as typography;
 $gold: #aa8b43;
 .main { max-width: 1400px; margin: auto; padding: 28px 24px 80px; > nav { margin-bottom: 28px; } }
-.hero { position: relative; display: grid; grid-template-columns: minmax(0, .95fr) minmax(0, 1.2fr); align-items: center; min-height: 360px; border-radius: 28px; background: linear-gradient(110deg, brand.$milk, #f5eee2); overflow: hidden; }
-.heroCopy { position: relative; z-index: 1; padding: 36px; h1 { @include typography.section-heading; font-size: clamp(36px, 4.5vw, 60px); margin: 16px 0 24px; } p { font-size: clamp(18px, 1.8vw, 23px); line-height: 1.5; max-width: 36ch; margin: 0 0 28px; } }
+.hero { position: relative; display: grid; grid-template-columns: minmax(0, 36fr) minmax(0, 64fr); align-items: center; min-height: 420px; border-radius: 28px; background: linear-gradient(110deg, brand.$milk, #f5eee2); overflow: hidden; }
+.heroCopy { position: relative; z-index: 1; padding: 36px 12px 36px clamp(24px, 2.5vw, 36px); h1 { @include typography.section-heading; font-size: clamp(28.8px, 3.2vw, 46.4px); margin: 16px 0 24px; } p { font-size: clamp(18px, 1.8vw, 23px); line-height: 1.5; max-width: 36ch; margin: 0 0 28px; } }
 .eyebrow { display: flex; align-items: center; gap: 14px; color: $gold; font-size: 14px; text-transform: uppercase; letter-spacing: .08em; &::before { content: ''; height: 1px; width: 40px; background: $gold; } }
-.room { align-self: stretch; display: grid; align-items: center; img { display: block; width: 100%; height: 100%; min-height: 320px; object-fit: cover; object-position: center; } }
 .benefits { position: relative; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); list-style: none; margin: 20px 0 56px; padding: 24px 12px; border: 1px solid #fff; border-radius: 24px; background: #fffaf2; box-shadow: 0 8px 22px #26342e08; li { display: flex; align-items: center; gap: 16px; min-width: 0; padding: 0 20px; font-size: 17px; line-height: 1.4; &:not(:last-child) { border-right: 1px solid #aa8b4355; } } svg { color: $gold; flex: 0 0 46px; width: 46px; height: 46px; } }
 .schedule { scroll-margin-top: 180px; }
 .sectionTitle { @include typography.section-heading; max-width: 900px; text-align: center; margin: 0 auto 36px; }
@@ -23,6 +22,56 @@ $gold: #aa8b43;
 .notice { display: flex; align-items: center; gap: 22px; border-radius: 20px; background: brand.$sage; padding: 24px; margin-top: 32px; > svg { flex: 0 0 40px; width: 40px; height: 40px; color: $gold; } p { margin: 0; font-size: 16px; line-height: 1.5; } }
 .contact { display: flex; align-items: center; flex-wrap: wrap; gap: 28px; padding: 32px; margin-top: 32px; background: brand.$green; color: brand.$milk; border-radius: 24px; scroll-margin-top: 180px; > svg { width: 64px; height: 64px; flex: 0 0 64px; color: #dfc481; } > div { flex: 1 1 280px; } h2 { font-family: Georgia, serif; font-size: clamp(24px, 2.5vw, 32px); line-height: 1.2; margin: 0 0 10px; } p { font-size: 17px; margin: 0; } }
 .phone, .enroll { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 12px 24px; border-radius: 30px; background: #eddfb2; color: brand.$green; font-size: 20px; font-weight: 700; text-decoration: none; text-align: center; }
+.privateTraining {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: clamp(18px, 3.5vw, 48px);
+  align-items: center;
+  padding: clamp(22px, 4vw, 52px);
+  margin-top: 32px;
+  border: 1px solid #d6bc7e;
+  border-radius: 24px;
+  background: linear-gradient(115deg, #275642, brand.$green);
+  color: brand.$milk;
+
+  h2 {
+    font: 700 clamp(24px, 3vw, 38px)/1.15 Georgia, serif;
+    margin: 0 0 12px;
+  }
+
+  p {
+    max-width: 65ch;
+    margin: 0 0 20px;
+    color: #f2e3bf;
+    font-size: clamp(16px, 2vw, 20px);
+    line-height: 1.5;
+  }
+}
+
+.privateTrainingIcon {
+  box-sizing: content-box;
+  width: clamp(48px, 8vw, 104px);
+  height: auto;
+  padding-right: clamp(18px, 3.5vw, 48px);
+  border-right: 1px solid #d6bc7e80;
+  color: #dfc481;
+}
+
+.privateTrainingLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 8px 18px;
+  border: 1px solid currentColor;
+  border-radius: 24px;
+  color: #f2e3bf;
+  font-weight: 700;
+  text-decoration: none;
+
+  svg { flex: 0 0 22px; width: 22px; height: 22px; }
+  &:hover { background: #fff2; }
+}
 .empty { padding: 40px; border-radius: 20px; background: brand.$sage; text-align: center; }
 .detailHeader { display: flex; align-items: flex-start; gap: 24px; margin: 36px 0; > svg { color: $gold; width: 72px; height: 72px; flex: 0 0 72px; } h1 { @include typography.section-heading; margin: 12px 0 20px; overflow-wrap: normal; } p { font-size: 21px; line-height: 1.5; max-width: 70ch; margin: 0; } }
 .detailGrid { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 40px; align-items: start; }
@@ -34,18 +83,28 @@ $gold: #aa8b43;
 .benefits li span, .sectionTitle { min-width: 0; overflow-wrap: normal; hyphens: none; }
 .main { word-break: normal; overflow-wrap: normal; hyphens: none; }
 @media (max-width: 1150px) { .benefits { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 0; li:nth-child(2) { border: 0; } } .cardInfo { grid-template-columns: minmax(0, 1fr); } .cardHeader { padding: 20px; gap: 12px; > svg { flex-basis: 36px; width: 36px; } } }
-@media (max-width: 800px) { .hero { grid-template-columns: minmax(0, 1fr); } .heroCopy { padding: 28px; } .room { max-height: 320px; overflow: hidden; } .room img { min-height: 0; } .detailGrid { grid-template-columns: minmax(0, 1fr); } .contact { padding: 28px; } .benefits { margin-bottom: 40px; } }
-@media (max-width: 640px) { .main { padding: 20px 18px 64px; } .heroCopy { padding: 24px 20px; h1 { font-size: 36px; } } .room { max-height: 260px; } .eyebrow { font-size: 12px; } .grid { grid-template-columns: minmax(0, 1fr); gap: 20px; } .benefits { padding: 20px 8px; gap: 20px 0; li { padding: 0 12px; gap: 10px; font-size: 14px; } svg { flex-basis: 32px; width: 32px; height: 32px; } } .sectionTitle { font-size: 30px; } .cardHeader h3 { font-size: 21px; } .cardHeader > svg:last-child { flex-basis: 28px; width: 28px; } .cardBody { padding: 20px; } .notice { padding: 20px; gap: 14px; align-items: flex-start; > svg { flex-basis: 28px; width: 28px; } } .contact { gap: 18px; padding: 24px 20px; > svg { flex-basis: 44px; width: 44px; height: 44px; } > div { flex-basis: 200px; } } .phone { font-size: 18px; width: 100%; } .detailHeader { gap: 16px; > svg { flex-basis: 40px; width: 40px; height: 40px; } h1 { font-size: 30px; } p { font-size: 18px; } } .detailFacts { padding: 20px; } .photos > div { grid-template-columns: minmax(0, 1fr); } .photos img { height: 260px; } }
+@media (max-width: 800px) { .hero { grid-template-columns: minmax(0, 1fr); } .heroCopy { padding: 28px; } .detailGrid { grid-template-columns: minmax(0, 1fr); } .contact { padding: 28px; } .benefits { margin-bottom: 40px; } }
+@media (max-width: 640px) { .main { padding: 20px 18px 64px; } .heroCopy { padding: 24px 20px; h1 { font-size: 36px; } } .eyebrow { font-size: 12px; } .grid { grid-template-columns: minmax(0, 1fr); gap: 20px; } .benefits { padding: 20px 8px; gap: 20px 0; li { padding: 0 12px; gap: 10px; font-size: 14px; } svg { flex-basis: 32px; width: 32px; height: 32px; } } .sectionTitle { font-size: 30px; } .cardHeader h3 { font-size: 21px; } .cardHeader > svg:last-child { flex-basis: 28px; width: 28px; } .cardBody { padding: 20px; } .notice { padding: 20px; gap: 14px; align-items: flex-start; > svg { flex-basis: 28px; width: 28px; } } .contact { gap: 18px; padding: 24px 20px; > svg { flex-basis: 44px; width: 44px; height: 44px; } > div { flex-basis: 200px; } } .phone { font-size: 18px; width: 100%; } .detailHeader { gap: 16px; > svg { flex-basis: 40px; width: 40px; height: 40px; } h1 { font-size: 30px; } p { font-size: 18px; } } .detailFacts { padding: 20px; } .photos > div { grid-template-columns: minmax(0, 1fr); } .photos img { height: 260px; } }
 @media (prefers-reduced-motion: reduce) { .card { transition: none; &:hover { transform: none; } } }
-@media (max-width: 1000px) { .grid { grid-template-columns: minmax(0, 1fr); } .hero { grid-template-columns: minmax(0, 1fr); } .room { max-height: 360px; overflow: hidden; } }
+@media (max-width: 1000px) { .grid { grid-template-columns: minmax(0, 1fr); } .hero { grid-template-columns: minmax(0, 1fr); } }
+@media (width > 1000px) {
+  .hero { min-height: 460px; }
+  .heroCopy {
+    margin-block: 24px;
+    padding-block: 12px;
+    h1 { margin-inline-end: -1.5rem; }
+  }
+}
 @media (max-width: 640px) {
-  .room { max-height: none; img { height: auto; min-height: 0; object-fit: contain; } }
-  .heroCopy h1 { font-size: clamp(26px, 7vw, 36px); }
+  .privateTraining { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .privateTrainingIcon { padding-right: 0; border-right: 0; }
+  .heroCopy h1 { font-size: clamp(20.8px, 5.6vw, 28.8px); }
   .cardHeader { display: grid; grid-template-columns: 36px minmax(0, 1fr) 28px; > div { grid-column: 1 / -1; grid-row: 2; } > svg:last-child { grid-column: 3; grid-row: 1; } }
   .detailHeader { flex-direction: column; > div { min-width: 0; width: 100%; } h1 { font-size: 26px; } }
 }
 @media (max-width: 400px) {
-  .heroCopy h1, .detailHeader h1, .sectionTitle { font-size: 24px; }
+  .heroCopy h1 { font-size: 19.2px; }
+  .detailHeader h1, .sectionTitle { font-size: 24px; }
   .cardHeader h3 { font-size: 19px; }
   .benefits { grid-template-columns: minmax(0, 1fr); li:not(:last-child) { border-right: 0; } }
 }

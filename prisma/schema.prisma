@@ -132,8 +132,40 @@ model Service {
   process String @default("")
   specialist String @default("")
   catalogGroup String @default("")
+  showInMenu Boolean @default(true)
+  pageDetails Json @default("{}")
+  seoTitle String @default("")
+  seoDescription String @default("")
+  slugHistory ServiceSlugHistory[]
+}
+
+model ServiceSlugHistory {
+  slug String @id
+  serviceId String
+  service Service @relation(fields: [serviceId], references: [id], onDelete: Cascade)
+
+  @@index([serviceId])
+}
+
+model ServiceMenuSection {
+  category String
+  subgroup String
+  showInMenu Boolean @default(true)
+
+  @@id([category, subgroup])
 }
 
 model ServiceAnchor {
   href String @id
+}
+
+model InternalLink {
+  id String @id @default(uuid())
+  source String
+  block String
+  start Int
+  phrase String
+  target String
+
+  @@unique([source, block, start])
 }

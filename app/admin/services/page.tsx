@@ -1,17 +1,19 @@
 import Link from "next/link";
+import ServiceTemplate from "../../(public)/uslugi/ServiceTemplate";
 import { redirect } from "next/navigation";
 import { authorized } from "../../../lib/admin-auth";
 import { db } from "../../../lib/db";
-import { serviceHref } from "../../../lib/services";
+import { getHiddenServiceMenuSections, serviceCatalogGroup, serviceHref } from "../../../lib/services";
 import site from "../../site.module.scss";
 import { categories, destinations } from "./options";
 import ServiceEditor from "./ServiceEditor";
 import AnchorEditor from "./AnchorEditor";
+import MenuVisibility from "./MenuVisibility";
 import { getServiceAnchors } from "./anchors";
 import styles from "./services.module.scss";
 
 export default async function AdminServices({ searchParams }: {
-  searchParams: Promise<{ id?: string; new?: string; saved?: string; anchor?: string }>;
+  searchParams: Promise<{ id?: string; new?: string; saved?: string; anchor?: string; preview?: string }>;
 }) {
   if (!await authorized()) redirect("/admin");
   const query = await searchParams;
@@ -31,29 +33,53 @@ export default async function AdminServices({ searchParams }: {
       query.id ? db().service.findUnique({ where: { id: query.id } }) : null,
       getServiceAnchors(),
     ]);
+    if (service?.kind === "draft" && query.preview === "1") {
+      return <main className={site.content}>
+        <p><Link href={`/admin/services?id=${service.id}`}>← К редактированию услуги</Link></p>
+        <p>Предпросмотр сохранённой версии страницы</p>
+        <ServiceTemplate service={service} />
+      </main>;
+    }
     return <main className={site.content}>
       <Link href="/admin/services">← Все услуги</Link>
       <h1>{query.id ? "Редактирование услуги" : "Новая услуга"}</h1>
+      {service?.kind === "draft" && <p><Link href={`/admin/services?id=${service.id}&preview=1`} target="_blank">
+        Предпросмотр сохранённой страницы ↗
+      </Link></p>}
       {query.id && !service ? <p>Услуга не найдена.</p> :
         <ServiceEditor key={service?.id ?? "new"} service={service} saved={query.saved === "1"} anchors={anchors} />}
     </main>;
   }
 
-  const services = await db().service.findMany({ orderBy: [{ position: "asc" }, { title: "asc" }] });
+  const [services, hiddenSections] = await Promise.all([
+    db().service.findMany({ orderBy: [{ position: "asc" }, { title: "asc" }] }),
+    getHiddenServiceMenuSections(),
+  ]);
+  const sectionCheckbox = (category: string, subgroup: string, title: string) => <MenuVisibility
+    target={{ category, subgroup }} title={title}
+    checked={!hiddenSections.some(section => section.category === category && section.subgroup === subgroup)} />;
   return <main className={site.content}>
     <h1>Услуги</h1>
     <Link href="/admin/services?new=1">+ Добавить услугу</Link>
     <p><Link href="/uslugi">Открыть каталог услуг ↗</Link></p>
     <p><Link href="/admin/services?anchor=1">+ Создать якорь</Link></p>
     <p>Пункты с отметкой «Опубликовать» появятся в каталоге. Черновики доступны в админке.</p>
+    <p>Галочки меню сохраняются сразу. Если скрыть раздел, его пункты тоже исчезнут из меню.</p>
     <div className={styles.groups}>
       {categories.map(({ value, label }) => {
         const items = services.filter(service => service.category === value);
+        const subgroups = value === "methods" ? [] : [...new Set(items.map(serviceCatalogGroup).filter(Boolean))];
         return <section key={value}>
           <h2>{label}</h2>
+          {sectionCheckbox(value, "", label)}
+          {subgroups.map(subgroup => <div className={styles.menuSubgroup} key={subgroup}>
+            <strong>{subgroup}</strong>
+            {sectionCheckbox(value, subgroup, subgroup)}
+          </div>)}
           {items.length ? <ul>{items.map(service => <li key={service.id}>
             <Link href={`/admin/services?id=${service.id}`}>{service.title}</Link>
             <span>{service.published ? "Опубликовано" : "Черновик"} · {destinations.find(item => item.value === service.kind)?.label}</span>
+            <MenuVisibility target={{ id: service.id }} checked={service.showInMenu} title={service.title} />
             {service.published && serviceHref(service) && <Link href={serviceHref(service)!}>Открыть на сайте ↗</Link>}
           </li>)}</ul> : <p>Пока пусто.</p>}
         </section>;

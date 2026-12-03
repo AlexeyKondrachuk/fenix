@@ -10,15 +10,15 @@ export function serviceHref(service: Pick<Service, "kind" | "slug" | "href">) {
 }
 
 export const getPublishedServices = cache(async () => db().service.findMany({
-  where: { published: true, category: { not: "methods" } },
+  where: { published: true, OR: [{ category: { not: "methods" } }, { kind: "draft" }] },
   orderBy: [{ position: "asc" }, { title: "asc" }],
-  select: { id: true, kind: true, href: true, slug: true, title: true, category: true, summary: true, specialist: true, catalogGroup: true },
+  select: { id: true, kind: true, href: true, slug: true, title: true, category: true, summary: true, specialist: true, catalogGroup: true, showInMenu: true },
 }));
 
 export const getCatalogMethods = cache(async () => db().service.findMany({
-  where: { category: "methods", kind: "text" },
+  where: { category: "methods", OR: [{ kind: "text" }, { kind: "draft", published: true }] },
   orderBy: [{ position: "asc" }, { title: "asc" }],
-  select: { id: true, title: true },
+  select: { id: true, title: true, summary: true, catalogGroup: true, showInMenu: true, kind: true, slug: true, href: true },
 }));
 
 const profileServiceIds = new Set([
@@ -27,18 +27,31 @@ const profileServiceIds = new Set([
   "service-child-neuropsychology",
 ]);
 
-export const getServiceCatalog = cache(async () => {
+export function serviceCatalogGroup({ category, catalogGroup }: Pick<Service, "category" | "catalogGroup">) {
+  return category === "child" && catalogGroup === "Запросы детского психолога" ? "" : catalogGroup;
+}
+
+export const getHiddenServiceMenuSections = cache(async () => db().serviceMenuSection.findMany({
+  where: { showInMenu: false },
+}));
+
+export const getServiceCatalog = cache(async (forMenu = false) => {
   const [services, methods] = await Promise.all([getPublishedServices(), getCatalogMethods()]);
+  const hiddenSections = forMenu ? await getHiddenServiceMenuSections() : [];
+  const isHidden = (category: string, subgroup: string) =>
+    hiddenSections.some(section => section.category === category && section.subgroup === subgroup);
+  const visibleServices = services
+    .map(service => ({ ...service, catalogGroup: serviceCatalogGroup(service) }))
+    .filter(service => !forMenu || (service.showInMenu && !isHidden(service.category, service.catalogGroup)));
+
   return categories.map(category => ({
     ...category,
-    services: services.filter(service => service.category === category.value && !profileServiceIds.has(service.id))
-      .map(service => service.category === "child" && service.catalogGroup === "Запросы детского психолога"
-        ? { ...service, catalogGroup: "" } : service),
-    textItems: category.value === "methods" ? methods : category.value === "formats"
-      ? services.filter(service => service.category === "formats") : [],
-  })).filter(group => group.services.length || group.textItems.length);
+    services: visibleServices.filter(service => service.category === category.value && (forMenu || !profileServiceIds.has(service.id))),
+    textItems: category.value === "methods" ? methods.filter(method => !forMenu || method.showInMenu) : category.value === "formats"
+      ? visibleServices.filter(service => service.category === "formats") : [],
+  })).filter(group => forMenu ? !isHidden(group.value, "") : group.services.length || group.textItems.length);
 });
 
 export const getPublishedService = cache(async (slug: string) => db().service.findUnique({
-  where: { slug, published: true, kind: "draft", category: { not: "methods" } },
+  where: { slug, published: true, kind: "draft" },
 }));

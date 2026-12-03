@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import Breadcrumbs from "../../../components/Breadcrumbs";
 import ActionLink from "../../../components/ActionLink";
 import TrainingIcon from "../../../components/icons/TrainingIcon";
 import TrainingCard from "../../../components/trainings/TrainingCard";
 import TrainingContact from "../../../components/trainings/TrainingContact";
+import TrainingHeroGallery from "../../../components/trainings/TrainingHeroGallery";
 import { getTrainings } from "../../../lib/trainings";
 import { upcomingTrainings } from "../../../lib/trainings-data";
 import styles from "../../../components/trainings/trainings.module.scss";
@@ -19,12 +21,31 @@ export default async function TrainingsPage() {
   const period = years.length ? years[0] === years[years.length - 1] ? ` на ${years[0]} год` : ` на ${years[0]}–${years[years.length - 1]} гг.` : "";
   return <main className={styles.main}>
     <Breadcrumbs items={[{ label: "Главная", href: "/" }, { label: "Психологические тренинги" }]} />
-    <section className={styles.hero}><div className={styles.heroCopy}><span className={styles.eyebrow}>В пространстве «Феникса»</span><h1>Психологические<br />тренинги</h1><p>Профессиональная групповая работа в безопасной и поддерживающей атмосфере</p><ActionLink href="#schedule">Посмотреть расписание <span aria-hidden="true">→</span></ActionLink></div><div className={styles.room}><img src="/trainings/training-room.webp" alt="Светлая комната с креслами для групповых тренингов" width={554} height={284} fetchPriority="high" /></div></section>
+    <section className={styles.hero}>
+      <div className={styles.heroCopy}>
+        <span className={styles.eyebrow}>В пространстве «Феникса»</span>
+        <h1>Психологические<br />тренинги</h1>
+        <p>Профессиональная групповая психотерапия в атмосфере поддержки — это пространство, где ваш опыт становится силой, а безопасность — фундаментом, на котором вы растёте и делаете свои открытия.</p>
+        <ActionLink href="#schedule">Посмотреть расписание <span aria-hidden="true">→</span></ActionLink>
+      </div>
+      <TrainingHeroGallery />
+    </section>
     <ul className={styles.benefits}>{benefits.map(b => <li key={b.icon}><TrainingIcon name={b.icon} /><span>{b.text}</span></li>)}</ul>
     <section id="schedule" className={styles.schedule} aria-labelledby="schedule-title"><h2 id="schedule-title" className={styles.sectionTitle}>Расписание психотерапевтических групп{period}</h2>
       {trainings.length ? <div className={styles.grid}>{trainings.map(t => <TrainingCard key={t.id} training={t} />)}</div> : <p className={styles.empty}>Расписание готовится. Свяжитесь с центром, чтобы узнать о ближайших группах.</p>}
     </section>
     <aside className={styles.notice}><TrainingIcon name="info" /><p><strong>Важно знать:</strong> для участия в некоторых группах требуется определённый опыт: прохождение интенсива или работа в психотерапии и дыхательных техниках. Перед записью рекомендуем уточнить детали у специалистов.</p></aside>
     <TrainingContact />
+    <section className={styles.privateTraining} aria-labelledby="private-training-title">
+      <TrainingIcon name="sprig" className={styles.privateTrainingIcon} />
+      <div>
+        <h2 id="private-training-title">Организация тренингов по запросу</h2>
+        <p>Если вы хотите организовать тренинг или психотерапевтическую группу, напишите нам. Обсудим формат и расскажем об условиях в личном сообщении.</p>
+        <Link className={styles.privateTrainingLink} href="/contacts#specialists-title">
+          <TrainingIcon name="message" />
+          Выбрать способ связи
+        </Link>
+      </div>
+    </section>
   </main>;
 }

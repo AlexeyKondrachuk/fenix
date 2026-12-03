@@ -14,7 +14,7 @@ const groupDestinations = {
 } as const;
 
 export default async function ServicesNavigation() {
-  const groups = await getServiceCatalog();
+  const groups = await getServiceCatalog(true);
   return <>
     <Link href="/uslugi" className={styles.all}>Все услуги <span aria-hidden="true">↗</span></Link>
     <div className={styles.groups}>
@@ -33,7 +33,7 @@ export default async function ServicesNavigation() {
             <Link className={styles.heading} href={groupDestinations[group.value]}>{heading}</Link>
           </h2>
           {group.textItems.length ? <ul>{group.textItems.map(item => <li key={item.id}>
-            <Link href={`/uslugi#${serviceCatalogItemId(item.id)}`} prefetch={false}>{item.title}</Link>
+            <Link href={(group.value === "methods" && serviceHref(item)) || `/uslugi#${serviceCatalogItemId(item.id)}`} prefetch={false}>{item.title}</Link>
           </li>)}</ul> : <>
             {group.services.some(service => !service.catalogGroup) && <ul>{serviceList("")}</ul>}
             {subgroups.map(title => <details className={styles.details} key={title}>

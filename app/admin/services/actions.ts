@@ -4,9 +4,39 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { authorized } from "../../../lib/admin-auth";
 import { db } from "../../../lib/db";
-import { serviceSpecialists } from "../../../lib/service-options";
+import { serviceDetailFields, serviceSeoDescriptionLimit, serviceSeoTitleLimit, serviceSpecialists, serviceSummaryLimit, serviceTemplates } from "../../../lib/service-options";
 import { categories, destinations, availableAnchors, type ServiceState } from "./options";
 import { getServiceAnchors } from "./anchors";
+
+export async function saveServiceMenuVisibility(
+  target: { id: string } | { category: string; subgroup: string },
+  previous: { checked: boolean; error?: string },
+  checked: boolean,
+) {
+  if (!await authorized()) redirect("/admin");
+
+  try {
+    if ("id" in target) {
+      await db().service.update({ where: { id: target.id }, data: { showInMenu: checked } });
+    } else {
+      const { category, subgroup } = target;
+      if (!categories.some(item => item.value === category) || subgroup.length > 120) {
+        return { checked: previous.checked, error: "Раздел не найден." };
+      }
+      await db().serviceMenuSection.upsert({
+        where: { category_subgroup: { category, subgroup } },
+        create: { category, subgroup, showInMenu: checked },
+        update: { showInMenu: checked },
+      });
+    }
+  } catch {
+    return { checked: previous.checked, error: "Не удалось обновить меню." };
+  }
+
+  revalidatePath("/admin/services");
+  revalidatePath("/(public)", "layout");
+  return { checked };
+}
 
 export async function createServiceAnchor(_state: ServiceState, form: FormData): Promise<ServiceState> {
   if (!await authorized()) redirect("/admin");
@@ -32,7 +62,7 @@ export async function saveService(id: string | null, _state: ServiceState, form:
   const category = field("category");
   const kind = field("kind");
   const position = Number(field("position"));
-  const published = category !== "methods" && form.get("published") === "on";
+  const published = (category !== "methods" || kind === "draft") && form.get("published") === "on";
   const catalogGroup = field("catalogGroup");
   const summary = field("summary");
   const specialist = field("specialist");
@@ -41,16 +71,19 @@ export async function saveService(id: string | null, _state: ServiceState, form:
       position < 0 || position > 9999) {
     return { error: "Проверьте название, раздел, назначение и порядок." };
   }
-  if (summary.length > 300 || catalogGroup.length > 120 || (specialist && !serviceSpecialists.some(item => item.value === specialist))) {
+  if (summary.length > serviceSummaryLimit(category) || catalogGroup.length > 120 || (specialist && !serviceSpecialists.some(item => item.value === specialist))) {
     return { error: "Проверьте краткое описание и специалиста." };
   }
 
   let href: string | null = null;
   let slug: string | null = null;
+  let seoTitle = "";
+  let seoDescription = "";
   let content: string | null = null;
   let audience = "";
   let process = "";
-  if (category === "methods") {
+  let pageDetails: Record<string, string> = {};
+  if (category === "methods" && kind !== "draft") {
     content = field("content");
     if (content.length > 40000) return { error: "Описание метода слишком длинное." };
   } else if (kind === "page") {
@@ -69,9 +102,21 @@ export async function saveService(id: string | null, _state: ServiceState, form:
     }
   } else if (kind === "draft") {
     slug = field("slug");
+    seoTitle = field("seoTitle");
+    seoDescription = field("seoDescription");
+    if (seoTitle.length > serviceSeoTitleLimit || seoDescription.length > serviceSeoDescriptionLimit) {
+      return { error: "Сократите SEO-заголовок или SEO-описание." };
+    }
     content = field("content");
     audience = field("audience");
     process = field("process");
+    const template = field("template");
+    if (template && !serviceTemplates.some(item => item.value === template)) return { error: "Выберите шаблон страницы." };
+    pageDetails = Object.fromEntries(serviceDetailFields.map(({ key }) => [key, field(key)]));
+    if (serviceDetailFields.some(({ key, limit }) => pageDetails[key].length > limit)) {
+      return { error: "Сократите текст в дополнительных полях страницы." };
+    }
+    if (template) pageDetails.template = template;
     if (slug.length > 100 || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug) || content.length > 40000) {
       return { error: "Проверьте адрес страницы и длину текста." };
     }
@@ -80,18 +125,40 @@ export async function saveService(id: string | null, _state: ServiceState, form:
     }
   }
 
-  const data = { title, category, kind: category === "methods" ? "text" : kind, position, href, slug, content, published, summary, specialist, audience, process, catalogGroup };
+  const data = { title, category, kind: category === "methods" && kind !== "draft" ? "text" : kind, position, href, slug, seoTitle, seoDescription, content, published, summary, specialist, audience, process, catalogGroup, pageDetails };
   let service;
   try {
-    service = id
-      ? await db().service.update({ where: { id }, data })
-      : await db().service.create({ data });
+    service = await db().$transaction(async transaction => {
+      if (slug) {
+        const previousOwner = await transaction.serviceSlugHistory.findUnique({ where: { slug } });
+        if (previousOwner && previousOwner.serviceId !== id) return null;
+        if (previousOwner) await transaction.serviceSlugHistory.delete({ where: { slug } });
+      }
+      if (!id) return transaction.service.create({ data });
+
+      const current = await transaction.service.findUniqueOrThrow({ where: { id }, select: { slug: true, pageDetails: true } });
+      const rawDetails = current.pageDetails;
+      const details = rawDetails && typeof rawDetails === "object" && !Array.isArray(rawDetails) ? rawDetails : {};
+      const updated = await transaction.service.update({ where: { id }, data: {
+        ...data,
+        pageDetails: {
+          ...pageDetails,
+          ...(kind === "draft" && Array.isArray(details.contentHeadings) ? { contentHeadings: details.contentHeadings } : {}),
+          ...(kind === "draft" && Array.isArray(details.contentListItems) ? { contentListItems: details.contentListItems } : {}),
+        },
+      } });
+      if (current.slug && current.slug !== slug) {
+        await transaction.serviceSlugHistory.create({ data: { slug: current.slug, serviceId: id } });
+      }
+      return updated;
+    }, { isolationLevel: "Serializable" });
   } catch (error) {
     if (error && typeof error === "object" && "code" in error && error.code === "P2002") {
       return { error: "Этот адрес уже занят другой услугой." };
     }
     return { error: "Не удалось сохранить услугу. Введённые данные остались в форме." };
   }
+  if (!service) return { error: "Этот адрес уже использовался другой услугой." };
 
   revalidatePath("/admin/services");
   revalidatePath("/uslugi");

@@ -1,61 +1,49 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import { notFound } from "next/navigation";
-import ActionLink from "../../../../components/ActionLink";
+import { notFound, permanentRedirect } from "next/navigation";
+import { cache } from "react";
 import Breadcrumbs from "../../../../components/Breadcrumbs";
 import { siteUrl } from "../../../../lib/article-seo";
-import { categories, servicePath, serviceSpecialists } from "../../../../lib/service-options";
+import { servicePath } from "../../../../lib/service-options";
 import { getPublishedService } from "../../../../lib/services";
+import { getInternalLinkRanges } from "../../../../lib/internal-links";
+import { db } from "../../../../lib/db";
 import site from "../../../site.module.scss";
 import styles from "../services.module.scss";
+import ServiceTemplate from "../ServiceTemplate";
 
 export const dynamic = "force-dynamic";
 type Props = { params: Promise<{ slug: string }> };
 
+const getServiceForRoute = cache(async (slug: string) => {
+  const service = await getPublishedService(slug);
+  if (service) return service;
+  const previous = await db().serviceSlugHistory.findUnique({
+    where: { slug, service: { published: true, kind: "draft" } },
+    select: { service: { select: { slug: true } } },
+  });
+  if (previous?.service.slug) permanentRedirect(servicePath(previous.service.slug));
+  notFound();
+});
+
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
-  const service = await getPublishedService(slug);
-  if (!service) notFound();
+  const service = await getServiceForRoute(slug);
   return {
-    title: `${service.title} — Феникс`,
-    description: service.summary,
+    title: service.seoTitle.trim() ? { absolute: service.seoTitle.trim() } : `${service.title} — Феникс`,
+    description: service.seoDescription.trim() || service.summary,
     alternates: { canonical: (siteUrl() || "") + servicePath(slug) },
   };
 }
 
 export default async function ServicePage({ params }: Props) {
-  const service = await getPublishedService((await params).slug);
-  if (!service) notFound();
-
-  const category = categories.find(item => item.value === service.category);
-  const specialist = serviceSpecialists.find(item => item.value === service.specialist);
-  const sections = [
-    { label: "Об услуге", text: service.content },
-    { label: "Кому подходит", text: service.audience },
-    { label: "Как проходит", text: service.process },
-  ];
+  const service = await getServiceForRoute((await params).slug);
 
   return <main className={`${styles.main} ${site.publicMain}`}>
     <Breadcrumbs items={[
       { label: "Главная", href: "/" }, { label: "Услуги", href: "/uslugi" }, { label: service.title },
     ]} />
-    <header className={styles.hero}>
-      {category && <Link className={styles.category} href={`/uslugi#${category.value}`}>{category.label}</Link>}
-      <h1>{service.title}</h1>
-      <p>{service.summary}</p>
-    </header>
-    <div className={styles.detail}>
-      <article className={styles.copy}>
-        {sections.map(({ label, text }) => text && <section key={label}>
-          <h2>{label}</h2>
-          {text.split(/\n\s*\n/).map((paragraph, index) => <p key={index}>{paragraph}</p>)}
-        </section>)}
-      </article>
-      <aside className={styles.booking} data-category={service.category}>
-        <h2>Запись на приём</h2>
-        {specialist && <p>Специалист <Link href={specialist.href}>{specialist.label}</Link></p>}
-        <ActionLink href="/contacts">Связаться с центром</ActionLink>
-      </aside>
+    <div className={styles.serviceContent}>
+      <ServiceTemplate service={service} links={await getInternalLinkRanges(`service:${service.id}`)} />
     </div>
   </main>;
 }

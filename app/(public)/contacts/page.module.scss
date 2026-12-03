@@ -94,3 +94,31 @@
   h3 { margin: 0; font-size: 1rem; }
   p { margin-block-start: .5rem; }
 }
+
+.requisites {
+  margin-block-start: 1.5rem;
+  scroll-margin-block-start: 7rem;
+  border: 1px solid brand.$sage;
+  border-radius: brand.$radius-large;
+  color: brand.$green;
+
+  summary {
+    padding: 1rem clamp(1rem, 3vw, 1.75rem);
+    border-radius: inherit;
+    font-weight: brand.$font-bold;
+    cursor: pointer;
+    &:hover { background: brand.$sage; }
+  }
+
+  &:target { border-color: brand.$green; }
+
+  dl {
+    display: grid;
+    gap: .75rem;
+    margin: 0;
+    padding: 0 clamp(1rem, 3vw, 1.75rem) 1.25rem;
+  }
+
+  dt { font-weight: brand.$font-bold; }
+  dd { margin: 0; overflow-wrap: anywhere; }
+}

@@ -1,0 +1,46 @@
+@use "../../styles/variables" as brand;
+
+.form {
+  label { min-width: 0; }
+
+  select {
+    width: 100%;
+    min-width: 0;
+    min-height: brand.$control-min;
+    padding: brand.$space brand.$space * 2;
+    border: 1px solid brand.$green;
+    border-radius: brand.$radius-small;
+    background: brand.$milk;
+    color: brand.$graphite;
+    font: inherit;
+    cursor: pointer;
+
+    &:focus-visible {
+      outline: 2px solid brand.$green;
+      outline-offset: 2px;
+    }
+  }
+}
+
+.links {
+  display: grid;
+  gap: .75rem;
+  padding: 0;
+  list-style: none;
+
+  li {
+    padding: 1rem;
+    border: 1px solid brand.$sage;
+    border-radius: brand.$radius-small;
+    overflow-wrap: anywhere;
+  }
+
+  p { margin: 0 0 .5rem; }
+}
+
+.linkActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .75rem;
+}
