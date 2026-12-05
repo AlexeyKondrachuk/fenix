@@ -77,10 +77,10 @@ export default function Menu({ services }: { services: ReactNode }) {
               }
             }}
           >
-            <Link href={href} aria-current={pathname === href ? "page" : isActive(href) ? "location" : undefined} onClick={() => setOpen(null)}><MenuIcon name={icon} />{label}</Link>
+            {icon !== "services" && <Link href={href} aria-current={pathname === href ? "page" : isActive(href) ? "location" : undefined} onClick={() => setOpen(null)}><MenuIcon name={icon} />{label}</Link>}
             <button
               type="button"
-              aria-label={`Подразделы: ${label}`}
+              aria-label={icon === "services" ? undefined : `Подразделы: ${label}`}
               aria-expanded={open === label}
               aria-controls={`menu-group-${index}`}
               onClick={event => {
@@ -89,6 +89,7 @@ export default function Menu({ services }: { services: ReactNode }) {
                 setOpen(current => current === label && !mouseHover ? null : label);
               }}
             >
+              {icon === "services" && <><MenuIcon name={icon} />{label}</>}
               <span className={styles.chevron} aria-hidden="true" />
             </button>
             {icon === "services" ? <div
@@ -101,6 +102,7 @@ export default function Menu({ services }: { services: ReactNode }) {
                   setOpen(null);
                 }
               }}
+              onPointerEnter={() => clearTimeout(hoverClose.current)}
             >{services}</div> : <ul
               id={`menu-group-${index}`}
               className={styles.dropdown}

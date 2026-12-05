@@ -8,8 +8,8 @@ export default function Contacts({ contacts }: { contacts: Awaited<ReturnType<ty
   return <div className={`${styles.contacts} ${styles.fullContacts}`}>
     <div className={styles.actions}>
       <ContactMenu contacts={contacts} />
-      <ReadingMode />
       <SectionSearch />
+      <ReadingMode />
     </div>
   </div>;
 }

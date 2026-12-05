@@ -1,86 +1,51 @@
-@use "../../app/styles/variables" as brand;
+﻿@use "../../app/styles/variables" as brand;
 
 .formats {
   display: flex;
-  flex-wrap: wrap;
-  justify-content: end;
-  gap: clamp(.5rem, 1vw, .875rem);
-  min-width: 0;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  font-size: clamp(.9375rem, 1.4vw, 1.25rem);
-  line-height: brand.$leading-heading;
-}
-
-.formats li {
-  display: grid;
-  grid-template-rows: 1fr auto 1fr;
-  justify-items: center;
-  flex: 0 0 auto;
-}
-
-.format {
-  grid-row: 2;
-  display: flex;
   align-items: center;
-  justify-content: center;
-  gap: clamp(.4rem, .75vw, .8rem);
-  min-width: clamp(7.25rem, 10.5vw, 10.75rem);
-  height: brand.$control-max;
-  padding: .375rem clamp(.625rem, 1.1vw, 1rem);
-  border-radius: 999px;
-  box-shadow: 0 4px 10px rgba(brand.$graphite, .12);
-  white-space: nowrap;
-}
-
-.formats svg {
-  flex: none;
-  width: clamp(1.25rem, 2vw, 1.875rem);
-  height: auto;
-}
-
-.inPerson {
-  border: 1px solid brand.$green;
+  justify-self: end;
+  box-sizing: border-box;
+  width: fit-content;
+  height: var(--header-control-height, #{brand.$control-max});
+  margin: 0;
+  padding: 0 clamp(.625rem, 1.4vw, 1.375rem);
+  border: 1px solid rgba(brand.$green, .42);
+  border-radius: brand.$radius-small;
   background: brand.$milk;
   color: brand.$green;
-}
+  list-style: none;
+  font-size: clamp(.9375rem, 1.2vw, 1.125rem);
+  line-height: 1.15;
 
-.city {
-  grid-row: 3;
-  align-self: start;
-  display: inline-flex;
-  align-items: center;
-  gap: .2rem;
-  margin-block-start: .25rem;
-  padding: .125rem .5rem;
-  border-radius: 999px;
-  background: brand.$sage;
-  color: brand.$green;
-  font-size: .7em;
-  font-weight: brand.$font-bold;
-
-  svg { width: 1em; }
-}
-
-.online {
-  background: brand.$green;
-  color: brand.$milk;
-}
-
-@media (48rem < width < 1137px) {
-  .formats {
-    flex-wrap: nowrap;
-    font-size: .875rem;
+  li {
+    display: flex;
+    align-items: center;
+    gap: clamp(.375rem, 1vw, 1.125rem);
+    white-space: nowrap;
   }
 
-  .format {
-    min-width: 6rem;
-    height: var(--header-control-height);
-    padding-inline: .625rem;
+  li + li {
+    margin-inline-start: clamp(.625rem, 1.5vw, 1.5rem);
+    padding-inline-start: clamp(.625rem, 1.5vw, 1.5rem);
+    border-inline-start: 2px solid brand.$peach;
   }
 
-  .format svg { width: 18px; }
+  svg {
+    flex: none;
+    width: clamp(1.25rem, 2vw, 1.875rem);
+    height: auto;
+  }
+
+  strong,
+  small {
+    display: block;
+  }
+
+  small {
+    margin-block-start: .125rem;
+    color: rgba(brand.$green, .77);
+    font-size: clamp(.75rem, .9vw, .875rem);
+  }
 }
 
 @media (max-width: 48rem) {

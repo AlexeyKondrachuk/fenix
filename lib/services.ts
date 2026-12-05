@@ -12,20 +12,14 @@ export function serviceHref(service: Pick<Service, "kind" | "slug" | "href">) {
 export const getPublishedServices = cache(async () => db().service.findMany({
   where: { published: true, OR: [{ category: { not: "methods" } }, { kind: "draft" }] },
   orderBy: [{ position: "asc" }, { title: "asc" }],
-  select: { id: true, kind: true, href: true, slug: true, title: true, category: true, summary: true, specialist: true, catalogGroup: true, showInMenu: true },
+  select: { id: true, kind: true, href: true, slug: true, title: true, category: true, summary: true, specialist: true, catalogGroup: true, showInCatalog: true, showInMenu: true },
 }));
 
 export const getCatalogMethods = cache(async () => db().service.findMany({
   where: { category: "methods", OR: [{ kind: "text" }, { kind: "draft", published: true }] },
   orderBy: [{ position: "asc" }, { title: "asc" }],
-  select: { id: true, title: true, summary: true, catalogGroup: true, showInMenu: true, kind: true, slug: true, href: true },
+  select: { id: true, title: true, summary: true, catalogGroup: true, showInCatalog: true, showInMenu: true, kind: true, slug: true, href: true },
 }));
-
-const profileServiceIds = new Set([
-  "service-adult-individual",
-  "service-child-consultation",
-  "service-child-neuropsychology",
-]);
 
 export function serviceCatalogGroup({ category, catalogGroup }: Pick<Service, "category" | "catalogGroup">) {
   return category === "child" && catalogGroup === "Запросы детского психолога" ? "" : catalogGroup;
@@ -42,12 +36,12 @@ export const getServiceCatalog = cache(async (forMenu = false) => {
     hiddenSections.some(section => section.category === category && section.subgroup === subgroup);
   const visibleServices = services
     .map(service => ({ ...service, catalogGroup: serviceCatalogGroup(service) }))
-    .filter(service => !forMenu || (service.showInMenu && !isHidden(service.category, service.catalogGroup)));
+    .filter(service => service.showInCatalog && (!forMenu || (service.showInMenu && !isHidden(service.category, service.catalogGroup))));
 
   return categories.map(category => ({
     ...category,
-    services: visibleServices.filter(service => service.category === category.value && (forMenu || !profileServiceIds.has(service.id))),
-    textItems: category.value === "methods" ? methods.filter(method => !forMenu || method.showInMenu) : category.value === "formats"
+    services: visibleServices.filter(service => service.category === category.value),
+    textItems: category.value === "methods" ? methods.filter(method => method.showInCatalog && (!forMenu || method.showInMenu)) : category.value === "formats"
       ? visibleServices.filter(service => service.category === "formats") : [],
   })).filter(group => forMenu ? !isHidden(group.value, "") : group.services.length || group.textItems.length);
 });

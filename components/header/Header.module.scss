@@ -533,7 +533,7 @@
 
 .fullContacts .search summary {
   border: 1px solid brand.$sage;
-  border-radius: 999px;
+  border-radius: brand.$radius-small;
   background: linear-gradient(brand.$green, brand.$graphite);
   color: brand.$milk;
   box-shadow: 0 3px 8px rgba(brand.$green, .18);
@@ -753,7 +753,8 @@
   padding-inline: clamp(.18rem, .45vw, .55rem);
 }
 
-.menuList > li > a svg {
+.menuList > li > a svg,
+.menuList > .serviceGroup > button svg {
   flex: none;
   width: clamp(18px, 2.6vw, 38px);
   height: auto;
@@ -771,19 +772,33 @@
 
 .menuList > .serviceGroup { position: static; }
 
+.menuList > .serviceGroup > button {
+  width: 100%;
+  padding-inline: clamp(.5rem, 1.15vw, 1.125rem);
+}
+
+.serviceGroup > button .chevron {
+  margin-inline-start: .25em;
+}
+
+.menuList > .serviceGroup:has(> button[aria-expanded="true"]) {
+  background: brand.$green;
+  color: brand.$milk;
+}
+
 .servicesPanel {
   position: absolute;
   z-index: 20;
   inset: calc(100% + .375rem) .625rem auto;
-  max-width: 94rem;
-  max-height: min(62dvh, 36rem);
+  max-width: brand.$services-panel-max-width;
+  max-height: 74dvh;
   margin-inline: auto;
-  padding: clamp(.75rem, 2vw, 1.25rem);
+  padding: clamp(1rem, 2.5vw, 2.5rem);
   overflow: auto;
   overscroll-behavior: contain;
   border: 1px solid brand.$sage;
   border-radius: brand.$radius-large;
-  background: #faf8f0;
+  background: brand.$milk;
   color: brand.$green;
   box-shadow: 0 16px 44px rgba(brand.$green, .16);
 
@@ -810,7 +825,8 @@
     padding-inline: .1875rem;
   }
 
-  .menuList > li > a svg {
+  .menuList > li > a svg,
+  .menuList > .serviceGroup > button svg {
     width: clamp(16px, 1.85vw, 26px);
   }
 
@@ -1020,7 +1036,6 @@
   }
   .mobileMenu {
     inset: auto 12px calc(10px + env(safe-area-inset-bottom, 0px));
-    border-radius: 30px;
     padding: 6px;
     box-shadow: 0 6px 28px #26342e33;
     gap: 2px;
@@ -1046,6 +1061,11 @@
 }
 
 @media (max-width: 48rem) {
+  .header .mobileTopMenu,
+  .mobileMenu {
+    border-radius: 1rem;
+  }
+
   .header {
     background: transparent;
     padding: calc(10px + env(safe-area-inset-top, 0px)) 12px 0;
@@ -1070,7 +1090,6 @@
     align-items: center;
     gap: 4px;
     padding: 6px;
-    border-radius: 1rem;
     background: #faf8f0;
     color: brand.$green;
     box-shadow: 0 6px 16px rgb(38 52 46 / 12%);
@@ -1083,7 +1102,7 @@
     align-items: center;
     justify-content: center;
     min-height: brand.$touch-min;
-    border-radius: .75rem;
+    border-radius: brand.$radius-small;
     cursor: pointer;
     list-style: none;
   }
@@ -1140,6 +1159,7 @@
   }
   .mobileServices .servicesPanel {
     inset-inline: 0;
+    max-height: 62dvh;
   }
   .mobileTopMenu .search > summary {
     background: linear-gradient(brand.$green, brand.$graphite);

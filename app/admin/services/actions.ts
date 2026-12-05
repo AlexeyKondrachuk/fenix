@@ -8,8 +8,8 @@ import { serviceDetailFields, serviceSeoDescriptionLimit, serviceSeoTitleLimit, 
 import { categories, destinations, availableAnchors, type ServiceState } from "./options";
 import { getServiceAnchors } from "./anchors";
 
-export async function saveServiceMenuVisibility(
-  target: { id: string } | { category: string; subgroup: string },
+export async function saveServiceVisibility(
+  target: { id: string; field: "showInCatalog" | "showInMenu" } | { category: string; subgroup: string },
   previous: { checked: boolean; error?: string },
   checked: boolean,
 ) {
@@ -17,7 +17,10 @@ export async function saveServiceMenuVisibility(
 
   try {
     if ("id" in target) {
-      await db().service.update({ where: { id: target.id }, data: { showInMenu: checked } });
+      await db().service.update({
+        where: { id: target.id },
+        data: target.field === "showInCatalog" ? { showInCatalog: checked } : { showInMenu: checked },
+      });
     } else {
       const { category, subgroup } = target;
       if (!categories.some(item => item.value === category) || subgroup.length > 120) {
@@ -30,10 +33,11 @@ export async function saveServiceMenuVisibility(
       });
     }
   } catch {
-    return { checked: previous.checked, error: "Не удалось обновить меню." };
+    return { checked: previous.checked, error: "Не удалось сохранить видимость." };
   }
 
   revalidatePath("/admin/services");
+  revalidatePath("/uslugi");
   revalidatePath("/(public)", "layout");
   return { checked };
 }

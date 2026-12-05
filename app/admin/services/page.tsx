@@ -63,8 +63,8 @@ export default async function AdminServices({ searchParams }: {
     <Link href="/admin/services?new=1">+ Добавить услугу</Link>
     <p><Link href="/uslugi">Открыть каталог услуг ↗</Link></p>
     <p><Link href="/admin/services?anchor=1">+ Создать якорь</Link></p>
-    <p>Пункты с отметкой «Опубликовать» появятся в каталоге. Черновики доступны в админке.</p>
-    <p>Галочки меню сохраняются сразу. Если скрыть раздел, его пункты тоже исчезнут из меню.</p>
+    <p>Галочки сохраняются сразу. Чтобы убрать услугу только из меню, снимите галочку «Показывать в меню». Если снять «Показывать в каталоге», услуга исчезнет из каталога и меню. Опубликованная страница останется доступна по прямой ссылке.</p>
+    <p>Галочка у раздела управляет видимостью всего раздела в меню. Черновики услуг появятся на сайте после публикации.</p>
     <div className={styles.groups}>
       {categories.map(({ value, label }) => {
         const items = services.filter(service => service.category === value);
@@ -79,7 +79,9 @@ export default async function AdminServices({ searchParams }: {
           {items.length ? <ul>{items.map(service => <li key={service.id}>
             <Link href={`/admin/services?id=${service.id}`}>{service.title}</Link>
             <span>{service.published ? "Опубликовано" : "Черновик"} · {destinations.find(item => item.value === service.kind)?.label}</span>
-            <MenuVisibility target={{ id: service.id }} checked={service.showInMenu} title={service.title} />
+            <MenuVisibility target={{ id: service.id, field: "showInCatalog" }} checked={service.showInCatalog} title={service.title} />
+            <MenuVisibility target={{ id: service.id, field: "showInMenu" }} checked={service.showInMenu}
+              title={service.title} disabled={!service.showInCatalog} />
             {service.published && serviceHref(service) && <Link href={serviceHref(service)!}>Открыть на сайте ↗</Link>}
           </li>)}</ul> : <p>Пока пусто.</p>}
         </section>;

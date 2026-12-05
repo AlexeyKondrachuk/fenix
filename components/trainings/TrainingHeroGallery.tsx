@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
+import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import styles from "./TrainingHeroGallery.module.scss";
 
 const photos = [
@@ -12,7 +12,18 @@ const photos = [
 
 export default function TrainingHeroGallery() {
   const [active, setActive] = useState(0);
+  const [focused, setFocused] = useState(false);
   const pointer = useRef<{ id: number; x: number; y: number; position?: string } | null>(null);
+
+  useEffect(() => {
+    if (focused) return;
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const timer = window.setInterval(() => {
+      if (reducedMotion.matches || document.hidden || pointer.current) return;
+      setActive(index => (index + 1) % photos.length);
+    }, 4000);
+    return () => window.clearInterval(timer);
+  }, [active, focused]);
 
   function move(direction: number) {
     setActive(index => (index + direction + photos.length) % photos.length);
@@ -55,6 +66,8 @@ export default function TrainingHeroGallery() {
         aria-label="Фотографии к разделу тренингов"
         aria-description="Используйте стрелки влево и вправо для просмотра фотографий"
         tabIndex={0}
+        onFocus={() => setFocused(true)}
+        onBlur={() => setFocused(false)}
         onKeyDown={onKeyDown}
         onPointerDown={onPointerDown}
         onPointerUp={onPointerUp}
@@ -80,7 +93,7 @@ export default function TrainingHeroGallery() {
           );
         })}
       </div>
-      <span className={styles.status} role="status">{`Фотография ${active + 1} из ${photos.length}. ${photos[active].alt}`}</span>
+      <span className={styles.status} role="status" aria-live={focused ? "polite" : "off"}>{`Фотография ${active + 1} из ${photos.length}. ${photos[active].alt}`}</span>
     </div>
   );
 }

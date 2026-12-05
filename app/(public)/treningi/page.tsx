@@ -37,13 +37,15 @@ export default async function TrainingsPage() {
     <aside className={styles.notice}><TrainingIcon name="info" /><p><strong>Важно знать:</strong> для участия в некоторых группах требуется определённый опыт: прохождение интенсива или работа в психотерапии и дыхательных техниках. Перед записью рекомендуем уточнить детали у специалистов.</p></aside>
     <TrainingContact />
     <section className={styles.privateTraining} aria-labelledby="private-training-title">
-      <TrainingIcon name="sprig" className={styles.privateTrainingIcon} />
       <div>
-        <h2 id="private-training-title">Организация тренингов по запросу</h2>
-        <p>Если вы хотите организовать тренинг или психотерапевтическую группу, напишите нам. Обсудим формат и расскажем об условиях в личном сообщении.</p>
+        <h2 id="private-training-title">Приглашаем к сотрудничеству</h2>
+        <p>Мы открыты к профессиональному сотрудничеству с психологами, психотерапевтами, психологическими центрами и организаторами мероприятий.</p>
+        <p>Будем рады обсудить проведение наших тренингов и психотерапевтических групп в вашем городе, а также возможности реализации совместных проектов.</p>
+      </div>
+      <div className={styles.privateTrainingAction}>
+        <p>Расскажите о вашем предложении. Обсудим возможности совместной работы.</p>
         <Link className={styles.privateTrainingLink} href="/contacts#specialists-title">
-          <TrainingIcon name="message" />
-          Выбрать способ связи
+          Обсудить сотрудничество
         </Link>
       </div>
     </section>

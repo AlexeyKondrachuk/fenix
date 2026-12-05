@@ -132,6 +132,7 @@ model Service {
   process String @default("")
   specialist String @default("")
   catalogGroup String @default("")
+  showInCatalog Boolean @default(true)
   showInMenu Boolean @default(true)
   pageDetails Json @default("{}")
   seoTitle String @default("")

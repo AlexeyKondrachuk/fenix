@@ -4,8 +4,7 @@ import { specialists } from "../../lib/hero";
 import { getPageAnchors } from "../../lib/page-anchors";
 import SpecialistPhoto from "../../components/SpecialistPhoto";
 import ActionLink from "../../components/ActionLink";
-import ProfileIcon, { type ProfileIconName } from "../../components/icons/ProfileIcon";
-import HelpIllustration from "../../components/HelpIllustration";
+import ProfileIcon from "../../components/icons/ProfileIcon";
 import TrainingIcon from "../../components/icons/TrainingIcon";
 import Reviews from "../../components/reviews/Reviews";
 import type { Metadata } from "next";
@@ -17,39 +16,31 @@ export const metadata: Metadata = {
 };
 
 const formats = [
-  { title: "Индивидуальная психотерапия", href: "/psyhoterapevt", description: "Личные встречи со специалистом очно или онлайн." },
-  { title: "Групповая психотерапия", href: "/treningi#schedule", description: "Работа со своим запросом в группе. Ближайшие встречи есть в расписании." },
-  { title: "Нейропсихологическая коррекция", href: "/detskiy-psiholog", description: "Индивидуальные занятия для дошкольников с трудностями развития." },
-  { title: "Семейное консультирование", href: "/contacts", description: "Встречи с семейным психологом по вопросам отношений и воспитания." },
+  { title: "Индивидуальная психотерапия", href: "/psyhoterapevt", description: "Индивидуальные встречи со специалистом. Очно в Тольятти и онлайн." },
+  { title: "Групповая психотерапия", href: "/treningi#schedule", description: "Работа с личным запросом в группе. Программы и расписание ближайших встреч." },
+  { title: "Нейропсихологическая коррекция", href: "/detskiy-psiholog", description: "Индивидуальные занятия для детей 2–7 лет с нарушениями развития." },
+  { title: "Семейное консультирование", href: "/contacts", description: "Консультации по вопросам семейных отношений, воспитания и взаимодействия с ребёнком." },
 ];
 
-const meetingSteps = [
-  { title: "Договариваемся о времени", text: "Позвоните или напишите специалисту и коротко расскажите, что вас привело.", icon: <TrainingIcon name="calendar" /> },
-  { title: "Знакомимся", text: "Расскажите, что вас беспокоит, и задайте свои вопросы. Если вы обращаетесь по поводу ребёнка, поделитесь наблюдениями о том, что ему даётся трудно.", icon: <ProfileIcon name="conversation" /> },
-  { title: "Намечаем план", text: "Специалист предложит подходящий формат. Вместе вы обсудите цели и частоту следующих встреч.", icon: <ProfileIcon name="checklist" /> },
+const therapySteps = [
+  { title: "Первый контакт.", description: "Вы звоните или оставляете заявку на сайте. Без долгих допросов — просто договариваемся о первом визите в удобное время. Кратко расскажите о ситуации и цели, чтобы мы подобрали нужный формат." },
+  { title: "Первая встреча (диагностическая).", description: "Знакомство. Вы рассказываете о ситуации, задаёте вопросы специалисту. Психолог слушает, уточняет и предлагает предварительный план работы." },
+  { title: "Терапевтический процесс.", description: "Групповая психотерапия или регулярные встречи — обычно раз в неделю, для взрослых и для детей. В безопасной обстановке вы исследуете свою жизнь, чувства и убеждения и постепенно движетесь к изменениям." },
+  { title: "Завершение.", description: "Когда цель достигнута, вы вместе со специалистом подводите итоги, закрепляете результат и завершаете терапию с чувством опоры и новыми навыками." },
 ];
 
 const specialistCards = [
   {
     specialist: specialists.adult,
     qualifications: "Врач-психотерапевт, психиатр-нарколог, клинический психолог, кандидат медицинских наук",
-    directions: [
-      ["EMDR", "certificate"], ["Flash", "methods"], ["КПТ", "infinity"], ["ImTT", "infinity"], ["IFS (Level 2)", "levels"],
-    ],
+    description: "Работает в полимодальном подходе. Индивидуальная и групповая психотерапия. Психологическая помощь онлайн по всему миру или очно в кабинете.",
   },
   {
     specialist: specialists.child,
     qualifications: "Клинический психолог, нейропсихолог, семейный психолог",
-    directions: [
-      ["Семейная психология", "people"], ["Детская психология", "person"],
-      ["Сенсомоторная интеграция", "sprout"], ["Коррекция нарушений развития", "adjustments"],
-    ],
+    description: "Специализируется на коррекции нарушений развития у детей. Основное направление работы — сенсомоторная интеграция и индивидуальные занятия с дошкольниками (2–7 лет), имеющими диагнозы РАС, СДВГ, ЗПР и ЗПРР.",
   },
-] satisfies {
-  specialist: (typeof specialists)[keyof typeof specialists];
-  qualifications: string;
-  directions: [string, ProfileIconName][];
-}[];
+];
 
 export default async function Home({ searchParams }: { searchParams: Promise<{ reviewPage?: string | string[] }> }) {
   const [{ reviewPage }, anchors] = await Promise.all([searchParams, getPageAnchors("/")]);
@@ -57,12 +48,17 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ r
     <main className={`${styles.publicMain} ${styles.home}`}>
       <header className={styles.hero}>
         <div className={styles.heroCopy}>
-          <p className={styles.heroEyebrow}>Психологический центр «Феникс»</p>
-          <h1>Быть собой.<br />Чувствовать опору.</h1>
-          <p>Психологическая помощь взрослым, детям и родителям в Тольятти и онлайн.</p>
+          <p className={styles.heroEyebrow}>Психологический центр<br />«Феникс»</p>
+          <h1 className={styles.heroHeading}>
+            <span>Добро пожаловать на официальный сайт психотерапевтического центра «Феникс»!</span>{" "}
+            <span>Если вам нужна профессиональная психологическая помощь — очно в Тольятти, Самаре или онлайн из любого города или села — вы по адресу. Центр «Феникс» помогает людям с 2012 года: консультации психолога и психотерапевта для взрослых и детей, бережно и анонимно.</span>
+          </h1>
           <ActionLink href="/contacts">Записаться на консультацию</ActionLink>
-          <a href="#specialists">Выбрать специалиста <span aria-hidden="true">↓</span></a>
-          <small>Работаем с 2012 года · Конфиденциально</small>
+          <a className={styles.heroSpecialistsLink} href="#specialists">Выбрать специалиста <span aria-hidden="true">↓</span></a>
+          <ul className={styles.heroFacts} role="list">
+            <li><TrainingIcon name="calendar" />Работаем с 2012 года</li>
+            <li><ProfileIcon name="lock" />Конфиденциально</li>
+          </ul>
         </div>
         <div className={styles.heroPhotos}>
           {Object.entries(specialists).map(([role, specialist]) => <Link key={role} href={specialist.href} className={styles.heroPortrait}>
@@ -71,71 +67,114 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ r
           </Link>)}
         </div>
       </header>
+      <section className={styles.content} aria-labelledby="why-psychological-help">
+        <h2 id="why-psychological-help">Почему помощь психолога важна</h2>
+        <div className={styles.therapyChanges}>
+          <p>Общество часто недооценивает психологические проблемы. А ведь стресс, психологические травмы, развод, конфликты способны привести не только к депрессии, но и к физическим заболеваниям. «Все болезни от нервов» — здесь это работает буквально.</p>
+          <p>Многие годами живут с внутренним дискомфортом и не подозревают, что страдают все сферы жизни: карьера не идёт в гору, отношения рушатся, дети начинают болеть или плохо учиться.</p>
+          <p>Психологическая помощь нужна не только в кризис. Это профилактика и инвестиция в будущее — своё и своих детей. Чем раньше обратиться к психологу, тем легче и быстрее решается проблема.</p>
+        </div>
+      </section>
       <section id="specialists" className={`${styles.content} ${styles.specialists}`} aria-labelledby="specialists-title">
         <h2 id="specialists-title">Специалисты центра</h2>
         <div className={styles.specialistCards}>
-          {specialistCards.map(({ specialist: { fullName, href }, qualifications, directions }) => (
-            <Link className={styles.specialistCard} key={href} href={href} aria-label={fullName}>
-              <div className={styles.specialistCardHeading}>
-                <h3>{fullName}</h3>
-                <span aria-hidden="true">↗</span>
-              </div>
+          {specialistCards.map(({ specialist: { fullName, href }, qualifications, description }) => (
+            <article className={styles.specialistCard} key={href}>
+              <h3>{fullName}</h3>
               <p>{qualifications}</p>
-              <ul className={styles.specialistDirections}>
-                {directions.map(([label, icon]) => (
-                  <li key={label}><ProfileIcon name={icon} />{label}</li>
-                ))}
-              </ul>
-            </Link>
+              <p className={styles.specialistDescription}>{description}</p>
+              <div className={styles.specialistAction}>
+                <ActionLink href={href}>О специалисте <span aria-hidden="true">→</span></ActionLink>
+              </div>
+            </article>
           ))}
         </div>
       </section>
-      <section id="directions" className={styles.content}>
-        <h2>Кому мы помогаем</h2>
-        <ul className={`${styles.cards} ${styles.helpCards}`}>
+      <section className={styles.content} aria-labelledby="therapy-changes">
+        <h2 id="therapy-changes">Что меняется после работы с психологом</h2>
+        <div className={styles.therapyChanges}>
+          <ul>
+            <li>вы лучше понимаете свои эмоции и управляете ими;</li>
+            <li>уменьшаются или уходят болезненные телесные симптомы;</li>
+            <li>снижается тревожность, страх и уровень стресса;</li>
+            <li>налаживаются отношения с партнёром, родными и коллегами;</li>
+            <li>растёт самооценка и уверенность в себе;</li>
+            <li>возвращается радость жизни и внутренняя гармония.</li>
+          </ul>
+          <p>Психолог помогает не только решить текущие трудности, но и даёт ресурсы для будущих вызовов.</p>
+        </div>
+      </section>
+      <section id="directions" className={`${styles.content} ${styles.helpSection}`} aria-labelledby="directions-title">
+        <h2 id="directions-title">Кому мы помогаем</h2>
+        <ul className={`${styles.cards} ${styles.helpCards}`} role="list">
           <li id="adults">
-            <div><h3>Взрослым</h3><p>С тревогой и паническими атаками, переживанием утраты, семейными конфликтами и трудностями на работе.</p><Link href="/psyhoterapevt#concerns">С чем работает психотерапевт</Link></div>
-            <HelpIllustration scene="adults" className={styles.helpIllustration} />
+            <h3>Взрослым</h3>
+            <p>Психотерапевтическая помощь при тревоге, панических атаках, переживании утраты, семейных конфликтах и трудностях на работе.</p>
+            <Link href="/psyhoterapevt#concerns">Психотерапия для взрослых <span aria-hidden="true">→</span></Link>
           </li>
           <li id="children">
-            <div><h3>Детям</h3><p>Нейропсихологическая помощь при трудностях развития. Одно из основных направлений — занятия по сенсомоторной интеграции для детей 3–7 лет.</p><Link href="/detskiy-psiholog">О детском приёме</Link></div>
-            <HelpIllustration scene="children" className={styles.helpIllustration} />
+            <h3>Детям</h3>
+            <p>Нейропсихологическая помощь при нарушениях развития. Сенсомоторная интеграция и индивидуальные занятия с детьми 2–7 лет.</p>
+            <Link href="/detskiy-psiholog">Детская нейропсихология <span aria-hidden="true">→</span></Link>
           </li>
           <li id="parents">
-            <div><h3>Родителям</h3><p>Семейные консультации, на которых можно обсудить отношения с ребёнком и понять, как поддержать его дома.</p><Link href="/contacts">Связаться с семейным психологом</Link></div>
-            <HelpIllustration scene="parents" className={styles.helpIllustration} />
+            <h3>Родителям</h3>
+            <p>Психологическая помощь в вопросах воспитания, взаимоотношений с ребёнком, понимания его потребностей и поддержки развития.</p>
+            <Link href="/contacts">Консультации для родителей <span aria-hidden="true">→</span></Link>
           </li>
         </ul>
       </section>
-      <section className={styles.storyBand} aria-labelledby="meeting-title">
-        <div className={styles.content}>
-          <h2 id="meeting-title">Как проходит первая встреча</h2>
-          <ol className={styles.steps} role="list">
-            {meetingSteps.map(({ title, text, icon }, index) => (
-              <li key={title}>
-                <span className={styles.stepIcon}>{icon}</span>
-                <div>
-                  <h3><span aria-hidden="true">{index + 1}. </span>{title}</h3>
-                  <p>{text}</p>
-                </div>
-              </li>
-            ))}
-          </ol>
+      <section className={`${styles.content} ${styles.helpSection}`} aria-labelledby="concerns-title">
+        <h2 id="concerns-title">С чем мы помогаем</h2>
+        <div className={styles.therapyChanges}>
+          <p>К нам приходят с тревогой и паническими атаками, после развода и горя, с конфликтами в семье и на работе, с ощущением «всё вроде нормально, но что-то не так». Работаем со взрослыми и детьми: детский психолог в «Фениксе» помогает при задержках в развитии, тревоге и при психологических травмах.</p>
+          <p>Если не знаете, с чего начать, — это нормально. На консультации психолога мы поможем сформулировать запрос.</p>
         </div>
-        <svg className={styles.storyWave} viewBox="0 0 1120 56" preserveAspectRatio="none" aria-hidden="true">
-          <path d="M0 0H1120V10C1082 10 1080 46 1014 51C950 56 920 38 850 36C773 33 725 55 639 54C536 53 498 31 425 33C353 35 324 50 251 46C173 42 132 16 78 18C41 19 23 28 0 27Z" />
-        </svg>
       </section>
-      <section id={anchors.has("formats") ? "formats" : undefined} className={styles.content}>
-        <h2>Форматы работы</h2>
-        <ul className={`${styles.cards} ${styles.formats}`}>
+      <section className={styles.content} aria-labelledby="center-benefits">
+        <h2 id="center-benefits">Что вы получаете в «Фениксе»</h2>
+        <div className={styles.centerBenefits}>
+          <ul>
+            <li><strong>Честность и прозрачность.</strong> Мы небольшой <strong>психологический центр</strong> — и именно поэтому уделяем каждому клиенту больше внимания и работаем глубоко и индивидуально.</li>
+            <li><strong>Настоящую психотерапию.</strong> Не «просто поговорить» и не «тесты ради тестов», а работу с причинами психологических проблем.</li>
+            <li><strong>Профессионализм.</strong> Регулярно повышаем квалификацию.</li>
+            <li><strong>Анонимность.</strong> Терапия строго на анонимной основе.</li>
+            <li><strong>Индивидуальную программу.</strong> Для каждого клиента — своя, даже в формате групповой терапии.</li>
+            <li><strong>Гибкий формат.</strong> Очные встречи в Тольятти, консультации психолога <strong>онлайн</strong> или интенсивный курс — от разовой консультации до психотерапевтического интенсива.</li>
+            <li><strong>Глубину.</strong> Если процесс тормозится, предлагаем телесно-ориентированную и трансперсональную психотерапию — она помогает двигаться быстрее и эффективнее.</li>
+          </ul>
+          <p><strong>Интенсив:</strong> 10 дней очной глубокой работы могут дать результат, сопоставимый с несколькими месяцами индивидуальной терапии.</p>
+        </div>
+      </section>
+      <section id={anchors.has("formats") ? "formats" : undefined} className={styles.content} aria-labelledby="work-formats-title">
+        <h2 id="work-formats-title">Форматы работы</h2>
+        <ul className={styles.formats} role="list">
           {formats.map(({ title, href, description }) => (
             <li key={title}>
-              <Link href={href}><h3>{title}</h3><span aria-hidden="true">↗</span></Link>
+              <h3><Link href={href}>{title}<span aria-hidden="true">→</span></Link></h3>
               <p>{description}</p>
             </li>
           ))}
         </ul>
+      </section>
+      <section className={styles.content} aria-labelledby="work-process-title">
+        <h2 id="work-process-title">Как мы работаем: от первого звонка до результата</h2>
+        <p>Мы ценим ваше время и комфорт, поэтому процесс максимально прозрачен и бережен.</p>
+        <ol className={styles.processSteps} role="list">
+          {therapySteps.map(({ title, description }, index) => (
+            <li key={title}>
+              <h3><span aria-hidden="true">{index + 1}</span>{title}</h3>
+              <p>{description}</p>
+            </li>
+          ))}
+        </ol>
+      </section>
+      <section className={`${styles.content} ${styles.helpSection}`} aria-labelledby="center-character-title">
+        <h2 id="center-character-title">Наш характер</h2>
+        <div className={styles.therapyChanges}>
+          <p>«Феникс» — не про антураж. Мы небольшой центр без кофе при входе, с лучезарными улыбками и приторным сочувствием. Мы про честную, глубокую психотерапию — иногда неудобную и трудную, но ведущую к изменениям. Если вам нужен именно такой подход — мы готовы вас сопроводить.</p>
+          <p>Если вам нужна поддержка — не откладывайте. У нас вы получите не просто профессиональную психологическую помощь, а бережное сопровождение на пути к гармоничной и полноценной жизни.</p>
+        </div>
       </section>
       <Reviews className={styles.content} requestedPage={reviewPage} />
       <section id={anchors.has("booking") ? "booking" : undefined} className={styles.content}>

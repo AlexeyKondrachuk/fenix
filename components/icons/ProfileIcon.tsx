@@ -1,6 +1,7 @@
 import type { SVGProps } from "react";
 
 const paths = {
+  lock: <><rect x="3" y="10" width="18" height="12" rx="2" /><path d="M7 10V7a5 5 0 0 1 10 0v3m-5 5v2" /></>,
   degree: <><path d="m2 9 10-5 10 5-10 5L2 9Z" /><path d="M6 11v6c4 3 8 3 12 0v-6M3 10v8" /></>,
   medicine: <><path d="M12 3v19M9 2h6M6 6h12c0 5-12 3-12 8 0 3 12 1 12 5 0 2-6 3-10 1" /><path d="M9 5c-4 0-5 4 0 5m6 2c4 2 4 5 0 6" /></>,
   psychology: <><path d="M12 3v18M8 21h8M3 4h4m10 0h4M5 4v6c0 5 14 5 14 0V4" /></>,

@@ -4,16 +4,17 @@ import styles from "./MeetingFormats.module.scss";
 export default function MeetingFormats() {
   return <ul className={styles.formats} aria-label="Форматы встреч" role="list">
     <li>
-      <span className={`${styles.format} ${styles.inPerson}`}>
-        <MenuIcon name="person" />
+      <MenuIcon name="pin" />
+      <span>
         <strong>Очно</strong>
+        <small>Тольятти</small>
       </span>
-      <span className={styles.city}><MenuIcon name="pin" />Тольятти</span>
     </li>
     <li>
-      <span className={`${styles.format} ${styles.online}`}>
-        <MenuIcon name="laptop" />
+      <MenuIcon name="laptop" />
+      <span>
         <strong>Онлайн</strong>
+        <small>По всему миру</small>
       </span>
     </li>
   </ul>;
