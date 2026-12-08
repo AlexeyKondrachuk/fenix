@@ -35,18 +35,18 @@ export default async function AdminServices({ searchParams }: {
     ]);
     if (service?.kind === "draft" && query.preview === "1") {
       return <main className={site.content}>
-        <p><Link href={`/admin/services?id=${service.id}`}>← К редактированию услуги</Link></p>
+        <p><Link href={`/admin/services?id=${service.id}`}>← К редактированию пункта каталога</Link></p>
         <p>Предпросмотр сохранённой версии страницы</p>
         <ServiceTemplate service={service} />
       </main>;
     }
     return <main className={site.content}>
       <Link href="/admin/services">← Все услуги</Link>
-      <h1>{query.id ? "Редактирование услуги" : "Новая услуга"}</h1>
+      <h1>{query.id ? "Редактирование пункта каталога" : "Новый пункт каталога"}</h1>
       {service?.kind === "draft" && <p><Link href={`/admin/services?id=${service.id}&preview=1`} target="_blank">
         Предпросмотр сохранённой страницы ↗
       </Link></p>}
-      {query.id && !service ? <p>Услуга не найдена.</p> :
+      {query.id && !service ? <p>Пункт каталога не найден.</p> :
         <ServiceEditor key={service?.id ?? "new"} service={service} saved={query.saved === "1"} anchors={anchors} />}
     </main>;
   }
@@ -60,11 +60,11 @@ export default async function AdminServices({ searchParams }: {
     checked={!hiddenSections.some(section => section.category === category && section.subgroup === subgroup)} />;
   return <main className={site.content}>
     <h1>Услуги</h1>
-    <Link href="/admin/services?new=1">+ Добавить услугу</Link>
+    <Link href="/admin/services?new=1">+ Добавить пункт каталога</Link>
     <p><Link href="/uslugi">Открыть каталог услуг ↗</Link></p>
     <p><Link href="/admin/services?anchor=1">+ Создать якорь</Link></p>
     <p>Галочки сохраняются сразу. Чтобы убрать услугу только из меню, снимите галочку «Показывать в меню». Если снять «Показывать в каталоге», услуга исчезнет из каталога и меню. Опубликованная страница останется доступна по прямой ссылке.</p>
-    <p>Галочка у раздела управляет видимостью всего раздела в меню. Черновики услуг появятся на сайте после публикации.</p>
+    <p>Галочка у раздела или подраздела услуг управляет видимостью всех его пунктов в меню.</p>
     <div className={styles.groups}>
       {categories.map(({ value, label }) => {
         const items = services.filter(service => service.category === value);

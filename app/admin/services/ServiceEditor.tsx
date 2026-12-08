@@ -39,10 +39,10 @@ export default function ServiceEditor({ service, saved, anchors }: {
   );
 
   return <form action={action} className={`${site.form} ${styles.editor}`}>
-    <label>Название услуги
+    <label>Название пункта каталога
       <input name="title" value={title} onChange={event => setTitle(event.target.value)} maxLength={160} required />
     </label>
-    <label>Раздел каталога
+    <label>Раздел услуг
       <select name="category" value={category} onChange={event => {
         setCategory(event.target.value);
         if (event.target.value === "methods" && kind !== "draft") setKind("text");
@@ -62,12 +62,14 @@ export default function ServiceEditor({ service, saved, anchors }: {
       <textarea name="summary" value={summary} onChange={event => setSummary(event.target.value)}
         rows={3} maxLength={serviceSummaryLimit(category)} required={published && kind === "draft"} />
     </label>
-    <label>Подраздел каталога
+    <label>Подраздел услуг
       <input name="catalogGroup" list="service-catalog-groups" value={catalogGroup}
-        onChange={event => setCatalogGroup(event.target.value)} maxLength={120} />
+        onChange={event => setCatalogGroup(event.target.value)} maxLength={120}
+        aria-describedby="service-catalog-group-help" />
       <datalist id="service-catalog-groups">
         {catalogGroupNames[category]?.map(group => <option value={group} key={group} />)}
       </datalist>
+      <small id="service-catalog-group-help">Оставьте пустым, чтобы разместить пункт вне подраздела.</small>
     </label>
     <label>Куда ведёт пункт
       <select name="kind" value={kind} onChange={event => setKind(event.target.value)}>
@@ -79,7 +81,7 @@ export default function ServiceEditor({ service, saved, anchors }: {
       <input name="href" value={href} onChange={event => setHref(event.target.value)}
         placeholder="/sections/individual-therapy" disabled={isMethod || kind !== "page"} required maxLength={500} />
     </label>
-    <label hidden={isMethod || kind !== "anchor"}>Раздел страницы
+    <label hidden={isMethod || kind !== "anchor"}>Блок страницы, к которому ведёт ссылка
       <select name="anchor" value={anchor} onChange={event => setAnchor(event.target.value)} disabled={isMethod || kind !== "anchor"} required>
         <option value="">Выберите раздел</option>
         {anchors.map(({ value, label }) => <option key={value} value={value}>{label}</option>)}
@@ -148,7 +150,7 @@ export default function ServiceEditor({ service, saved, anchors }: {
       Опубликовать в каталоге услуг
     </label>}
     {state.error && <p role="alert">{state.error}</p>}
-    {state.saved && <p role="status">Услуга сохранена.</p>}
-    <button disabled={pending} type="submit">{pending ? "Сохраняем…" : "Сохранить услугу"}</button>
+    {state.saved && <p role="status">Пункт каталога сохранён.</p>}
+    <button disabled={pending} type="submit">{pending ? "Сохраняем…" : "Сохранить пункт каталога"}</button>
   </form>;
 }

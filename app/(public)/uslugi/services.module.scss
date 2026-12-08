@@ -236,6 +236,32 @@
 
   &[data-category="child"] {
     summary, .panel { background: brand.$peach; }
+
+    & + .subgroupLinks {
+      display: grid;
+      gap: .65rem;
+    }
+
+    &:not(:empty) + .subgroupLinks { margin-block-start: .65rem; }
+
+    & + .subgroupLinks > li {
+      border: 0;
+
+      > a,
+      > span {
+        min-height: 3.5rem;
+        padding: .85rem 1rem;
+        border: 1px solid var(--catalog-border);
+        border-radius: .65rem;
+        background: brand.$peach;
+        color: brand.$green;
+        font-weight: brand.$font-bold;
+      }
+
+      > span { display: block; }
+      > span a { display: inline; padding: 0; }
+      > a:hover { border-color: brand.$green; }
+    }
   }
 
   &[data-category="methods"] {

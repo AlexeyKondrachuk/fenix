@@ -35,23 +35,27 @@ export default async function Reviews({ className, requestedPage, specialist }: 
   const pathname = specialist ? specialists[specialist].href : "/";
   const pageLink = (number: number) => `${pathname}${number > 1 ? `?reviewPage=${number}` : ""}#reviews`;
   return <section id="reviews" className={specialist ? styles.profileReviews : className} aria-labelledby="reviews-title">
-    <div className={styles.heading}>
-      <h2 id="reviews-title">{specialist ? "Отзывы о специалисте" : "Отзывы"}</h2>
-      <ReviewForm defaultSpecialist={specialist} />
+    <div data-nosnippet="">
+      <span hidden dangerouslySetInnerHTML={{ __html: "<!--noindex-->" }} />
+      <div className={styles.heading}>
+        <h2 id="reviews-title">{specialist ? "Отзывы о специалисте" : "Отзывы"}</h2>
+        <ReviewForm defaultSpecialist={specialist} />
+      </div>
+      {reviews.length ? <div className={styles.cards}>
+        {reviews.map(review => <article key={review.id} className={styles.card}>
+          <ReviewContent review={review} textContent={
+            <ReviewText text={review.text}>
+              <ReviewContent review={review} />
+            </ReviewText>
+          } />
+        </article>)}
+      </div> : <p>{specialist ? "У этого специалиста пока нет опубликованных отзывов." : "Здесь появятся отзывы после модерации."}</p>}
+      {lastPage > 1 && <nav className={styles.pagination} aria-label="Страницы отзывов">
+        {page > 1 && <Link href={pageLink(page - 1)} prefetch={false}>Назад</Link>}
+        <span>{page} из {lastPage}</span>
+        {page < lastPage && <Link href={pageLink(page + 1)} prefetch={false}>Далее</Link>}
+      </nav>}
+      <span hidden dangerouslySetInnerHTML={{ __html: "<!--/noindex-->" }} />
     </div>
-    {reviews.length ? <div className={styles.cards}>
-      {reviews.map(review => <article key={review.id} className={styles.card}>
-        <ReviewContent review={review} textContent={
-          <ReviewText text={review.text}>
-            <ReviewContent review={review} />
-          </ReviewText>
-        } />
-      </article>)}
-    </div> : <p>{specialist ? "У этого специалиста пока нет опубликованных отзывов." : "Здесь появятся отзывы после модерации."}</p>}
-    {lastPage > 1 && <nav className={styles.pagination} aria-label="Страницы отзывов">
-      {page > 1 && <Link href={pageLink(page - 1)} prefetch={false}>Назад</Link>}
-      <span>{page} из {lastPage}</span>
-      {page < lastPage && <Link href={pageLink(page + 1)} prefetch={false}>Далее</Link>}
-    </nav>}
   </section>;
 }

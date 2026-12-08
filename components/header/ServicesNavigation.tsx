@@ -8,6 +8,7 @@ import styles from "./ServicesNavigation.module.scss";
 type CatalogGroup = Awaited<ReturnType<typeof getServiceCatalog>>[number];
 type CatalogItem = CatalogGroup["services"][number] | CatalogGroup["textItems"][number];
 type MenuItem = { key: string; href: string; title: string; description?: string };
+type MenuSubgroup = { key: string; title: string; items: MenuItem[] };
 
 const panicId = "doc-service-adult-panicheskie-ataki-i-panicheskoe-rasstroystvo";
 const directionLabels = new Map([
@@ -63,10 +64,10 @@ export default async function ServicesNavigation() {
     ...catalogSubgroups("adult", adult).map(group => ({ ...group, category: "adult" })),
     ...catalogSubgroups("child", childDirections).map(group => ({ ...group, category: "child" })),
   ];
-  const directions = prioritize(subgroups, directionLabels.keys(), group => group.title).map(group => ({
+  const directions: MenuSubgroup[] = prioritize(subgroups, directionLabels.keys(), group => group.title).map(group => ({
     key: catalogSubgroupId(group.category, group.title),
     title: directionLabels.get(group.title) ?? group.title,
-    href: `/uslugi#${catalogSubgroupId(group.category, group.title)}`,
+    items: group.items.map(serviceItem),
   }));
 
   const methods = Array.from(methodCopy).flatMap(([id, [title, description]]) => {
@@ -99,12 +100,23 @@ export default async function ServicesNavigation() {
         <section key={title} className={styles.column}>
           <h2>{title}</h2>
           <ul role="list">
-            {items.map(({ key, title, href, description }: MenuItem) => (
-              <li key={key}>
-                <Link href={href} prefetch={false} className={isMethod ? undefined : styles.withArrow}>
-                  <strong>{title}</strong>
-                  {description && <small>{description}</small>}
-                </Link>
+            {items.map(item => (
+              <li key={item.key}>
+                {"items" in item ? (
+                  <details className={styles.subgroup}>
+                    <summary className={styles.withArrow}>{item.title}</summary>
+                    <ul role="list">
+                      {item.items.map(service => (
+                        <li key={service.key}><Link href={service.href} prefetch={false}>{service.title}</Link></li>
+                      ))}
+                    </ul>
+                  </details>
+                ) : (
+                  <Link href={item.href} prefetch={false} className={isMethod ? undefined : styles.withArrow}>
+                    <strong>{item.title}</strong>
+                    {"description" in item && item.description && <small>{item.description}</small>}
+                  </Link>
+                )}
               </li>
             ))}
           </ul>

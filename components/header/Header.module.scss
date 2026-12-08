@@ -1229,6 +1229,17 @@
   }
 }
 
+@media (width < 520px) {
+  .mobileServicesLink,
+  .mobileTopMenu .mobileSpecialistLink {
+    grid-template-rows: 20px minmax(2lh, auto);
+
+    > span {
+      align-self: start;
+    }
+  }
+}
+
 .writePanel {
   position: absolute;
   z-index: 40;
