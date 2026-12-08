@@ -5,7 +5,7 @@ import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } fr
 import styles from "./TrainingHeroGallery.module.scss";
 
 const photos = [
-  { src: "/trainings/training-room.webp", alt: "Светлая комната с креслами для групповых тренингов" },
+  { src: "/trainings/training-room.webp", alt: "Светлая комната с креслами для групповых тренингов", unoptimized: true },
   { src: "/trainings/training-group.webp", alt: "Участники группового занятия сидят в кругу и слушают ведущую" },
   { src: "/trainings/training-notes.webp", alt: "Участник тренинга записывает мысли в блокнот" },
 ];
@@ -84,6 +84,7 @@ export default function TrainingHeroGallery() {
                 src={photo.src}
                 alt={photo.alt}
                 fill
+                unoptimized={photo.unoptimized}
                 sizes="(max-width: 640px) calc(92vw - 48px), (max-width: 1000px) calc(92vw - 70px), (max-width: 1400px) 59vw, 775px"
                 loading={index === 0 ? "eager" : "lazy"}
                 fetchPriority={index === 0 ? "high" : "low"}
