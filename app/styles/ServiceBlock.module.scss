@@ -1,0 +1,34 @@
+@use "./variables" as brand;
+
+.block {
+  &[data-font="manrope"] { font-family: brand.$font-family; }
+  &[data-font="georgia"] { font-family: Georgia, "Times New Roman", serif; }
+
+  &[data-background] {
+    background: var(--service-block-background, transparent);
+  }
+
+  &[data-background]:not([data-background="none"]) {
+    border-radius: brand.$radius-small;
+    padding-block: .65rem;
+    padding-inline: .85rem;
+  }
+
+  &:is(ul)[data-background]:not([data-background="none"]) {
+    padding-inline-start: 2rem;
+  }
+
+  &[data-background="milk"] { --service-block-background: #{brand.$milk}; }
+  &[data-background="sage"] { --service-block-background: #{brand.$sage}; }
+  &[data-background="peach"] { --service-block-background: #{brand.$peach}; }
+  &[data-background="green"] { --service-block-background: #{brand.$green}; }
+  &[data-background="graphite"] { --service-block-background: #{brand.$graphite}; }
+
+  &:is([data-background="green"], [data-background="graphite"]) {
+    color: brand.$milk;
+
+    a { color: inherit; }
+    li::marker { color: inherit; }
+    &::placeholder { color: inherit; }
+  }
+}

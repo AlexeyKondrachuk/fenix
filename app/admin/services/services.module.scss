@@ -1,6 +1,11 @@
 @use "../../styles/variables" as brand;
 
-.editor {
+main.editorPage { max-width: none; }
+
+form.editor {
+  max-width: none;
+  grid-template-columns: minmax(0, 1fr);
+
   [hidden] { display: none; }
 
   select {
@@ -13,10 +18,19 @@
 
   fieldset {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    min-width: 0;
     gap: 1rem;
     margin: 0;
     border: 1px solid brand.$sage;
     border-radius: brand.$radius-small;
+  }
+
+  textarea {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    resize: vertical;
   }
 }
 
@@ -51,4 +65,15 @@
 .menuSubgroup {
   margin-block-start: .5rem;
   padding-inline-start: 1rem;
+}
+.blockControls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem;
+}
+
+.blockPhoto {
+  display: block;
+  max-width: min(100%, 20rem);
+  height: auto;
 }

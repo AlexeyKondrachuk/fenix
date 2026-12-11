@@ -19,7 +19,7 @@
     .hero { border-radius: 1.75rem; }
     .content { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .section { padding: clamp(1rem, 3vw, 2rem); border: 1px solid var(--service-edge); border-radius: 1.25rem; }
-    .section:first-of-type, .facts { grid-column: 1 / -1; }
+    .section:first-of-type, .section[id="service-content"], .facts { grid-column: 1 / -1; }
   }
 }
 
@@ -64,6 +64,16 @@
   font-size: clamp(1.05rem, 2vw, 1.35rem);
 }
 
+.section > h2:not(:first-child) { margin-top: 1.65rem; }
+
+.photo {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin-block: 1rem;
+  border-radius: .75rem;
+}
+
 .articleList {
   display: grid;
   gap: .45rem;
@@ -72,6 +82,7 @@
   border: 1px solid var(--service-edge);
   border-radius: .75rem;
   line-height: 1.65;
+  list-style: disc outside;
 
   li::marker { color: brand.$green; }
 }

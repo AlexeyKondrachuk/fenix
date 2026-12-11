@@ -28,10 +28,13 @@ const getServiceForRoute = cache(async (slug: string) => {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const service = await getServiceForRoute(slug);
+  const origin = siteUrl();
+  const indexable = Boolean(origin && service.showInCatalog);
   return {
     title: service.seoTitle.trim() ? { absolute: service.seoTitle.trim() } : `${service.title} — Феникс`,
     description: service.seoDescription.trim() || service.summary,
-    alternates: { canonical: (siteUrl() || "") + servicePath(slug) },
+    alternates: { canonical: (origin || "") + servicePath(slug) },
+    robots: { index: indexable, follow: indexable },
   };
 }
 

@@ -2,8 +2,12 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { stat } from "node:fs/promises";
+import { join } from "node:path";
 import { authorized } from "../../../lib/admin-auth";
 import { db } from "../../../lib/db";
+import { parseServiceBlocks, type ServiceBlock } from "../../../lib/service-content";
+import { serviceImageDirectory } from "../../../lib/service-storage";
 import { serviceDetailFields, serviceSeoDescriptionLimit, serviceSeoTitleLimit, serviceSpecialists, serviceSummaryLimit, serviceTemplates } from "../../../lib/service-options";
 import { categories, destinations, availableAnchors, type ServiceState } from "./options";
 import { getServiceAnchors } from "./anchors";
@@ -38,6 +42,10 @@ export async function saveServiceVisibility(
 
   revalidatePath("/admin/services");
   revalidatePath("/uslugi");
+  if ("id" in target && target.field === "showInCatalog") {
+    revalidatePath("/uslugi/[slug]", "page");
+    revalidatePath("/sitemap.xml");
+  }
   revalidatePath("/(public)", "layout");
   return { checked };
 }
@@ -58,7 +66,7 @@ export async function createServiceAnchor(_state: ServiceState, form: FormData):
   return { saved: true };
 }
 
-export async function saveService(id: string | null, _state: ServiceState, form: FormData): Promise<ServiceState> {
+export async function saveService(id: string | null, search: string, _state: ServiceState, form: FormData): Promise<ServiceState> {
   if (!await authorized()) redirect("/admin");
 
   const field = (name: string) => String(form.get(name) ?? "").trim();
@@ -84,6 +92,7 @@ export async function saveService(id: string | null, _state: ServiceState, form:
   let seoTitle = "";
   let seoDescription = "";
   let content: string | null = null;
+  let contentBlocks: ServiceBlock[] | undefined;
   let audience = "";
   let process = "";
   let pageDetails: Record<string, string> = {};
@@ -111,7 +120,16 @@ export async function saveService(id: string | null, _state: ServiceState, form:
     if (seoTitle.length > serviceSeoTitleLimit || seoDescription.length > serviceSeoDescriptionLimit) {
       return { error: "Сократите SEO-заголовок или SEO-описание." };
     }
-    content = field("content");
+    const rawBlocks = field("contentBlocks");
+    try {
+      if (rawBlocks.length <= 250000) contentBlocks = parseServiceBlocks(JSON.parse(rawBlocks)) ?? undefined;
+    } catch {
+      return { error: "Проверьте блоки содержания страницы." };
+    }
+    if (!contentBlocks) return { error: "Заполните или удалите пустые блоки содержания страницы." };
+    const photos = await Promise.all(contentBlocks.filter(block => block.type === "photo")
+      .map(block => stat(join(serviceImageDirectory, block.value)).catch(() => null)));
+    if (photos.some(photo => !photo?.isFile())) return { error: "Загрузите отсутствующие фото ещё раз." };
     audience = field("audience");
     process = field("process");
     const template = field("template");
@@ -121,15 +139,17 @@ export async function saveService(id: string | null, _state: ServiceState, form:
       return { error: "Сократите текст в дополнительных полях страницы." };
     }
     if (template) pageDetails.template = template;
-    if (slug.length > 100 || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug) || content.length > 40000) {
-      return { error: "Проверьте адрес страницы и длину текста." };
+    if (slug.length > 100 || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) {
+      return { error: "Проверьте адрес страницы." };
     }
-    if (audience.length > 2000 || process.length > 4000 || (published && (!summary || !content))) {
-      return { error: "Для публикации заполните краткое описание и текст страницы. Проверьте длину остальных полей." };
+    if (audience.length > 2000 || process.length > 4000 || (published && (!summary || !contentBlocks.length))) {
+      return { error: "Для публикации заполните краткое описание и добавьте содержимое страницы. Проверьте длину остальных полей." };
     }
   }
 
-  const data = { title, category, kind: category === "methods" && kind !== "draft" ? "text" : kind, position, href, slug, seoTitle, seoDescription, content, published, summary, specialist, audience, process, catalogGroup, pageDetails };
+  const data = { title, category, kind: category === "methods" && kind !== "draft" ? "text" : kind, position, href, slug, seoTitle, seoDescription, content, published, summary, specialist, audience, process, catalogGroup,
+    pageDetails: { ...pageDetails, ...(contentBlocks ? { contentBlocks } : {}) },
+  };
   let service;
   try {
     service = await db().$transaction(async transaction => {
@@ -146,7 +166,7 @@ export async function saveService(id: string | null, _state: ServiceState, form:
       const updated = await transaction.service.update({ where: { id }, data: {
         ...data,
         pageDetails: {
-          ...pageDetails,
+          ...data.pageDetails,
           ...(kind === "draft" && Array.isArray(details.contentHeadings) ? { contentHeadings: details.contentHeadings } : {}),
           ...(kind === "draft" && Array.isArray(details.contentListItems) ? { contentListItems: details.contentListItems } : {}),
         },
@@ -170,5 +190,7 @@ export async function saveService(id: string | null, _state: ServiceState, form:
   revalidatePath("/psyhoterapevt");
   revalidatePath("/detskiy-psiholog");
   revalidatePath("/sitemap.xml");
-  redirect(`/admin/services?id=${service.id}&saved=1`);
+  const query = new URLSearchParams({ id: service.id, saved: "1" });
+  if (search) query.set("q", search);
+  redirect(`/admin/services?${query}`);
 }

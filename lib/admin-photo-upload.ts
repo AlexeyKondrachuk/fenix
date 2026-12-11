@@ -7,7 +7,7 @@ export function validateAdminPhoto(file: File) {
   if (file.type && !photoTypes.includes(file.type)) throw new Error("Выберите фото в формате JPG, PNG или WebP.");
 }
 
-export async function uploadAdminPhoto(section: "certificates" | "trainings", file: File) {
+export async function uploadAdminPhoto(section: "certificates" | "trainings" | "services", file: File) {
   const form = new FormData();
   form.set("image", file);
 

@@ -6,13 +6,16 @@ import { catalogGroupNames } from "../../../lib/catalog-groups";
 import { getServicePageDetails, serviceDetailFields, servicePath, serviceSeoDescriptionLimit, serviceSeoTitleLimit, serviceSpecialists, serviceSummaryLimit, serviceTemplates } from "../../../lib/service-options";
 import site from "../../site.module.scss";
 import { saveService } from "./actions";
+import { getServiceBlocks } from "../../../lib/service-content";
+import ServiceContentEditor from "./ServiceContentEditor";
 import { categories, destinations, type AnchorOption, type ServiceState } from "./options";
 import styles from "./services.module.scss";
 
-export default function ServiceEditor({ service, saved, anchors }: {
+export default function ServiceEditor({ service, saved, anchors, search }: {
   service: Service | null;
   saved: boolean;
   anchors: AnchorOption[];
+  search: string;
 }) {
   const [kind, setKind] = useState(service?.category === "methods" && service.kind !== "draft" ? "text" : service?.kind ?? "page");
   const [title, setTitle] = useState(service?.title ?? "");
@@ -23,6 +26,7 @@ export default function ServiceEditor({ service, saved, anchors }: {
   const [seoTitle, setSeoTitle] = useState(service?.seoTitle ?? "");
   const [seoDescription, setSeoDescription] = useState(service?.seoDescription ?? "");
   const [content, setContent] = useState(service?.content ?? "");
+  const [uploading, setUploading] = useState(false);
   const [summary, setSummary] = useState(service?.summary ?? "");
   const [audience, setAudience] = useState(service?.audience ?? "");
   const [process, setProcess] = useState(service?.process ?? "");
@@ -34,7 +38,7 @@ export default function ServiceEditor({ service, saved, anchors }: {
   const [published, setPublished] = useState(service?.published ?? false);
   const [position, setPosition] = useState(String(service?.position ?? 0));
   const [state, action, pending] = useActionState(
-    saveService.bind(null, service?.id ?? null),
+    saveService.bind(null, service?.id ?? null, search),
     { saved } satisfies ServiceState,
   );
 
@@ -117,10 +121,8 @@ export default function ServiceEditor({ service, saved, anchors }: {
           {serviceTemplates.map(({ value, label }) => <option key={value} value={value}>{label}</option>)}
         </select>
       </label>
-      <label>Об услуге
-        <textarea name="content" value={content} onChange={event => setContent(event.target.value)}
-          rows={7} maxLength={40000} required={published && kind === "draft"} />
-      </label>
+      <ServiceContentEditor initial={getServiceBlocks(service?.pageDetails, service?.content ?? null)}
+        active={kind === "draft"} onUploading={setUploading} />
       <label>Кому подходит
         <textarea name="audience" value={audience} onChange={event => setAudience(event.target.value)} rows={3} maxLength={2000} />
       </label>
@@ -151,6 +153,6 @@ export default function ServiceEditor({ service, saved, anchors }: {
     </label>}
     {state.error && <p role="alert">{state.error}</p>}
     {state.saved && <p role="status">Пункт каталога сохранён.</p>}
-    <button disabled={pending} type="submit">{pending ? "Сохраняем…" : "Сохранить пункт каталога"}</button>
+    <button disabled={pending || uploading} type="submit">{pending ? "Сохраняем…" : "Сохранить пункт каталога"}</button>
   </form>;
 }

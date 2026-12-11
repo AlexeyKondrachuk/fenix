@@ -18,7 +18,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   return [
     { url: `${origin}/articles` },
     { url: `${origin}/uslugi` },
-    ...services.flatMap(service => service.kind === "draft" && service.slug
+    ...services.flatMap(service => service.kind === "draft" && service.slug && service.showInCatalog
       ? [{ url: origin + servicePath(service.slug) }] : []),
     ...articles.map(article => ({ url: origin + articlePath(article), lastModified: article.updatedAt })),
     ...trainings.map(training => ({ url: `${origin}/treningi/${training.slug}` })),
