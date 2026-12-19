@@ -1,4 +1,5 @@
 "use client";
+import { useSaveNotice } from "../Notifications";
 import Link from "next/link";
 import { useActionState, useState } from "react";
 import { uploadAdminPhoto, validateAdminPhoto } from "../../../lib/admin-photo-upload";
@@ -11,9 +12,10 @@ function transliterate(text: string) {
   const map: Record<string, string> = { а:"a",б:"b",в:"v",г:"g",д:"d",е:"e",ё:"e",ж:"zh",з:"z",и:"i",й:"y",к:"k",л:"l",м:"m",н:"n",о:"o",п:"p",р:"r",с:"s",т:"t",у:"u",ф:"f",х:"h",ц:"ts",ч:"ch",ш:"sh",щ:"sch",ъ:"",ы:"y",ь:"",э:"e",ю:"yu",я:"ya" };
   return [...text.toLowerCase()].map(c => map[c] ?? c).join("").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 120).replace(/-$/, "");
 }
-export default function TrainingEditor({ id, initial, saved = false }: { id: string; initial: TrainingData; saved?: boolean }) {
+export default function TrainingEditor({ id, initial }: { id: string; initial: TrainingData }) {
   const [data, setData] = useState(initial);
   const [state, action, pending] = useActionState(saveTraining, {});
+  useSaveNotice(state, "Тренинг сохранён");
   const [dirty, setDirty] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [uploadError, setUploadError] = useState("");
@@ -67,6 +69,6 @@ export default function TrainingEditor({ id, initial, saved = false }: { id: str
       <label>Порядок в расписании<input type="number" min={0} max={10000} required value={data.position} onChange={e => update({ position: Number(e.target.value) })} /></label>
       <label className={styles.checkbox}><input type="checkbox" checked={data.published} onChange={e => update({ published: e.target.checked })} />Опубликован — показывать на сайте</label>
     </fieldset>
-    <div className={shared.save}><button type="submit" disabled={pending || uploading}>{pending ? "Сохраняем…" : "Сохранить тренинг"}</button><span role="status" aria-live="polite">{state.error || (dirty ? "Есть несохранённые изменения" : state.saved || saved ? "Тренинг сохранён." : "")}</span>{initial.published && initial.slug && <Link href={`/treningi/${initial.slug}`} target="_blank">Открыть на сайте ↗</Link>}</div>
+    <div className={shared.save}><button type="submit" disabled={pending || uploading}>{pending ? "Сохраняем…" : "Сохранить тренинг"}</button><span role="status" aria-live="polite">{state.error || (dirty ? "Есть несохранённые изменения" : "")}</span>{initial.published && initial.slug && <Link href={`/treningi/${initial.slug}`} target="_blank">Открыть на сайте ↗</Link>}</div>
   </form>;
 }

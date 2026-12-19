@@ -1,4 +1,5 @@
 "use client";
+import { notify } from "../Notifications";
 
 import { useCreateArticleMutation, useSaveArticleMutation, useUploadArticleMediaMutation } from "../../../Redux/articlesApi";
 import { useState } from "react";
@@ -118,7 +119,6 @@ export default function ArticleEditor({ id, initial, categories, linkTargets }: 
   const [blocks, setBlocks] = useState(initial.blocks);
   const [published, setPublished] = useState(initial.published);
   const [busy, setBusy] = useState(false);
-  const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const [mediaStatus, setMediaStatus] = useState<{ id: string; error?: boolean; text: string }>();
   function add(type: Block["type"]) {
@@ -133,10 +133,13 @@ export default function ArticleEditor({ id, initial, categories, linkTargets }: 
     [reordered[index], reordered[index + step]] = [reordered[index + step], reordered[index]];
     setBlocks(reordered);
   }
-  async function run(work: () => Promise<void>, onError = (error: unknown) => setError(errorMessage(error))) {
+  async function run(work: () => Promise<void>, onError = (error: unknown) => {
+    const message = errorMessage(error);
+    setError(message);
+    notify(message, true);
+  }) {
     setBusy(true);
     setError("");
-    setMessage("");
     try { await work(); }
     catch (error) { onError(error); }
     finally { setBusy(false); }
@@ -149,7 +152,7 @@ export default function ArticleEditor({ id, initial, categories, linkTargets }: 
       const saved = await saveArticle({ id, title, slug, author, blocks, published: nextPublished, categoryId: categoryId || null, seoTitle, seoDescription }).unwrap();
       setSlug(saved.slug ?? "");
       setPublished(nextPublished);
-      setMessage(nextPublished ? "Статья опубликована." : "Черновик сохранён.");
+      notify(nextPublished ? "Статья опубликована." : "Черновик сохранён.");
     });
   }
   function upload(block: Extract<Block, { files: string[] }>, selected: File[]) {
@@ -280,7 +283,7 @@ export default function ArticleEditor({ id, initial, categories, linkTargets }: 
           {published && <button type="button" onClick={() => void run(async () => {
             if (!await unpublishArticle(id)) throw new Error("Статья не найдена.");
             setPublished(false);
-            setMessage("Статья снята с публикации.");
+            notify("Статья снята с публикации.");
           })}>Снять с публикации</button>}
         </div>
         <details>
@@ -294,7 +297,6 @@ export default function ArticleEditor({ id, initial, categories, linkTargets }: 
     </fieldset>
     {busy && <p role="status">Подождите…</p>}
     {error && <p role="alert">{error}</p>}
-    {message && <p role="status">{message}</p>}
     {published && <a href={`/articles/${id}`}>Открыть опубликованную статью</a>}
   </section>;
 }

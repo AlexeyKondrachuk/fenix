@@ -11,7 +11,7 @@ export const metadata = { title: "Статьи — Админка", robots: { in
 
 export default async function AdminArticles({ searchParams }: { searchParams: Promise<{ id?: string; categoryError?: string; categorySaved?: string; deleted?: string }> }) {
   if (!await authorized()) redirect("/admin");
-  const { id, categoryError, categorySaved, deleted } = await searchParams;
+  const { id, categoryError } = await searchParams;
   const categories = await db().articleCategory.findMany({ orderBy: { name: "asc" } });
   const article = id && articleId.test(id) ? await db().article.findUnique({ where: { id } }) : null;
   const linkTargets = article ? await db().article.findMany({
@@ -24,7 +24,6 @@ export default async function AdminArticles({ searchParams }: { searchParams: Pr
   });
   return <main className={styles.content}>
     <h1>{id ? "Редактирование статьи" : "Статьи"}</h1>
-    {!id && deleted === "1" && <p role="status">Статья удалена.</p>}
     {id && <Link href="/admin/articles">← Статьи и категории</Link>}
     {article ? <ArticleEditor key={article.id} id={article.id} categories={categories} linkTargets={linkTargets} initial={{
       title: article.title, slug: article.slug, author: article.author, published: article.published, categoryId: article.categoryId,
@@ -38,7 +37,6 @@ export default async function AdminArticles({ searchParams }: { searchParams: Pr
           <button type="submit">Добавить категорию</button>
         </form>
         {categoryError && <p role="alert">Введите название категории до 80 символов.</p>}
-        {categorySaved && <p role="status">Категория доступна в редакторе статьи.</p>}
         {categories.length > 0 && <ul>{categories.map(category => <li key={category.id}>{category.name}</li>)}</ul>}
       </section>
       <h2>Материалы</h2>

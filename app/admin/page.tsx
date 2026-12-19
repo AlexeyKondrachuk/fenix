@@ -77,7 +77,7 @@ async function saveContacts(data: FormData) {
 type Props = { searchParams: Promise<{ error?: string; section?: string; saved?: string }> };
 
 export default async function Admin({ searchParams }: Props) {
-  const { error, section, saved } = await searchParams;
+  const { error, section } = await searchParams;
   if (!await authorized()) return <main className={styles.content}>
     <h1>Вход в админку</h1>
     {error === "login" && <p role="alert">Проверьте пароль.</p>}
@@ -95,7 +95,6 @@ export default async function Admin({ searchParams }: Props) {
     {contacts && <section aria-labelledby="contact-heading">
       <h2 id="contact-heading">Контакты</h2>
       <p>Если поле электронной почты пустое, сайт показывает адрес специалиста по умолчанию.</p>
-      {saved === "1" && <p role="status">Контакты сохранены.</p>}
       {error === "phone" && <p role="alert">Проверьте формат телефонов.</p>}
       {error === "link" && <p role="alert">Вставьте полные ссылки, начинающиеся с https://.</p>}
       <form action={saveContacts} className={styles.form}>

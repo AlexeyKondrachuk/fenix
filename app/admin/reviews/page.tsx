@@ -12,7 +12,7 @@ import styles from "../../site.module.scss";
 const filters = { PENDING: "На модерации", APPROVED: "Опубликованные", REJECTED: "Отклонённые" } as const;
 const pageSize = 20;
 
-async function moderate(id: string, action: "publish" | "reject" | "unpublish") {
+async function moderate(back: string, id: string, action: "publish" | "reject" | "unpublish") {
   "use server";
   if (!await authorized()) redirect("/admin");
   if (action !== "publish" && action !== "reject" && action !== "unpublish") return;
@@ -23,27 +23,32 @@ async function moderate(id: string, action: "publish" | "reject" | "unpublish") 
       where: { id, status: action === "unpublish" ? "APPROVED" : "PENDING" },
       data: { status: decision },
     });
-    if (!result.count || decision !== "REJECTED") return [];
+    if (!result.count) return null;
+    if (decision !== "REJECTED") return [];
     const media = await tx.reviewMedia.findMany({ where: { reviewId: id }, select: { id: true, mimeType: true } });
     await tx.reviewMedia.deleteMany({ where: { reviewId: id } });
     return media;
   });
+  if (!attachments) return;
   await removeReviewFiles(attachments);
   revalidatePath("/admin/reviews");
   revalidatePath("/");
+  redirect(`/admin/reviews?${back}&notice=${action}`);
 }
 
-async function deleteReview(id: string) {
+async function deleteReview(back: string, id: string) {
   "use server";
   if (!await authorized()) redirect("/admin");
   const attachments = await db().$transaction(async tx => {
     const media = await tx.reviewMedia.findMany({ where: { reviewId: id }, select: { id: true, mimeType: true } });
-    await tx.review.deleteMany({ where: { id } });
+    if (!(await tx.review.deleteMany({ where: { id } })).count) return null;
     return media;
   });
+  if (!attachments) return;
   await removeReviewFiles(attachments);
   revalidatePath("/admin/reviews");
   revalidatePath("/");
+  redirect(`/admin/reviews?${back}&notice=deleted`);
 }
 
 export default async function AdminReviews({ searchParams }: {
@@ -74,15 +79,15 @@ export default async function AdminReviews({ searchParams }: {
         {!isReviewSpecialist(review.specialist) && <p>Получатель не указан</p>}
         <ReviewContent review={review} />
         <div className={reviewStyles.moderationActions}>
-          {status === "PENDING" && <form action={moderate.bind(null, review.id, "publish")}>
+          {status === "PENDING" && <form action={moderate.bind(null, `status=${status}&page=${page}`, review.id, "publish")}>
             <button type="submit">Опубликовать</button>
           </form>}
-          {status !== "REJECTED" && <form action={moderate.bind(null, review.id, status === "APPROVED" ? "unpublish" : "reject")}>
+          {status !== "REJECTED" && <form action={moderate.bind(null, `status=${status}&page=${page}`, review.id, status === "APPROVED" ? "unpublish" : "reject")}>
             <button type="submit">{status === "APPROVED" ? "Снять с публикации" : "Отклонить"}</button>
           </form>}
           <details>
             <summary>Удалить отзыв</summary>
-            <form action={deleteReview.bind(null, review.id)}>
+            <form action={deleteReview.bind(null, `status=${status}&page=${page}`, review.id)}>
               <p>Отзыв и его вложения будут удалены без возможности восстановления.</p>
               <button type="submit">Удалить окончательно</button>
             </form>

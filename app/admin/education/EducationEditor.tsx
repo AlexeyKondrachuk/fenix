@@ -1,4 +1,5 @@
 "use client";
+import { useSaveNotice } from "../Notifications";
 import { useActionState, useState } from "react";
 import { createClientId } from "../../../lib/client-id";
 import type { Education } from "../../../lib/education";
@@ -9,6 +10,7 @@ export default function EducationEditor({ initial }: { initial: Education }) {
   const [items, setItems] = useState(() => initial.items.map((text, index) => ({ id: `initial-${index}`, text })));
   const [description, setDescription] = useState(initial.description);
   const [state, action, pending] = useActionState<SaveState, FormData>(saveEducation, {});
+  useSaveNotice(state, "Изменения сохранены");
   const [dirty, setDirty] = useState(false);
   function move(index: number, offset: number) {
     const next = [...items];
@@ -40,7 +42,7 @@ export default function EducationEditor({ initial }: { initial: Education }) {
       }}>+ Добавить пункт</button>
     </fieldset>
     <div className={styles.save}><button type="submit" disabled={pending}>{pending ? "Сохраняем…" : "Сохранить изменения"}</button>
-      <span role="status" aria-live="polite">{state.error || (dirty ? "Есть несохранённые изменения" : state.saved ? "Изменения сохранены." : "")}</span>
+      <span role="status" aria-live="polite">{state.error || (dirty ? "Есть несохранённые изменения" : "")}</span>
     </div>
   </form>;
 }

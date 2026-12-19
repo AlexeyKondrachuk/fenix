@@ -170,3 +170,12 @@ model InternalLink {
 
   @@unique([source, block, start])
 }
+
+model ServiceCategory {
+  slug String @id
+  title String @unique
+  section String
+  description String @default("")
+  published Boolean @default(false)
+  position Int
+}

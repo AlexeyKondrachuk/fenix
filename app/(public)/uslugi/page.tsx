@@ -8,7 +8,7 @@ import { siteUrl } from "../../../lib/article-seo";
 import { getInternalLinkRanges } from "../../../lib/internal-links";
 import { catalogHeading, catalogIntro, catalogSource, catalogSubgroupId } from "../../../lib/internal-link-text";
 import { serviceCatalogItemId } from "../../../lib/service-options";
-import { getServiceCatalog, serviceHref } from "../../../lib/services";
+import { getServiceCategories, getServiceCatalog, serviceHref } from "../../../lib/services";
 import { catalogSubgroups } from "../../../lib/catalog-groups";
 import { normalizeSearchText, searchPath, searchQueryLimit, searchWords } from "../../../lib/site-search";
 import site from "../../site.module.scss";
@@ -55,6 +55,12 @@ function formatIcon(id: string) {
 
 export default async function ServicesPage({ searchParams }: { searchParams: Promise<{ category?: string; q?: string }> }) {
   const [groups, query, links] = await Promise.all([getServiceCatalog(), searchParams, getInternalLinkRanges(catalogSource)]);
+  const categoryPages = await getServiceCategories();
+  const publishedPages = categoryPages.filter(section => section.published);
+  const categoryLink = (section: string, title: string) => {
+    const page = publishedPages.find(item => item.section === section && item.title === title);
+    return page ? <Link href={page.href}>{title} ↗</Link> : title;
+  };
   const selected = groups.find(group => group.value === query.category);
   const search = typeof query.q === "string" ? query.q.trim().slice(0, searchQueryLimit) : "";
   const words = searchWords(search);
@@ -70,7 +76,9 @@ export default async function ServicesPage({ searchParams }: { searchParams: Pro
   const sections = (selected ? [selected] : groups).flatMap(group => {
     const items: CatalogItem[] = group.textItems.length ? group.textItems : group.services;
     const visible = items.filter(item => matches(`${group.label} ${item.catalogGroup} ${item.title} ${item.summary}`));
-    const subgroups = catalogSubgroups(group.value, items).flatMap(subgroup => {
+    const subgroups = catalogSubgroups(group.value, items).sort((a, b) =>
+      categoryPages.findIndex(item => item.title === a.title) - categoryPages.findIndex(item => item.title === b.title)
+    ).flatMap(subgroup => {
       const items = matches(`${group.label} ${subgroup.title} ${subgroup.description ?? ""}`)
         ? subgroup.items : subgroup.items.filter(item => visible.includes(item));
       return items.length ? [{ ...subgroup, items }] : [];
@@ -80,6 +88,8 @@ export default async function ServicesPage({ searchParams }: { searchParams: Pro
       ? [{ ...group, visible, standalone, subgroups }] : [];
   });
 
+  const standalonePages = publishedPages.filter(page => !page.items.length &&
+    (!selected || page.section === selected.value) && matches(page.title));
   return <main className={`${styles.main} ${styles.catalog} ${site.publicMain}`}>
     <CatalogAnchor key={`${selected?.value ?? ""}:${search}`} />
     <Breadcrumbs items={[{ label: "Главная", href: "/" }, { label: "Услуги" }]} />
@@ -97,16 +107,19 @@ export default async function ServicesPage({ searchParams }: { searchParams: Pro
       Поиск: «{search}» <Link href={searchPath(search)}>Искать по всему сайту</Link>
       <Link href={catalogUrl(selected?.value, "")}>Сбросить</Link>
     </p>}
+    {standalonePages
+      .map(page => <h2 key={page.slug}><Link href={page.href}>{page.title}</Link></h2>)}
     {sections.map(group => <section key={group.value} id={group.value} className={styles.group}
         aria-labelledby={`services-${group.value}`}>
-        <h2 id={`services-${group.value}`}>{linked(group.value, group.label)}</h2>
+        <h2 id={`services-${group.value}`}>{group.value === "adult" ? linked(group.value, group.label) : categoryLink(group.value, group.label)}</h2>
         {group.value === "formats" ? <ul className={styles.formatGrid} role="list">
           {group.visible.map(item => {
             const href = itemHref(item);
             return <li key={item.id} id={serviceCatalogItemId(item.id)}>
               {formatIcon(item.id)}
-              <span>{linked(item.id, item.title)}</span>
-              {href && <Link className={styles.formatLink} href={href} aria-label={`Подробнее: ${item.title}`}>↗</Link>}
+              {href ? <Link className={styles.formatLink} href={href}>
+                {item.title}<span aria-hidden="true">↗</span>
+              </Link> : <span>{linked(item.id, item.title)}</span>}
             </li>;
           })}
         </ul> : <>
@@ -121,7 +134,7 @@ export default async function ServicesPage({ searchParams }: { searchParams: Pro
                 <span className={styles.chevron} aria-hidden="true" />
               </summary>
               <div className={styles.panel}>
-                {group.value === "adult" && <h3>{title}</h3>}
+                {group.value === "adult" && <h3>{categoryLink(group.value, title)}</h3>}
                 <ServiceLinks services={items} linked={linked} />
               </div>
             </details>)}
@@ -131,8 +144,8 @@ export default async function ServicesPage({ searchParams }: { searchParams: Pro
             : <ServiceLinks services={group.standalone} linked={linked} />}
         </>}
       </section>)}
-    {!groups.length && <p>Каталог обновляется. <Link href="/contacts">Уточнить услуги у специалистов</Link>.</p>}
-    {searching && groups.length > 0 && !sections.length && <p>Ничего не найдено. Попробуйте другое название или посмотрите <Link href={catalogUrl(undefined, "")}>весь каталог</Link>.</p>}
+    {!groups.length && !publishedPages.length && <p>Каталог обновляется. <Link href="/contacts">Уточнить услуги у специалистов</Link>.</p>}
+    {searching && !standalonePages.length && !sections.length && <p>Ничего не найдено. Попробуйте другое название или посмотрите <Link href={catalogUrl(undefined, "")}>весь каталог</Link>.</p>}
     <aside className={styles.contact}>
       <h2>Не знаете, с чего начать?</h2>
       <p>Специалист поможет разобраться в вашей ситуации и подобрать подходящий формат работы.</p>

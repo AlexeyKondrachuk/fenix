@@ -3,18 +3,19 @@ import ServiceTemplate from "../../(public)/uslugi/ServiceTemplate";
 import { redirect } from "next/navigation";
 import { authorized } from "../../../lib/admin-auth";
 import { db } from "../../../lib/db";
-import { getHiddenServiceMenuSections, serviceCatalogGroup, serviceHref } from "../../../lib/services";
+import { serviceRedirectSources } from "../../../lib/service-redirects";
+import { serviceHref } from "../../../lib/services";
 import { normalizeSearchText, searchQueryLimit, searchWords } from "../../../lib/site-search";
 import site from "../../site.module.scss";
-import { categories, destinations } from "./options";
+import { destinations } from "./options";
 import ServiceEditor from "./ServiceEditor";
 import AnchorEditor from "./AnchorEditor";
-import MenuVisibility from "./MenuVisibility";
+import CategoryEditor from "./CategoryEditor";
 import { getServiceAnchors } from "./anchors";
 import styles from "./services.module.scss";
 
 export default async function AdminServices({ searchParams }: {
-  searchParams: Promise<{ id?: string; new?: string; saved?: string; anchor?: string; preview?: string; q?: string | string[] }>;
+  searchParams: Promise<{ id?: string; new?: string; category?: string; createCategory?: string; anchor?: string; preview?: string; q?: string | string[] }>;
 }) {
   if (!await authorized()) redirect("/admin");
   const query = await searchParams;
@@ -32,11 +33,34 @@ export default async function AdminServices({ searchParams }: {
     </main>;
   }
 
+  const groups = await db().serviceCategory.findMany({ orderBy: { position: "asc" } });
+  const ordered = [...groups.filter(group => group.section === "adult"),
+    ...["child", "methods", "formats"].flatMap(section => groups.filter(group => group.section === section))];
+  if (query.category || query.createCategory) {
+    const category = ordered.find(group => group.slug === query.category) ?? null;
+    return <main className={`${site.content} ${styles.editorPage}`}>
+      <Link href="/admin/services">← Все услуги</Link>
+      <h1>{category ? "Редактирование категории" : "Новая категория для взрослых"}</h1>
+      {category?.published && <p><Link href={`/uslugi/category/${category.slug}`}>Открыть страницу ↗</Link></p>}
+      {query.category && !category ? <p>Категория не найдена.</p> :
+        <CategoryEditor key={category?.slug ?? "new"} category={category}
+          siblings={ordered.filter(group => group.section === "adult" && group !== category).map(group => group.title)} />}
+    </main>;
+  }
+  const services = await db().service.findMany({
+    orderBy: [{ position: "asc" }, { title: "asc" }],
+    select: { id: true, category: true, title: true, position: true, catalogGroup: true, published: true, kind: true, href: true, slug: true },
+  });
   if (query.new === "1" || query.id) {
     const [service, anchors] = await Promise.all([
-      query.id ? db().service.findUnique({ where: { id: query.id } }) : null,
+      query.id ? db().service.findUnique({ where: { id: query.id }, include: { slugHistory: { select: { slug: true } } } }) : null,
       getServiceAnchors(),
     ]);
+    const previous = service?.slugHistory.map(item => item.slug) ?? [];
+    const sources = service ? [
+      ...serviceRedirectSources(service.id, service.slug ? [service.slug, ...previous] : previous),
+      ...previous.map(slug => `/uslugi/${slug}`),
+    ] : [];
     if (service?.kind === "draft" && query.preview === "1") {
       return <main className={site.content}>
         <p><Link href={`/admin/services?id=${service.id}${searchSuffix}`}>← К редактированию пункта каталога</Link></p>
@@ -46,34 +70,34 @@ export default async function AdminServices({ searchParams }: {
     }
     return <main className={`${site.content} ${styles.editorPage}`}>
       <Link href={listUrl}>{search ? "← К результатам поиска" : "← Все услуги"}</Link>
-      <h1>{query.id ? "Редактирование пункта каталога" : "Новый пункт каталога"}</h1>
+      <h1>{service?.category === "methods" ? "Редактирование метода" : query.id ? "Редактирование пункта каталога" : "Новый пункт каталога"}</h1>
       {service?.kind === "draft" && <p><Link href={`/admin/services?id=${service.id}&preview=1${searchSuffix}`} target="_blank">
         Предпросмотр сохранённой страницы ↗
       </Link></p>}
       {query.id && !service ? <p>Пункт каталога не найден.</p> :
-        <ServiceEditor key={service?.id ?? "new"} service={service} saved={query.saved === "1"} anchors={anchors} search={search} />}
+        <ServiceEditor groups={ordered.map(({ section, title }) => ({ section, title }))} entries={services} key={service?.id ?? "new"} service={service} redirects={sources} anchors={anchors} search={search} />}
     </main>;
   }
 
-  const [services, hiddenSections] = await Promise.all([
-    db().service.findMany({ orderBy: [{ position: "asc" }, { title: "asc" }] }),
-    getHiddenServiceMenuSections(),
-  ]);
   const words = searchWords(search);
   const matchingServices = search ? services.filter(({ title }) => {
     const text = normalizeSearchText(title);
     return words.length ? words.every(word => text.includes(word)) : text.includes(normalizeSearchText(search));
   }) : services;
-  const sectionCheckbox = (category: string, subgroup: string, title: string) => <MenuVisibility
-    target={{ category, subgroup }} title={title}
-    checked={!hiddenSections.some(section => section.category === category && section.subgroup === subgroup)} />;
+  const sections = [
+    ...ordered.map(group => ({ title: group.title, group, items: matchingServices.filter(item =>
+      item.category === group.section && item.catalogGroup === (group.section === "adult" ? group.title : "")) })),
+    { group: null, title: "Другие услуги для взрослых", items: matchingServices.filter(item =>
+      item.category === "adult" && !item.catalogGroup) },
+    { group: null, title: "Черновики из прежнего каталога", items: matchingServices.filter(item => item.catalogGroup === "__archive__") },
+  ];
   return <main className={site.content}>
     <h1>Услуги</h1>
     <Link href="/admin/services?new=1">+ Добавить пункт каталога</Link>
+    <p><Link href="/admin/services?createCategory=1">+ Добавить категорию для взрослых</Link></p>
     <p><Link href="/uslugi">Открыть каталог услуг ↗</Link></p>
     <p><Link href="/admin/services?anchor=1">+ Создать якорь</Link></p>
-    <p>Галочки сохраняются сразу. Чтобы убрать услугу только из меню, снимите галочку «Показывать в меню». Если снять «Показывать в каталоге», услуга исчезнет из каталога и меню. Отдельная страница услуги останется доступна по прямой ссылке, но получит запрет на индексацию и исчезнет из карты сайта.</p>
-    <p>Галочка у раздела или подраздела услуг управляет видимостью всех его пунктов в меню.</p>
+    <p>Черновики видны только в админке. Публикация добавляет услугу в меню и каталог одновременно.</p>
     <form action="/admin/services" method="get" role="search" className={site.form}>
       <label>Поиск по названию услуги или метода
         <input key={search} name="q" type="search" defaultValue={search} maxLength={searchQueryLimit} />
@@ -85,27 +109,19 @@ export default async function AdminServices({ searchParams }: {
     </form>
     {search && <p role="status">{matchingServices.length ? `Найдено: ${matchingServices.length}` : "Услуги и методы не найдены."}</p>}
     <div className={styles.groups}>
-      {categories.map(({ value, label }) => {
-        const items = matchingServices.filter(service => service.category === value);
-        if (search && !items.length) return null;
-        const subgroups = value === "methods" ? [] : [...new Set(items.map(serviceCatalogGroup).filter(Boolean))];
-        return <section key={value}>
-          <h2>{label}</h2>
-          {sectionCheckbox(value, "", label)}
-          {subgroups.map(subgroup => <div className={styles.menuSubgroup} key={subgroup}>
-            <strong>{subgroup}</strong>
-            {sectionCheckbox(value, subgroup, subgroup)}
-          </div>)}
-          {items.length ? <ul>{items.map(service => <li key={service.id}>
+      {sections.filter(section => section.items.length || (section.group && !search)).map(({ title, items, group }) =>
+        <section key={title}>
+          <h2>{title}</h2>
+          {group && <div className={styles.categoryBar}>
+            <Link href={`/admin/services?category=${group.slug}`}>Редактировать категорию</Link>
+            <span className={group.published ? styles.live : styles.draft}>{group.published ? "Страница опубликована" : "Без опубликованной страницы"}</span>
+          </div>}
+          <ol>{items.map(service => <li key={service.id} value={service.position} className={service.published ? styles.live : styles.draft}>
             <Link href={`/admin/services?id=${service.id}${searchSuffix}`}>{service.title}</Link>
-            <span>{service.published ? "Опубликовано" : "Черновик"} · {destinations.find(item => item.value === service.kind)?.label}</span>
-            <MenuVisibility target={{ id: service.id, field: "showInCatalog" }} checked={service.showInCatalog} title={service.title} />
-            <MenuVisibility target={{ id: service.id, field: "showInMenu" }} checked={service.showInMenu}
-              title={service.title} disabled={!service.showInCatalog} />
+            <span>{service.published ? "Опубликовано" : service.kind === "empty" ? "Не заполнено" : "Черновик"}{service.kind !== "empty" && ` · ${service.category === "methods" && service.kind === "draft" ? "Страница метода" : destinations.find(item => item.value === service.kind)?.label}`}</span>
             {service.published && serviceHref(service) && <Link href={serviceHref(service)!}>Открыть на сайте ↗</Link>}
-          </li>)}</ul> : <p>Пока пусто.</p>}
-        </section>;
-      })}
+          </li>)}</ol>
+        </section>)}
     </div>
   </main>;
 }

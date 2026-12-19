@@ -46,10 +46,9 @@ export const getLinkTargets = cache(async () => {
         .map(item => ({ value: `catalog-item:${item.id}`, label: `Каталог — ${item.title}`, href: `/uslugi#${serviceCatalogItemId(item.id)}` })),
     ]),
     ...services.flatMap(service => {
-      const { sections, facts, template } = serviceLinkBlocks(service);
-      const hasFacts = facts.some(fact => template !== "child" || fact.key !== "age");
-      return [...sections, ...facts,
-        ...(hasFacts ? [{ key: "facts", label: "Условия приёма" }] : []),
+      const { content } = serviceLinkBlocks(service);
+      return [
+        ...(content.length ? [{ key: "content", label: "Содержание страницы" }] : []),
         ...(service.summary.trim() ? [{ key: "summary", label: "Краткое описание" }] : []), { key: "booking", label: "Запись на приём" }]
         .map(({ key, label }) => ({
           value: `service-part:${service.id}:${key}`, label: `${service.title} — ${label}`, href: `${serviceHref(service)}#service-${key}`,

@@ -47,12 +47,12 @@ export async function saveInternalLink(source: string, id: string | null, _state
     return { error: "Не удалось сохранить ссылку. Попробуйте ещё раз." };
   }
   refreshLinks();
-  redirect(sourcePath(source));
+  redirect(sourcePath(source) + "&notice=link");
 }
 
 export async function deleteInternalLink(source: string, id: string, fromOverview: boolean) {
   if (!await authorized()) redirect("/admin");
   await db().internalLink.deleteMany({ where: { source, id } });
   refreshLinks();
-  redirect(fromOverview ? adminPath : sourcePath(source));
+  redirect(fromOverview ? adminPath + "?notice=removed" : sourcePath(source) + "&notice=removed");
 }

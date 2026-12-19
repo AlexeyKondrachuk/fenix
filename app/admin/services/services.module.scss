@@ -9,6 +9,8 @@ form.editor {
   [hidden] { display: none; }
 
   select {
+    max-width: 100%;
+    min-width: 0;
     min-height: brand.$control-min;
     padding: .5rem 1rem;
     border: 1px solid brand.$green;
@@ -34,12 +36,6 @@ form.editor {
   }
 }
 
-.editor .publish {
-  display: flex;
-  align-items: center;
-  gap: .625rem;
-}
-
 .groups {
   display: grid;
   gap: 1rem;
@@ -55,17 +51,12 @@ form.editor {
   li span { display: block; font-size: .875rem; }
 }
 
-.menuVisibility {
-  display: inline-flex;
-  align-items: center;
-  gap: .5rem;
-  font-size: .875rem;
+.groups {
+  li { padding-block: .45rem; }
+  .draft, .draft a { color: #a21c29; }
+  .live, .live a { color: #116239; }
 }
 
-.menuSubgroup {
-  margin-block-start: .5rem;
-  padding-inline-start: 1rem;
-}
 .blockControls {
   display: flex;
   flex-wrap: wrap;
@@ -77,3 +68,63 @@ form.editor {
   max-width: min(100%, 20rem);
   height: auto;
 }
+
+.emphasis, .palette {
+  display: flex;
+  gap: .5rem;
+  align-items: center;
+  align-self: end;
+  flex-wrap: wrap;
+  padding: .25rem;
+}
+
+.editor .emphasis button[aria-pressed="true"] {
+  background: brand.$green;
+  color: brand.$milk;
+  box-shadow: 0 0 0 2px brand.$milk, 0 0 0 4px brand.$green;
+}
+
+.editor .palette button[data-background] {
+  width: 2.25rem;
+  height: 2.25rem;
+  min-height: 0;
+  padding: 0;
+  border: 1px solid #0004;
+  border-radius: 50%;
+  background: var(--service-block-background, white);
+  color: brand.$graphite;
+
+  &:is([data-background="green"], [data-background="graphite"]) { color: brand.$milk; }
+  &[aria-pressed="true"] { box-shadow: 0 0 0 2px white, 0 0 0 4px brand.$green; }
+}
+
+.redirectWarning {
+  display: grid;
+  gap: .4rem;
+  padding: 1rem 1.15rem;
+  border-inline-start: 4px solid #bc6a21;
+  border-radius: .65rem;
+  background: #fff3df;
+  color: #69380f;
+  overflow-wrap: anywhere;
+  p { margin: 0; }
+}
+
+.actions, .categoryBar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .75rem 1rem;
+  align-items: center;
+}
+
+.editor .actions button { flex: 1 1 14rem; }
+.editor .actions .secondary {
+  background: transparent;
+  color: brand.$green;
+  border: 1px solid brand.$green;
+  &:hover { background: brand.$sage; }
+}
+.categoryBar { margin-block-end: 1rem; font-size: .95rem; }
+
+.editor .live { color: #116239; }
+.editor .draft { color: #a21c29; }

@@ -83,6 +83,7 @@
   border-radius: .75rem;
   line-height: 1.65;
   list-style: disc outside;
+  &:is(ol) { list-style-type: decimal; }
 
   li::marker { color: brand.$green; }
 }

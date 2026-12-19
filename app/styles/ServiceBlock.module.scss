@@ -14,7 +14,7 @@
     padding-inline: .85rem;
   }
 
-  &:is(ul)[data-background]:not([data-background="none"]) {
+  &:is(ul, ol)[data-background]:not([data-background="none"]) {
     padding-inline-start: 2rem;
   }
 

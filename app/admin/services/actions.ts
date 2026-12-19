@@ -8,47 +8,9 @@ import { authorized } from "../../../lib/admin-auth";
 import { db } from "../../../lib/db";
 import { parseServiceBlocks, type ServiceBlock } from "../../../lib/service-content";
 import { serviceImageDirectory } from "../../../lib/service-storage";
-import { serviceDetailFields, serviceSeoDescriptionLimit, serviceSeoTitleLimit, serviceSpecialists, serviceSummaryLimit, serviceTemplates } from "../../../lib/service-options";
+import { serviceSeoDescriptionLimit, serviceSeoTitleLimit, serviceSpecialists, serviceSummaryLimit, serviceTemplates } from "../../../lib/service-options";
 import { categories, destinations, availableAnchors, type ServiceState } from "./options";
 import { getServiceAnchors } from "./anchors";
-
-export async function saveServiceVisibility(
-  target: { id: string; field: "showInCatalog" | "showInMenu" } | { category: string; subgroup: string },
-  previous: { checked: boolean; error?: string },
-  checked: boolean,
-) {
-  if (!await authorized()) redirect("/admin");
-
-  try {
-    if ("id" in target) {
-      await db().service.update({
-        where: { id: target.id },
-        data: target.field === "showInCatalog" ? { showInCatalog: checked } : { showInMenu: checked },
-      });
-    } else {
-      const { category, subgroup } = target;
-      if (!categories.some(item => item.value === category) || subgroup.length > 120) {
-        return { checked: previous.checked, error: "Раздел не найден." };
-      }
-      await db().serviceMenuSection.upsert({
-        where: { category_subgroup: { category, subgroup } },
-        create: { category, subgroup, showInMenu: checked },
-        update: { showInMenu: checked },
-      });
-    }
-  } catch {
-    return { checked: previous.checked, error: "Не удалось сохранить видимость." };
-  }
-
-  revalidatePath("/admin/services");
-  revalidatePath("/uslugi");
-  if ("id" in target && target.field === "showInCatalog") {
-    revalidatePath("/uslugi/[slug]", "page");
-    revalidatePath("/sitemap.xml");
-  }
-  revalidatePath("/(public)", "layout");
-  return { checked };
-}
 
 export async function createServiceAnchor(_state: ServiceState, form: FormData): Promise<ServiceState> {
   if (!await authorized()) redirect("/admin");
@@ -74,13 +36,14 @@ export async function saveService(id: string | null, search: string, _state: Ser
   const category = field("category");
   const kind = field("kind");
   const position = Number(field("position"));
-  const published = (category !== "methods" || kind === "draft") && form.get("published") === "on";
-  const catalogGroup = field("catalogGroup");
+  const published = (category !== "methods" || kind === "draft") && field("intent") === "publish";
+  const catalogGroup = category === "adult" ? field("catalogGroup") : "";
+  if (catalogGroup && !await db().serviceCategory.findFirst({ where: { section: "adult", title: catalogGroup } })) return { error: "Выберите категорию." };
   const summary = field("summary");
   const specialist = field("specialist");
   if (!title || title.length > 160 || !categories.some(item => item.value === category) ||
       !destinations.some(item => item.value === kind) || (!["methods", "formats"].includes(category) && kind === "text") || !Number.isInteger(position) ||
-      position < 0 || position > 9999) {
+      position < 1 || position > 9999) {
     return { error: "Проверьте название, раздел, назначение и порядок." };
   }
   if (summary.length > serviceSummaryLimit(category) || catalogGroup.length > 120 || (specialist && !serviceSpecialists.some(item => item.value === specialist))) {
@@ -93,8 +56,6 @@ export async function saveService(id: string | null, search: string, _state: Ser
   let seoDescription = "";
   let content: string | null = null;
   let contentBlocks: ServiceBlock[] | undefined;
-  let audience = "";
-  let process = "";
   let pageDetails: Record<string, string> = {};
   if (category === "methods" && kind !== "draft") {
     content = field("content");
@@ -114,7 +75,7 @@ export async function saveService(id: string | null, search: string, _state: Ser
       return { error: "Выберите раздел страницы из списка." };
     }
   } else if (kind === "draft") {
-    slug = field("slug");
+    slug = field("slug") || (published ? "" : `draft-${crypto.randomUUID()}`);
     seoTitle = field("seoTitle");
     seoDescription = field("seoDescription");
     if (seoTitle.length > serviceSeoTitleLimit || seoDescription.length > serviceSeoDescriptionLimit) {
@@ -130,24 +91,18 @@ export async function saveService(id: string | null, search: string, _state: Ser
     const photos = await Promise.all(contentBlocks.filter(block => block.type === "photo")
       .map(block => stat(join(serviceImageDirectory, block.value)).catch(() => null)));
     if (photos.some(photo => !photo?.isFile())) return { error: "Загрузите отсутствующие фото ещё раз." };
-    audience = field("audience");
-    process = field("process");
     const template = field("template");
     if (template && !serviceTemplates.some(item => item.value === template)) return { error: "Выберите шаблон страницы." };
-    pageDetails = Object.fromEntries(serviceDetailFields.map(({ key }) => [key, field(key)]));
-    if (serviceDetailFields.some(({ key, limit }) => pageDetails[key].length > limit)) {
-      return { error: "Сократите текст в дополнительных полях страницы." };
-    }
     if (template) pageDetails.template = template;
     if (slug.length > 100 || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) {
       return { error: "Проверьте адрес страницы." };
     }
-    if (audience.length > 2000 || process.length > 4000 || (published && (!summary || !contentBlocks.length))) {
-      return { error: "Для публикации заполните краткое описание и добавьте содержимое страницы. Проверьте длину остальных полей." };
+    if (published && (!summary || !contentBlocks.length)) {
+      return { error: "Для публикации заполните краткое описание и добавьте содержимое страницы." };
     }
   }
 
-  const data = { title, category, kind: category === "methods" && kind !== "draft" ? "text" : kind, position, href, slug, seoTitle, seoDescription, content, published, summary, specialist, audience, process, catalogGroup,
+  const data = { title, category, kind: category === "methods" && kind !== "draft" ? "text" : kind, position, href, slug, seoTitle, seoDescription, content, published, summary, specialist, catalogGroup,
     pageDetails: { ...pageDetails, ...(contentBlocks ? { contentBlocks } : {}) },
   };
   let service;
@@ -158,14 +113,36 @@ export async function saveService(id: string | null, search: string, _state: Ser
         if (previousOwner && previousOwner.serviceId !== id) return null;
         if (previousOwner) await transaction.serviceSlugHistory.delete({ where: { slug } });
       }
-      if (!id) return transaction.service.create({ data });
+      const previous = id ? await transaction.service.findUniqueOrThrow({ where: { id },
+        select: { category: true, catalogGroup: true, position: true, slug: true, pageDetails: true, published: true },
+      }) : null;
+      if (catalogGroup && !await transaction.serviceCategory.findFirst({ where: { title: catalogGroup, section: "adult" } })) {
+        throw new Error("Category changed");
+      }
+      if (previous) {
+        await transaction.service.updateMany({
+          where: { category: previous.category, catalogGroup: previous.catalogGroup, position: { gt: previous.position } },
+          data: { position: { decrement: 1 } },
+        });
+      }
+      const siblings = { category, catalogGroup, ...(id ? { id: { not: id } } : {}) };
+      data.position = Math.min(position, 1 + await transaction.service.count({ where: siblings }));
+      await transaction.service.updateMany({
+        where: { ...siblings, position: { gte: data.position } }, data: { position: { increment: 1 } },
+      });
+      if (!id || !previous) {
+        const created = await transaction.service.create({ data });
+        return { id: created.id, wasPublished: false };
+      }
 
-      const current = await transaction.service.findUniqueOrThrow({ where: { id }, select: { slug: true, pageDetails: true } });
+      const current = previous;
       const rawDetails = current.pageDetails;
       const details = rawDetails && typeof rawDetails === "object" && !Array.isArray(rawDetails) ? rawDetails : {};
       const updated = await transaction.service.update({ where: { id }, data: {
         ...data,
         pageDetails: {
+          ...Object.fromEntries(["age", "format", "duration", "price", "preparation"].flatMap(key =>
+            typeof details[key] === "string" ? [[key, details[key]]] : [])),
           ...data.pageDetails,
           ...(kind === "draft" && Array.isArray(details.contentHeadings) ? { contentHeadings: details.contentHeadings } : {}),
           ...(kind === "draft" && Array.isArray(details.contentListItems) ? { contentListItems: details.contentListItems } : {}),
@@ -174,7 +151,7 @@ export async function saveService(id: string | null, search: string, _state: Ser
       if (current.slug && current.slug !== slug) {
         await transaction.serviceSlugHistory.create({ data: { slug: current.slug, serviceId: id } });
       }
-      return updated;
+      return { id: updated.id, wasPublished: current.published };
     }, { isolationLevel: "Serializable" });
   } catch (error) {
     if (error && typeof error === "object" && "code" in error && error.code === "P2002") {
@@ -185,12 +162,66 @@ export async function saveService(id: string | null, search: string, _state: Ser
   if (!service) return { error: "Этот адрес уже использовался другой услугой." };
 
   revalidatePath("/admin/services");
+  revalidatePath("/(public)", "layout");
+  revalidatePath("/admin/statistics");
   revalidatePath("/uslugi");
   revalidatePath("/uslugi/[slug]", "page");
   revalidatePath("/psyhoterapevt");
   revalidatePath("/detskiy-psiholog");
   revalidatePath("/sitemap.xml");
-  const query = new URLSearchParams({ id: service.id, saved: "1" });
+  const notice = service.wasPublished
+    ? published ? "updated" : "withdrawn"
+    : published ? "published" : "draft";
+  const query = new URLSearchParams({ id: service.id, notice });
+  if (notice === "published" || notice === "withdrawn") query.set("serviceTitle", title);
+  if (category === "methods") query.set("method", "1");
   if (search) query.set("q", search);
   redirect(`/admin/services?${query}`);
+}
+
+export async function saveCategory(existing: string | null, _state: ServiceState, form: FormData): Promise<ServiceState> {
+  if (!await authorized()) redirect("/admin");
+  const field = (name: string) => String(form.get(name) ?? "").trim();
+  const slug = existing ?? field("slug");
+  const title = field("title");
+  const description = field("description");
+  const published = field("intent") === "publish";
+  if (!title || title === "__archive__" || title.length > 120 || description.length > 40000 ||
+      !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug) || slug.length > 100) {
+    return { error: "Проверьте название, адрес и длину описания." };
+  }
+  try {
+    await db().$transaction(async tx => {
+      const current = existing ? await tx.serviceCategory.findUniqueOrThrow({ where: { slug } }) : null;
+      const section = current?.section ?? "adult";
+      const siblings = await tx.serviceCategory.findMany({
+        where: { section, slug: { not: slug } }, orderBy: { position: "asc" },
+      });
+      if (published && !description && !await tx.service.count({ where: {
+        category: section, catalogGroup: section === "adult" ? (current?.title ?? title) : "", published: true,
+      } })) throw new Error("empty-page");
+      const position = Math.min(siblings.length + 1, Math.max(1, Number(field("position")) || 1));
+      for (const [index, sibling] of siblings.entries()) {
+        const rank = index + 1 < position ? index + 1 : index + 2;
+        if (rank !== sibling.position) await tx.serviceCategory.update({ where: { slug: sibling.slug }, data: { position: rank } });
+      }
+      const data = { title, description, published, position };
+      if (!current) await tx.serviceCategory.create({ data: { ...data, section, slug } });
+      else {
+        await tx.serviceCategory.update({ where: { slug }, data });
+        if (section === "adult" && current.title !== title) await tx.service.updateMany({
+          where: { category: section, catalogGroup: current.title }, data: { catalogGroup: title },
+        });
+      }
+    }, { isolationLevel: "Serializable" });
+  } catch (error) {
+    if (error instanceof Error && error.message === "empty-page") return { error: "Для публикации добавьте описание или опубликуйте услугу в категории." };
+    if (error && typeof error === "object" && "code" in error && error.code === "P2002") return { error: "Название или адрес уже заняты." };
+    return { error: "Не удалось сохранить категорию. Попробуйте ещё раз." };
+  }
+  revalidatePath("/admin/services");
+  revalidatePath("/admin/statistics");
+  revalidatePath("/(public)", "layout");
+  revalidatePath("/sitemap.xml");
+  redirect(`/admin/services?category=${slug}&notice=${published ? "categoryLive" : "categorySaved"}`);
 }

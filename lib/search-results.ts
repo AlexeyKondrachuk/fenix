@@ -26,7 +26,7 @@ export async function findSearchResults(words: string[]): Promise<SearchResult[]
     db().service.findMany({
       where: { published: true, OR: [{ category: { not: "methods" } }, { kind: "draft" }] },
       select: { id: true, title: true, category: true, kind: true, slug: true, href: true,
-        summary: true, catalogGroup: true, content: true, audience: true, process: true },
+        summary: true, catalogGroup: true, content: true },
       orderBy: [{ position: "asc" }, { title: "asc" }],
     }),
     getServiceCatalog(),
@@ -56,7 +56,7 @@ export async function findSearchResults(words: string[]): Promise<SearchResult[]
     if (!href) continue;
     const category = categories.find(item => item.value === service.category)?.label ?? "Услуга";
     add(href, service.title, category, service.summary,
-      [service.catalogGroup, service.content, service.audience, service.process].filter(Boolean).join(" "));
+      [service.catalogGroup, service.content].filter(Boolean).join(" "));
   }
   for (const group of catalog) {
     for (const item of group.textItems) {

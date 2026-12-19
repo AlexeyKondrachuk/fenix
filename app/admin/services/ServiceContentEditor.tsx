@@ -1,8 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type Dispatch, type SetStateAction } from "react";
 import { uploadAdminPhoto, validateAdminPhoto } from "../../../lib/admin-photo-upload";
-import { serviceBlockBackgrounds, serviceBlockFonts, serviceBlockLabels, servicePhotoUrl, type ServiceBlock } from "../../../lib/service-content";
+import { fontSizes, serviceBlockAppearance, serviceBlockBackgrounds, serviceBlockFonts, serviceBlockLabels, servicePhotoUrl, type ServiceBlock } from "../../../lib/service-content";
 import blockStyles from "../../styles/ServiceBlock.module.scss";
 import styles from "./services.module.scss";
 
@@ -10,17 +10,17 @@ const blockTypes = ["h2", "h3", "list", "paragraph", "photo"] as const;
 const addBlockLabels = {
   h2: "Добавить заголовок",
   h3: "Добавить подзаголовок",
-  list: "Добавить маркированный список",
+  list: "Добавить список",
   paragraph: "Добавить абзац",
   photo: "Добавить фото",
 };
 
-export default function ServiceContentEditor({ initial, active, onUploading }: {
-  initial: ServiceBlock[];
+export default function ServiceContentEditor({ blocks, setBlocks, active, onUploading }: {
+  blocks: ServiceBlock[];
+  setBlocks: Dispatch<SetStateAction<ServiceBlock[]>>;
   active: boolean;
   onUploading: (uploading: boolean) => void;
 }) {
-  const [blocks, setBlocks] = useState(initial);
   const [uploading, setUploading] = useState<string | null>(null);
   const [error, setError] = useState("");
 
@@ -55,7 +55,8 @@ export default function ServiceContentEditor({ initial, active, onUploading }: {
     <legend>Содержание страницы</legend>
     <input type="hidden" name="contentBlocks" value={JSON.stringify(blocks)} />
     {blocks.map((block, index) => {
-      const appearance = { className: blockStyles.block, "data-font": block.font, "data-background": block.background };
+      const appearance = { className: blockStyles.block, ...serviceBlockAppearance(block) };
+      const bold = block.bold ?? (block.type === "h2" || block.type === "h3");
       return <fieldset key={block.id}>
         <legend>{serviceBlockLabels[block.type]}</legend>
         <div className={styles.blockControls}>
@@ -72,14 +73,31 @@ export default function ServiceContentEditor({ initial, active, onUploading }: {
               {Object.entries(serviceBlockFonts).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
             </select>
           </label>
-          <label>Фон
-            <select value={block.background ?? ""} onChange={event => update(block.id, {
-              background: (event.target.value || undefined) as ServiceBlock["background"],
-            })}>
+          <label>Размер шрифта
+            <select value={block.size ?? ""} onChange={event => update(block.id, { size: Number(event.target.value) || undefined })}>
               <option value="">По умолчанию</option>
-              {Object.entries(serviceBlockBackgrounds).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+              {fontSizes.map(size => <option key={size} value={size}>{size} px</option>)}
             </select>
           </label>
+          <div className={styles.emphasis}>
+            <button type="button" aria-pressed={bold} onClick={() => update(block.id, { bold: !bold })}><b>Жирный</b></button>
+            <button type="button" aria-pressed={!!block.italic} onClick={() => update(block.id, { italic: !block.italic })}><i>Курсив</i></button>
+          </div>
+          {block.type === "list" && <label>Вид списка
+            <select value={block.ordered ? "numbers" : "dots"} onChange={event => update(block.id, { ordered: event.target.value === "numbers" })}>
+              <option value="dots">• Маркированный</option>
+              <option value="numbers">1. Нумерованный</option>
+            </select>
+          </label>}
+          <div role="group" aria-label="Фон" className={styles.palette}>
+            <span>Фон</span>
+            {Object.entries(serviceBlockBackgrounds).map(([value, label]) =>
+              <button key={value} type="button" className={blockStyles.block} data-background={value}
+                title={label} aria-label={label} aria-pressed={(block.background ?? "none") === value}
+                onClick={() => update(block.id, { background: value === "none" ? undefined : value as ServiceBlock["background"] })}>
+                {value === "none" ? "∅" : (block.background === value ? "✓" : "")}
+              </button>)}
+          </div>
         </div>}
         {block.type === "photo" ? <>
           {block.value && <img className={styles.blockPhoto} src={servicePhotoUrl(block.value)} alt={block.alt ?? ""} />}

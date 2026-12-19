@@ -14,7 +14,7 @@ export default async function AdminTrainings({ searchParams }: { searchParams: P
   const training = query.id && trainingId.test(query.id) ? await getAdminTraining(query.id) : null;
   const trainings = await getTrainings(true);
   if (query.new === "1" || query.id) return <main className={site.content}><Link href="/admin/trainings">← Все тренинги</Link><h1>{query.new === "1" ? "Новый тренинг" : "Редактирование тренинга"}</h1>
-    {query.new === "1" ? <TrainingEditor key="new" id={randomUUID()} initial={{ ...emptyTraining, position: trainings.length }} /> : training ? <TrainingEditor key={training.id} id={training.id} initial={training} saved={query.saved === "1"} /> : <p>Тренинг не найден.</p>}
+    {query.new === "1" ? <TrainingEditor key="new" id={randomUUID()} initial={{ ...emptyTraining, position: trainings.length }} /> : training ? <TrainingEditor key={training.id} id={training.id} initial={training} /> : <p>Тренинг не найден.</p>}
   </main>;
   return <main className={site.content}><h1>Тренинги</h1><div className={styles.topLinks}><Link href="/admin/trainings?new=1">+ Добавить тренинг</Link><Link href="/treningi" target="_blank">Открыть страницу на сайте ↗</Link></div>
     <p>Управляйте программой, датами, стоимостью и фотографиями. Чтобы убрать тренинг с сайта, снимите отметку «Опубликован» в редакторе.</p>

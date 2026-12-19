@@ -4,7 +4,7 @@ import { cache } from "react";
 import Breadcrumbs from "../../../../components/Breadcrumbs";
 import { siteUrl } from "../../../../lib/article-seo";
 import { servicePath } from "../../../../lib/service-options";
-import { getPublishedService } from "../../../../lib/services";
+import { getPublishedService, getServiceCategory } from "../../../../lib/services";
 import { getInternalLinkRanges } from "../../../../lib/internal-links";
 import { db } from "../../../../lib/db";
 import site from "../../../site.module.scss";
@@ -29,7 +29,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const service = await getServiceForRoute(slug);
   const origin = siteUrl();
-  const indexable = Boolean(origin && service.showInCatalog);
+  const indexable = Boolean(origin);
   return {
     title: service.seoTitle.trim() ? { absolute: service.seoTitle.trim() } : `${service.title} — Феникс`,
     description: service.seoDescription.trim() || service.summary,
@@ -41,9 +41,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function ServicePage({ params }: Props) {
   const service = await getServiceForRoute((await params).slug);
 
+  const section = await getServiceCategory(service);
   return <main className={`${styles.main} ${site.publicMain}`}>
     <Breadcrumbs items={[
-      { label: "Главная", href: "/" }, { label: "Услуги", href: "/uslugi" }, { label: service.title },
+      { label: "Главная", href: "/" },
+      { label: "Услуги", href: "/uslugi" },
+      ...(section?.published ? [{ label: section.title, href: section.href }] : []),
+      { label: service.title },
     ]} />
     <div className={styles.serviceContent}>
       <ServiceTemplate service={service} links={await getInternalLinkRanges(`service:${service.id}`)} />

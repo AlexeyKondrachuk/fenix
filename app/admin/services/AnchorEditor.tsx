@@ -1,4 +1,5 @@
 "use client";
+import { useSaveNotice } from "../Notifications";
 
 import { useActionState, useState } from "react";
 import site from "../../site.module.scss";
@@ -10,6 +11,7 @@ export default function AnchorEditor({ enabled }: { enabled: string[] }) {
   const [path, setPath] = useState<string>(anchorPages[0].path);
   const [block, setBlock] = useState("");
   const [state, action, pending] = useActionState(createServiceAnchor, {} satisfies ServiceState);
+  useSaveNotice(state, "Якорь сохранён");
   const page = anchorPages.find(item => item.path === path);
   const href = block ? `${path}#${block}` : "";
   const exists = enabled.includes(href);
@@ -30,7 +32,6 @@ export default function AnchorEditor({ enabled }: { enabled: string[] }) {
     {href && <p>Адрес якоря <code>{href}</code></p>}
     {exists && <p>Этот якорь доступен в редакторе услуг.</p>}
     {state.error && <p role="alert">{state.error}</p>}
-    {state.saved && <p role="status">Якорь сохранён.</p>}
     <button type="submit" disabled={pending || !href || exists}>Создать якорь</button>
   </form>;
 }

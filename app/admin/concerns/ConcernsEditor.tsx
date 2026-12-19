@@ -1,4 +1,5 @@
 "use client";
+import { useSaveNotice } from "../Notifications";
 import { useActionState, useState } from "react";
 import { createClientId } from "../../../lib/client-id";
 import { concernIcons, type Concerns, type ConcernIconName } from "../../../lib/concerns-data";
@@ -11,6 +12,7 @@ export default function ConcernsEditor({ initial }: { initial: Concerns }) {
   const [subtitle, setSubtitle] = useState(initial.subtitle);
   const [cards, setCards] = useState(() => initial.cards.map((c, index) => ({ id: `initial-${index}`, title: c.title, icon: c.icon, text: c.items.join("\n") })));
   const [state, action, pending] = useActionState(saveConcerns, {});
+  useSaveNotice(state, "Изменения сохранены");
   const [dirty, setDirty] = useState(false);
   const content: Concerns = { title, subtitle, cards: cards.map(c => ({ title: c.title, icon: c.icon, items: c.text.split("\n").map(s => s.trim()).filter(Boolean) })) };
   function update(id: string, patch: Partial<(typeof cards)[number]>) {
@@ -47,7 +49,7 @@ export default function ConcernsEditor({ initial }: { initial: Concerns }) {
       }}>+ Добавить карточку</button>
     </fieldset>
     <div className={styles.save}><button type="submit" disabled={pending}>{pending ? "Сохраняем…" : "Сохранить изменения"}</button>
-      <span role="status" aria-live="polite">{state.error || (dirty ? "Есть несохранённые изменения" : state.saved ? "Изменения сохранены." : "")}</span>
+      <span role="status" aria-live="polite">{state.error || (dirty ? "Есть несохранённые изменения" : "")}</span>
     </div>
   </form>;
 }

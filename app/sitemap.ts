@@ -3,7 +3,7 @@ import { db } from "../lib/db";
 import { articlePath, siteUrl } from "../lib/article-seo";
 import { getTrainings } from "../lib/trainings";
 import { servicePath } from "../lib/service-options";
-import { getPublishedServices } from "../lib/services";
+import { getPublishedServices, getServiceCategories } from "../lib/services";
 
 export const dynamic = "force-dynamic";
 
@@ -18,7 +18,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   return [
     { url: `${origin}/articles` },
     { url: `${origin}/uslugi` },
-    ...services.flatMap(service => service.kind === "draft" && service.slug && service.showInCatalog
+    ...(await getServiceCategories()).filter(section => section.published).map(section => ({ url: origin + section.href })),
+    ...services.flatMap(service => service.kind === "draft" && service.slug
       ? [{ url: origin + servicePath(service.slug) }] : []),
     ...articles.map(article => ({ url: origin + articlePath(article), lastModified: article.updatedAt })),
     ...trainings.map(training => ({ url: `${origin}/treningi/${training.slug}` })),

@@ -1,4 +1,5 @@
 "use client";
+import { useSaveNotice } from "../Notifications";
 import { useActionState, useState } from "react";
 import { createClientId } from "../../../lib/client-id";
 import type { Prices } from "../../../lib/prices-data";
@@ -9,6 +10,7 @@ export default function PricesEditor({ initial }: { initial: Prices }) {
   const [title, setTitle] = useState(initial.title);
   const [services, setServices] = useState(() => initial.services.map((s, index) => ({ ...s, id: `initial-${index}` })));
   const [state, action, pending] = useActionState(savePrices, {});
+  useSaveNotice(state, "Цены сохранены");
   const [dirty, setDirty] = useState(false);
   const content: Prices = { title, services: services.map(({ name, price, note }) => ({ name, price, note })) };
   function update(id: string, patch: Partial<(typeof services)[number]>) {
@@ -42,7 +44,7 @@ export default function PricesEditor({ initial }: { initial: Prices }) {
       }}>+ Добавить услугу</button>
     </fieldset>
     <div className={styles.save}><button type="submit" disabled={pending}>{pending ? "Сохраняем…" : "Сохранить изменения"}</button>
-      <span role="status" aria-live="polite">{state.error || (dirty ? "Есть несохранённые изменения" : state.saved ? "Изменения сохранены." : "")}</span>
+      <span role="status" aria-live="polite">{state.error || (dirty ? "Есть несохранённые изменения" : "")}</span>
     </div>
   </form>;
 }

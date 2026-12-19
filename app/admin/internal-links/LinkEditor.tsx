@@ -1,4 +1,5 @@
 "use client";
+import { useSaveNotice } from "../Notifications";
 
 import { useActionState, useState } from "react";
 import type { LinkBlock } from "../../../lib/internal-link-text";
@@ -17,6 +18,7 @@ export default function LinkEditor({ source, blocks, targets, editing }: {
   const [search, setSearch] = useState("");
   const [target, setTarget] = useState(editing?.target ?? "");
   const [state, action, pending] = useActionState(saveInternalLink.bind(null, source, editing?.id ?? null), {});
+  useSaveNotice(state);
   const text = blocks.find(item => item.key === block)?.text ?? "";
   const chosen = targets.find(item => item.value === target);
   const matches = text.slice(selection.start, selection.start + selection.phrase.length) === selection.phrase;

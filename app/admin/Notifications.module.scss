@@ -1,0 +1,44 @@
+@use "../styles/variables" as brand;
+
+.dialog {
+  border: 0;
+  border-radius: 1.25rem;
+  width: min(25rem, 92vw);
+  margin: auto;
+  padding: 2rem;
+  text-align: center;
+  background: brand.$milk;
+  color: brand.$green;
+  box-shadow: 0 1rem 4rem #132e2633;
+  &::backdrop { background: #132e264d; }
+  span {
+    display: grid;
+    place-items: center;
+    width: 3rem;
+    height: 3rem;
+    margin: auto;
+    border-radius: 50%;
+    background: brand.$sage;
+    font: bold 1.6rem/1 sans-serif;
+  }
+  &[data-error="true"] span { background: brand.$peach; color: #942f22; }
+  p { margin: 1rem 0 0; font-size: 1.125rem; font-weight: 700; }
+  button {
+    position: absolute;
+    top: .4rem;
+    right: .4rem;
+    width: 2.75rem;
+    height: 2.75rem;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font-size: 1.5rem;
+    cursor: pointer;
+  }
+}
+
+.detail {
+  margin-top: .5rem;
+  overflow-wrap: anywhere;
+  color: brand.$graphite;
+}

@@ -12,40 +12,43 @@ export function serviceHref(service: Pick<Service, "kind" | "slug" | "href">) {
 export const getPublishedServices = cache(async () => db().service.findMany({
   where: { published: true, OR: [{ category: { not: "methods" } }, { kind: "draft" }] },
   orderBy: [{ position: "asc" }, { title: "asc" }],
-  select: { id: true, kind: true, href: true, slug: true, title: true, category: true, summary: true, specialist: true, catalogGroup: true, showInCatalog: true, showInMenu: true },
+  select: { id: true, kind: true, href: true, slug: true, title: true, category: true, summary: true, specialist: true, catalogGroup: true },
 }));
 
-export const getCatalogMethods = cache(async () => db().service.findMany({
-  where: { category: "methods", OR: [{ kind: "text" }, { kind: "draft", published: true }] },
-  orderBy: [{ position: "asc" }, { title: "asc" }],
-  select: { id: true, title: true, summary: true, catalogGroup: true, showInCatalog: true, showInMenu: true, kind: true, slug: true, href: true },
+const categorySettings = cache(async () => db().serviceCategory.findMany({
+  orderBy: { position: "asc" },
 }));
 
-export function serviceCatalogGroup({ category, catalogGroup }: Pick<Service, "category" | "catalogGroup">) {
-  return category === "child" && catalogGroup === "Запросы детского психолога" ? "" : catalogGroup;
-}
-
-export const getHiddenServiceMenuSections = cache(async () => db().serviceMenuSection.findMany({
-  where: { showInMenu: false },
-}));
-
-export const getServiceCatalog = cache(async (forMenu = false) => {
-  const [services, methods] = await Promise.all([getPublishedServices(), getCatalogMethods()]);
-  const hiddenSections = forMenu ? await getHiddenServiceMenuSections() : [];
-  const isHidden = (category: string, subgroup: string) =>
-    hiddenSections.some(section => section.category === category && section.subgroup === subgroup);
-  const visibleServices = services
-    .map(service => ({ ...service, catalogGroup: serviceCatalogGroup(service) }))
-    .filter(service => service.showInCatalog && (!forMenu || (service.showInMenu && !isHidden(service.category, service.catalogGroup))));
-
-  return categories.map(category => ({
-    ...category,
-    services: visibleServices.filter(service => service.category === category.value),
-    textItems: category.value === "methods" ? methods.filter(method => method.showInCatalog && (!forMenu || method.showInMenu)) : category.value === "formats"
-      ? visibleServices.filter(service => service.category === "formats") : [],
-  })).filter(group => forMenu ? !isHidden(group.value, "") : group.services.length || group.textItems.length);
+export const getServiceCatalog = cache(async () => {
+  const [services, settings] = await Promise.all([getPublishedServices(), categorySettings()]);
+  return categories.map(category => {
+    const items = services.filter(service => service.category === category.value);
+    return {
+      ...category,
+      label: category.value === "adult" ? category.label : settings.find(item => item.section === category.value)?.title ?? category.label,
+      services: items,
+      textItems: category.value === "methods" || category.value === "formats" ? items : [],
+    };
+  }).filter(group => group.services.length);
 });
 
 export const getPublishedService = cache(async (slug: string) => db().service.findUnique({
   where: { slug, published: true, kind: "draft" },
 }));
+
+export const getServiceCategories = cache(async () => {
+  const [groups, settings] = await Promise.all([getServiceCatalog(), categorySettings()]);
+  return categories.flatMap(({ value }) => settings.filter(section => section.section === value).map(section => ({
+    ...section,
+    href: `/uslugi/category/${section.slug}`,
+    description: section.published ? section.description : "",
+    items: groups.find(group => group.value === value)?.services.filter(item =>
+      value !== "adult" || item.catalogGroup === section.title) ?? [],
+  }))).filter(section => section.items.length || section.published);
+});
+
+export async function getServiceCategory(service: Pick<Service, "category" | "catalogGroup">) {
+  if (service.catalogGroup === "__archive__") return undefined;
+  return (await getServiceCategories()).find(item => item.section === service.category &&
+    (item.section !== "adult" || item.title === service.catalogGroup));
+}

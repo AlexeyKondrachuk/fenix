@@ -47,7 +47,6 @@ export default async function HeroAdmin({ searchParams }: { searchParams: Promis
     <h1>Фото на главной</h1>
     <p>Загрузите JPEG, PNG или WebP размером до 300 КБ.</p>
     {status === "too-large" && <p role="alert">Фото должно быть не больше 300 КБ.</p>}
-    {status === "saved" && <p role="status">Фото сохранено.</p>}
     {status === "invalid" && <p role="alert">Проверьте формат и размер изображения.</p>}
     {status === "failed" && <p role="alert">Не удалось сохранить фото. Попробуйте ещё раз.</p>}
     {Object.entries(specialists).map(([role, specialist]) => <section key={role}>

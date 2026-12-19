@@ -1,4 +1,5 @@
 "use client";
+import { useSaveNotice } from "../Notifications";
 import { useActionState, useState } from "react";
 import type { Certificate, Certificates } from "../../../lib/certificates-data";
 import { uploadAdminPhoto, validateAdminPhoto } from "../../../lib/admin-photo-upload";
@@ -24,6 +25,7 @@ export default function CertificatesEditor({ initial }: { initial: Certificates 
       return { error: "Не удалось отправить изменения. Проверьте соединение и попробуйте сохранить снова." };
     }
   }, {});
+  useSaveNotice(state, "Сертификаты сохранены");
   function update(id: string, patch: Partial<Certificate>) { setItems(current => current.map(i => i.id === id ? { ...i, ...patch } : i)); setDirty(true); }
 
   async function upload(file: File, id?: string) {
@@ -63,6 +65,6 @@ export default function CertificatesEditor({ initial }: { initial: Certificates 
       {uploadNotice("new")}
     </fieldset>
     {state.error && <p className={local.error} role="alert">{state.error}</p>}
-    <div className={styles.save}><button type="submit" disabled={pending || uploading !== null}>{pending ? "Сохраняем…" : "Сохранить изменения"}</button><span role="status">{dirty ? "Есть несохранённые изменения" : state.saved ? "Изменения сохранены." : ""}</span></div>
+    <div className={styles.save}><button type="submit" disabled={pending || uploading !== null}>{pending ? "Сохраняем…" : "Сохранить изменения"}</button><span role="status">{dirty ? "Есть несохранённые изменения" : ""}</span></div>
   </form>;
 }

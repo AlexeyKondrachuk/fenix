@@ -1,6 +1,7 @@
 import Link from "next/link";
 import styles from "../site.module.scss";
 import { specialists } from "../../lib/hero";
+import { getServiceCatalog, serviceHref } from "../../lib/services";
 import { getPageAnchors } from "../../lib/page-anchors";
 import SpecialistPhoto from "../../components/SpecialistPhoto";
 import ActionLink from "../../components/ActionLink";
@@ -15,12 +16,12 @@ export const metadata: Metadata = {
   description: "Центр «Феникс». Индивидуальная и групповая психотерапия для взрослых, детская нейропсихология и семейные консультации.",
 };
 
-const formats = [
-  { title: "Индивидуальная психотерапия", href: "/psyhoterapevt", description: "Индивидуальные встречи со специалистом. Очно в Тольятти и онлайн." },
-  { title: "Групповая психотерапия", href: "/treningi#schedule", description: "Работа с личным запросом в группе. Программы и расписание ближайших встреч." },
-  { title: "Нейропсихологическая коррекция", href: "/detskiy-psiholog", description: "Индивидуальные занятия для детей 2–7 лет с нарушениями развития." },
-  { title: "Семейное консультирование", href: "/contacts", description: "Консультации по вопросам семейных отношений, воспитания и взаимодействия с ребёнком." },
-];
+const homeFormatIds = new Set([
+  "service-adult-individual",
+  "service-adult-group",
+  "service-child-neuropsychology",
+  "fenix-formats-130",
+]);
 
 const therapySteps = [
   { title: "Первый контакт.", description: "Вы звоните или оставляете заявку на сайте. Без долгих допросов — просто договариваемся о первом визите в удобное время. Кратко расскажите о ситуации и цели, чтобы мы подобрали нужный формат." },
@@ -43,7 +44,9 @@ const specialistCards = [
 ];
 
 export default async function Home({ searchParams }: { searchParams: Promise<{ reviewPage?: string | string[] }> }) {
-  const [{ reviewPage }, anchors] = await Promise.all([searchParams, getPageAnchors("/")]);
+  const [{ reviewPage }, anchors, catalog] = await Promise.all([searchParams, getPageAnchors("/"), getServiceCatalog()]);
+  const formats = catalog.find(group => group.value === "formats");
+  const homeFormats = formats?.services.filter(item => homeFormatIds.has(item.id)) ?? [];
   return <>
     <main className={`${styles.publicMain} ${styles.home}`}>
       <header className={styles.hero}>
@@ -146,17 +149,19 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ r
           <p><strong>Интенсив:</strong> 10 дней очной глубокой работы могут дать результат, сопоставимый с несколькими месяцами индивидуальной терапии.</p>
         </div>
       </section>
-      <section id={anchors.has("formats") ? "formats" : undefined} className={styles.content} aria-labelledby="work-formats-title">
-        <h2 id="work-formats-title">Форматы работы</h2>
+      {formats && homeFormats.length > 0 && <section id={anchors.has("formats") ? "formats" : undefined} className={styles.content} aria-labelledby="work-formats-title">
+        <h2 id="work-formats-title">{formats.label}</h2>
         <ul className={styles.formats} role="list">
-          {formats.map(({ title, href, description }) => (
-            <li key={title}>
-              <h3><Link href={href}>{title}<span aria-hidden="true">→</span></Link></h3>
-              <p>{description}</p>
-            </li>
-          ))}
+          {homeFormats.map(item => {
+            const href = serviceHref(item);
+            const description = item.summary;
+            return <li key={item.id}>
+              <h3>{href ? <Link href={href}>{item.title}<span aria-hidden="true">→</span></Link> : item.title}</h3>
+              {description && <p>{description}</p>}
+            </li>;
+          })}
         </ul>
-      </section>
+      </section>}
       <section className={styles.content} aria-labelledby="work-process-title">
         <h2 id="work-process-title">Как мы работаем: от первого звонка до результата</h2>
         <p>Мы ценим ваше время и комфорт, поэтому процесс максимально прозрачен и бережен.</p>

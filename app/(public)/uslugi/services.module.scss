@@ -386,6 +386,14 @@
 }
 
 .formatLink {
+  color: inherit;
+  text-decoration: none;
+
+  &::after { content: ""; position: absolute; inset: 0; }
+  &:hover, &:focus-visible { text-decoration: underline; }
+}
+
+.formatLink > span {
   position: absolute;
   inset-inline-end: .5rem;
   inset-block-end: .5rem;

@@ -1,7 +1,7 @@
 export const serviceBlockLabels = {
   h2: "Заголовок H2",
   h3: "Подзаголовок H3",
-  list: "Маркированный список",
+  list: "Список",
   paragraph: "Абзац",
   photo: "Фото",
   legacy: "Текст услуги",
@@ -24,6 +24,10 @@ export type ServiceBlock = {
   alt?: string;
   font?: keyof typeof serviceBlockFonts;
   background?: keyof typeof serviceBlockBackgrounds;
+  size?: number;
+  bold?: boolean;
+  italic?: boolean;
+  ordered?: boolean;
   legacyItemOffsets?: number[];
 };
 export const legacyBlockId = /^(content:\d+)(?::(\d+))?$/;
@@ -32,12 +36,30 @@ export const servicePhotoUrl = (file: string) => `/api/service-images/${file}`;
 export const serviceListItems = (value: string) => value.split("\n").map(line => line.trim()).filter(Boolean);
 export const serviceListItemKey = (id: string, index: number) => `${id}${legacyBlockId.test(id) ? ":item" : ""}:${index}`;
 
+export const fontSizes = [12, 14, 16, 18, 20, 22, 24, 28, 32, 36, 40, 48];
+
+export function serviceBlockAppearance(block: ServiceBlock) {
+  return {
+    "data-font": block.font,
+    "data-background": block.background,
+    style: {
+      fontSize: block.size ? `${block.size / 16}rem` : undefined,
+      fontWeight: block.bold === undefined ? undefined : block.bold ? 700 : 400,
+      fontStyle: block.italic ? "italic" : undefined,
+    },
+  };
+}
+
 function validBlock(raw: unknown): raw is ServiceBlock {
   if (!raw || typeof raw !== "object") return false;
-  const { id, type, value, alt, font, background, legacyItemOffsets } = raw as Partial<ServiceBlock>;
+  const { id, type, value, alt, font, background, size, bold, italic, ordered, legacyItemOffsets } = raw as Partial<ServiceBlock>;
   return typeof id === "string" && typeof type === "string" &&
     (legacyBlockId.test(id) || /^[a-f0-9-]{36}$/.test(id)) &&
     Object.hasOwn(serviceBlockLabels, type) && typeof value === "string" && !!value.trim() &&
+    (size === undefined || fontSizes.includes(size)) &&
+    (bold === undefined || typeof bold === "boolean") &&
+    (italic === undefined || typeof italic === "boolean") &&
+    (ordered === undefined || (type === "list" && typeof ordered === "boolean")) &&
     (alt === undefined || (typeof alt === "string" && alt.length <= 300)) &&
     (font === undefined || (typeof font === "string" && Object.hasOwn(serviceBlockFonts, font))) &&
     (background === undefined || (typeof background === "string" && Object.hasOwn(serviceBlockBackgrounds, background))) &&
@@ -48,8 +70,12 @@ function validBlock(raw: unknown): raw is ServiceBlock {
 
 export function parseServiceBlocks(raw: unknown) {
   if (!Array.isArray(raw) || !raw.every(validBlock) || new Set(raw.map(block => block.id)).size !== raw.length) return null;
-  return raw.map(({ id, type, value, alt, font, background, legacyItemOffsets }) => ({
+  return raw.map(({ id, type, value, alt, font, background, size, bold, italic, ordered, legacyItemOffsets }) => ({
     id, type, value: type === "legacy" ? value.replace(/\r\n?/g, "\n") : value.replace(/\r\n?/g, "\n").trim(),
+    ...(size ? { size } : {}),
+    ...(bold !== undefined ? { bold } : {}),
+    ...(italic ? { italic } : {}),
+    ...(ordered ? { ordered } : {}),
     ...(alt ? { alt: alt.trim() } : {}),
     ...(font ? { font } : {}),
     ...(background ? { background } : {}),
