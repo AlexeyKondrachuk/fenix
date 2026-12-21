@@ -176,6 +176,9 @@ model ServiceCategory {
   title String @unique
   section String
   description String @default("")
+  contentBlocks Json?
+  seoTitle String @default("")
+  seoDescription String @default("")
   published Boolean @default(false)
   position Int
 }

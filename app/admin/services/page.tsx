@@ -10,6 +10,7 @@ import site from "../../site.module.scss";
 import { destinations } from "./options";
 import ServiceEditor from "./ServiceEditor";
 import AnchorEditor from "./AnchorEditor";
+import CategoryTemplate from "../../(public)/uslugi/CategoryTemplate";
 import CategoryEditor from "./CategoryEditor";
 import { getServiceAnchors } from "./anchors";
 import styles from "./services.module.scss";
@@ -33,18 +34,31 @@ export default async function AdminServices({ searchParams }: {
     </main>;
   }
 
-  const groups = await db().serviceCategory.findMany({ orderBy: { position: "asc" } });
+  const groups = await db().serviceCategory.findMany({
+    select: { slug: true, section: true, title: true, published: true },
+    orderBy: { position: "asc" },
+  });
   const ordered = [...groups.filter(group => group.section === "adult"),
     ...["child", "methods", "formats"].flatMap(section => groups.filter(group => group.section === section))];
   if (query.category || query.createCategory) {
-    const category = ordered.find(group => group.slug === query.category) ?? null;
+    const category = query.category ? await db().serviceCategory.findUnique({ where: { slug: query.category } }) : null;
+    if (category && query.preview === "1") {
+      return <main className={site.content}>
+        <Link href={`/admin/services?category=${category.slug}`}>← К редактированию категории</Link>
+        <p>Предпросмотр сохранённой страницы категории</p>
+        <CategoryTemplate section={category} />
+      </main>;
+    }
     return <main className={`${site.content} ${styles.editorPage}`}>
       <Link href="/admin/services">← Все услуги</Link>
       <h1>{category ? "Редактирование категории" : "Новая категория для взрослых"}</h1>
+      {category && <p><Link href={`/admin/services?category=${category.slug}&preview=1`} target="_blank">
+        Предпросмотр сохранённой страницы ↗
+      </Link></p>}
       {category?.published && <p><Link href={`/uslugi/category/${category.slug}`}>Открыть страницу ↗</Link></p>}
       {query.category && !category ? <p>Категория не найдена.</p> :
         <CategoryEditor key={category?.slug ?? "new"} category={category}
-          siblings={ordered.filter(group => group.section === "adult" && group !== category).map(group => group.title)} />}
+          siblings={ordered.filter(group => group.section === "adult" && group.slug !== category?.slug).map(group => group.title)} />}
     </main>;
   }
   const services = await db().service.findMany({

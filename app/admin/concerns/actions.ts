@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { authorized } from "../../../lib/admin-auth";
 import { db } from "../../../lib/db";
-import { validConcerns } from "../../../lib/concerns-data";
+import { concernsId, validConcerns } from "../../../lib/concerns-data";
 
 export type SaveState = { error?: string; saved?: boolean };
 export async function saveConcerns(_previous: SaveState, form: FormData): Promise<SaveState> {
@@ -12,12 +12,14 @@ export async function saveConcerns(_previous: SaveState, form: FormData): Promis
   if (raw.length > 600_000) return { error: "Слишком много текста." };
   let content: unknown;
   try { content = JSON.parse(raw); } catch { return { error: "Не удалось прочитать данные формы." }; }
-  if (!validConcerns(content)) return { error: "Заполните заголовки и списки запросов. В карточке должно быть от 1 до 30 пунктов." };
-  const cleaned = { title: content.title.trim(), subtitle: content.subtitle.trim(), cards: content.cards.map(card => ({
-    title: card.title.trim(), icon: card.icon, items: card.items.map(item => item.trim()),
-  })) };
+  if (!validConcerns(content)) return { error: "Заполните все поля и добавьте от 1 до 30 карточек." };
+  const cleaned = {
+    title: content.title.trim(), lead: content.lead.trim(), emphasis: content.emphasis.trim(),
+    description: content.description.trim(), subtitle: content.subtitle.trim(),
+    cards: content.cards.map(card => ({ title: card.title.trim(), text: card.text.trim() })),
+  };
   try {
-    await db().concernsContent.upsert({ where: { id: 1 }, create: { id: 1, content: cleaned }, update: { content: cleaned } });
+    await db().concernsContent.upsert({ where: { id: concernsId }, create: { id: concernsId, content: cleaned }, update: { content: cleaned } });
   } catch {
     return { error: "Не удалось сохранить изменения. Проверьте подключение к базе и повторите попытку. Текст сохранён в форме." };
   }

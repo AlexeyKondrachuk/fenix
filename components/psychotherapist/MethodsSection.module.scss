@@ -1,0 +1,123 @@
+@use "../../app/styles/variables" as brand;
+@use "../../app/styles/typography";
+@use "./profile-card";
+
+.section {
+  margin-top: clamp(56px, 7vw, 88px);
+  scroll-margin-top: 160px;
+  color: brand.$graphite;
+  text-align: center;
+  @media (max-width: 48rem) { scroll-margin-top: 240px; }
+
+  svg {
+    width: 100%;
+    fill: none;
+    stroke: brand.$gold-line;
+    stroke-width: 2;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+  }
+}
+
+.heading {
+  @include typography.section-heading;
+  @include typography.heading-lines;
+  margin: 0 0 20px;
+}
+
+.section .lead {
+  @include typography.card-heading;
+  margin: 0 0 12px;
+  text-wrap: balance;
+  font-weight: 400;
+}
+
+.intro {
+  max-width: 78ch;
+  margin: 0 auto 30px;
+  font-size: brand.$font-body;
+  line-height: brand.$leading-body;
+  text-wrap: balance;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+  margin: 0;
+  padding: 0;
+  text-align: left;
+  list-style: none;
+  @media (max-width: 72rem) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  @media (max-width: 48rem) { grid-template-columns: minmax(0, 1fr); }
+}
+
+.card {
+  @include profile-card.surface;
+  background: brand.$sage;
+  container-type: inline-size;
+  border-radius: brand.$radius-large;
+  padding: clamp(18px, 1.8vw, 26px);
+  line-height: brand.$leading-body;
+  overflow-wrap: anywhere;
+  h3 {
+    @include typography.card-heading;
+    display: grid;
+    grid-template-columns: clamp(38px, 14cqw, 56px) minmax(0, 1fr);
+    align-items: center;
+    gap: clamp(12px, 5cqw, 20px);
+    font-size: clamp(20px, 6.1cqw, 25px);
+    margin: 0 0 16px;
+    hyphens: auto;
+  }
+  small { display: block; font-size: .78em; margin-top: 3px; }
+  p { margin: 0; }
+}
+
+.variants {
+  margin: 0 0 12px;
+  padding-left: 20px;
+  color: brand.$green;
+  font-weight: brand.$font-bold;
+  li::marker { color: brand.$gold-line; }
+}
+
+.benefits {
+  display: grid;
+  grid-template-columns: 72px auto 1fr;
+  align-items: center;
+  gap: clamp(20px, 3vw, 44px);
+  margin-top: 26px;
+  padding: 24px clamp(20px, 4vw, 56px);
+  border-radius: brand.$radius-large;
+  background: profile-card.$cream;
+  color: brand.$green;
+  text-align: left;
+  h3 {
+    @include typography.card-heading;
+    margin: 0;
+    padding: 16px 0 16px 32px;
+    border-left: 1px solid rgba(brand.$gold-line, .5);
+  }
+  ul { display: grid; gap: 8px; padding: 0; margin: 0; list-style: none; }
+  li {
+    display: flex;
+    gap: 16px;
+    font-size: brand.$font-body;
+    line-height: brand.$leading-body;
+    &::before {
+      content: "";
+      flex: 0 0 18px;
+      height: 9px;
+      margin-top: .3em;
+      border: solid brand.$gold-line;
+      border-width: 0 0 3px 3px;
+      transform: rotate(-45deg);
+    }
+  }
+  @media (max-width: 60rem) {
+    grid-template-columns: 48px 1fr;
+    h3 { padding: 0; border: 0; }
+    ul { grid-column: 1 / -1; }
+  }
+}

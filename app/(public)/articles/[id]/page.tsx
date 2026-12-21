@@ -12,6 +12,7 @@ import { normalizeLinkText } from "../../../../lib/internal-link-text";
 import { articleByline, articleId, articleLinkRanges, mediaUrl, validBlock } from "../../../../lib/articles";
 import { db } from "../../../../lib/db";
 import styles from "../articles.module.scss";
+import PsychotherapistIcon from "../../../../components/icons/PsychotherapistIcon";
 
 const getArticle = cache(async (key: string) => {
   try { key = decodeURIComponent(key); } catch { notFound(); }
@@ -78,7 +79,7 @@ export default async function Article({ params }: { params: Promise<{ id: string
       <header className={styles.articleHeader}>
         {article.category && <Link className={styles.categoryLabel} href={`/articles?category=${article.category.id}`}>{article.category.name}</Link>}
         <h1><InternalLinkText text={article.title} ranges={internalLinks.get("title")} className={styles.articleLink} /></h1>
-        {author && <p className={styles.articleAuthor}>Автор — {author}</p>}
+        {author && <p className={styles.articleAuthor}><PsychotherapistIcon aria-hidden={false} role="img" aria-label="Автор" />{author}</p>}
       </header>
       {cover?.type === "photo" && <div className={styles.articleCover}>
         <ArticlePhotos id={id} files={cover.files} details={cover.details} />

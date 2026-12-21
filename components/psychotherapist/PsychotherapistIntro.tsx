@@ -7,7 +7,6 @@ import ActionLink from "../ActionLink";
 import ProfileIcon, { type ProfileIconName } from "../icons/ProfileIcon";
 import SocialIcon from "../icons/SocialIcon";
 import PhoneIcon from "../icons/PhoneIcon";
-import FirstMeeting from "./FirstMeeting";
 import styles from "./PsychotherapistIntro.module.scss";
 
 const qualifications: { icon: ProfileIconName; text: string }[] = [
@@ -25,32 +24,31 @@ const values: { icon: ProfileIconName; text: string }[] = [
 export default async function PsychotherapistIntro() {
   const contacts = await getContacts();
   const channels = getSpecialistChannels(contacts, "adult");
-  return <section className={styles.intro} aria-labelledby="therapist-greeting">
+  return <section className={styles.intro} aria-labelledby="therapist-title">
     <aside className={styles.card} aria-label="О специалисте">
       <div className={styles.portrait}><SpecialistPhoto role="adult" alt={specialists.adult.fullName} /></div>
       <div className={styles.cardBody}>
-      <h2>{specialists.adult.fullName}</h2><span className={styles.divider} aria-hidden="true" />
+      <h1 id="therapist-title"><span>{specialists.adult.title}</span> {specialists.adult.fullName}</h1><span className={styles.divider} aria-hidden="true" />
       <ul className={styles.qualifications}>{qualifications.map(item => <li key={item.icon}><ProfileIcon name={item.icon} /><span>{item.text}</span></li>)}</ul>
       <div className={styles.contacts}>
         <div className={styles.direct}>
           {contacts.adultPhone && <a className={styles.phone} href={`tel:${contacts.adultPhone.replace(/[^+\d]/g, "")}`}><PhoneIcon badge /><span>{contacts.adultPhone}</span></a>}
+          {channels.length > 0 && <div className={styles.socials}>
+            {channels.map(({ key, label, href, shared }) => <a key={key} href={href}
+              aria-label={shared ? `${label} — контакт центра` : label}><SocialIcon name={key} /></a>)}
+          </div>}
           <a href={`mailto:${contacts.adultEmail}`}><SocialIcon name="email" />{contacts.adultEmail}</a>
         </div>
-        {channels.length > 0 && <div className={styles.socials}>
-          {channels.map(({ key, label, href, shared }) => <a key={key} href={href}
-            aria-label={shared ? `${label} — контакт центра` : label}><SocialIcon name={key} /></a>)}
-        </div>}
       </div>
       </div>
     </aside>
     <div className={styles.copy}>
-      <h1 id="therapist-greeting">Здравствуйте!</h1>
-      <p>Меня зовут {specialists.adult.fullName}. Я врач-психотерапевт, психиатр-нарколог и клинический психолог, кандидат медицинских наук. Уже {getExperience()} я помогаю людям справляться с трудностями и улучшать качество жизни.</p>
+      <p className={styles.greeting}>Здравствуйте!</p>
+      <p>Я врач-психотерапевт, психиатр-нарколог и клинический психолог, кандидат медицинских наук. Уже {getExperience()} я помогаю людям справляться с трудностями и улучшать качество жизни.</p>
       <p>В своей работе я придерживаюсь интегративного подхода: это значит, что я не ограничиваюсь одним методом, а подбираю техники и <a href="#methods">методы психотерапии</a> индивидуально под ваш личный запрос. Я глубоко убеждён: не существует одной «таблетки для всех». Каждый человек уникален, и моя задача — не лечить по шаблону, а помочь вам раскрыть ваш собственный путь к целостности и благополучию.</p>
       <p>На этом сайте вы найдёте информацию о направлениях моей работы, а также сможете записаться на <Link href="/sections/individual-therapy">индивидуальную</Link> или <Link href="/treningi">групповую</Link> психотерапию.</p>
       <div className={styles.actions}><ActionLink href="#qualifications"><ProfileIcon name="certificate" />Мои дипломы и сертификаты</ActionLink><ActionLink href="/contacts"><PhoneIcon outlined />Записаться на консультацию</ActionLink></div>
       <ul className={styles.values}>{values.map(item => <li key={item.icon}><ProfileIcon name={item.icon} /><span>{item.text}</span></li>)}</ul>
-      <FirstMeeting />
     </div>
   </section>;
 }

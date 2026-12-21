@@ -6,6 +6,8 @@ const nextConfig: NextConfig = {
   async redirects() {
     return [
       ...serviceRedirects,
+      { source: "/sections/meditations", destination: "/meditacii-online", permanent: true },
+      { source: "/sections/tests", destination: "/psihologicheskie-testy", permanent: true },
       { source: "/medicinskiy-centr-feniks", destination: "/contacts#requisites", permanent: true },
       { source: "/psihoterapevticheskiy-intensiv", destination: "/treningi/psihoterapevticheskiy-intensiv", permanent: true },
       {

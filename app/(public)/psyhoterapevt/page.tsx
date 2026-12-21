@@ -4,6 +4,8 @@ import PsychotherapistIntro from "../../../components/psychotherapist/Psychother
 import EducationSection from "../../../components/psychotherapist/EducationSection";
 import AdvantagesSection from "../../../components/psychotherapist/AdvantagesSection";
 import ConcernsSection from "../../../components/psychotherapist/ConcernsSection";
+import MethodsSection from "../../../components/psychotherapist/MethodsSection";
+import AboutTherapy from "../../../components/psychotherapist/AboutTherapy";
 import PricesSection from "../../../components/psychotherapist/PricesSection";
 import CertificatesSection from "../../../components/psychotherapist/CertificatesSection";
 import Reviews from "../../../components/reviews/Reviews";
@@ -20,11 +22,12 @@ export default async function PsychotherapistPage({ searchParams }: { searchPara
     <PsychotherapistIntro />
     <SpecialistServices specialist="adult" />
     <EducationSection />
+    <CertificatesSection />
     <AdvantagesSection />
     <ConcernsSection />
+    <MethodsSection />
+    <AboutTherapy />
     <PricesSection />
-    <section id="methods" className={styles.details}><h2>Методы психотерапии</h2><p>Интегративный подход позволяет сочетать разные методы с учётом вашего запроса. В моей практике — EMDR, ImTT, FLASH и IFS. Подходящий формат работы мы обсудим на первой консультации.</p></section>
-    <CertificatesSection />
     <Reviews specialist="adult" requestedPage={reviewPage} />
   </main>;
 }

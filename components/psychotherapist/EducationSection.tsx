@@ -26,6 +26,6 @@ export default async function EducationSection() {
         </li>)}
       </ul>
     </div>
-    <EducationPanel title="Образование и повышение квалификации" items={education.items} headingLevel="h3" />
+    <EducationPanel title="Образование и повышение квалификации" items={[...education.items].reverse()} headingLevel="h3" />
   </section>;
 }

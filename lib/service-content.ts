@@ -171,3 +171,9 @@ export function getServiceBlocks(details: unknown, content: string | null): Serv
   }
   return blocks.flatMap(block => block.type === "legacy" ? splitLegacyBlock(block, headings, listItems) : [block]);
 }
+
+export function categoryBlocks(category: { contentBlocks: unknown; description: string }): ServiceBlock[] {
+  return parseServiceBlocks(category.contentBlocks) ?? (category.description.trim()
+    ? [{ id: "content:0", type: "paragraph", value: category.description }]
+    : []);
+}

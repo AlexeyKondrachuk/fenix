@@ -110,14 +110,18 @@ export default function Menu({ services }: { services: ReactNode }) {
             </Link>
           </li>
         ))}
-        {standalone.map(({ label, slug }) => slug !== "contacts" && slug !== "training" && (
+        {standalone.map(({ label, slug }) => {
+          if (slug === "contacts" || slug === "training") return null;
+          const href = { tests: "/psihologicheskie-testy", meditations: "/meditacii-online", articles: "/articles" }[slug];
+          return (
           <li key={slug}>
-            <Link aria-current={isActive(slug === "articles" ? "/articles" : `/sections/${slug}`) ? (pathname === "/articles" || slug !== "articles" ? "page" : "location") : undefined} href={slug === "articles" ? "/articles" : `/sections/${slug}`} onClick={() => setOpen(false)}>
+            <Link aria-current={isActive(href) ? (pathname === "/articles" || slug !== "articles" ? "page" : "location") : undefined} href={href} onClick={() => setOpen(false)}>
               <MenuIcon name={icons[slug]} />
               {label}
             </Link>
           </li>
-        ))}
+          );
+        })}
       </ul>
     </nav>
   );

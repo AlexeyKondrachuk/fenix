@@ -16,6 +16,7 @@ export const getPublishedServices = cache(async () => db().service.findMany({
 }));
 
 const categorySettings = cache(async () => db().serviceCategory.findMany({
+  select: { slug: true, section: true, title: true, published: true, position: true },
   orderBy: { position: "asc" },
 }));
 
@@ -41,7 +42,6 @@ export const getServiceCategories = cache(async () => {
   return categories.flatMap(({ value }) => settings.filter(section => section.section === value).map(section => ({
     ...section,
     href: `/uslugi/category/${section.slug}`,
-    description: section.published ? section.description : "",
     items: groups.find(group => group.value === value)?.services.filter(item =>
       value !== "adult" || item.catalogGroup === section.title) ?? [],
   }))).filter(section => section.items.length || section.published);

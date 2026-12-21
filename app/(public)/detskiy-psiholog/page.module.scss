@@ -3,7 +3,7 @@
 .card { background: #fcf6f1; }
 .portrait { background: brand.$peach; }
 .divider, .copy h1::after { background: brand.$peach; }
-.qualifications svg, .direct svg { color: #986446; }
+.qualifications svg, .direct > a svg { color: #986446; }
 .direct .phone svg { color: brand.$graphite; background: brand.$peach; }
 .contacts { border-top-color: brand.$peach; }
 .socials a { background: brand.$peach; color: brand.$green; }

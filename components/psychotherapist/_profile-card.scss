@@ -1,0 +1,23 @@
+@use "../../app/styles/variables" as brand;
+
+$cream: #fffaf4;
+$edge: #fff9;
+$shadow: #836637;
+
+@mixin surface {
+  color: brand.$graphite;
+  background: $cream;
+  border: 1px solid $edge;
+  box-shadow: 0 8px 20px rgba($shadow, .047), 0 2px 3px rgba($shadow, .04);
+
+  @media (hover: hover) {
+    transition: border-color 180ms ease, box-shadow 180ms ease, transform 180ms ease;
+    &:hover {
+      border-color: brand.$gold-line;
+      box-shadow: 0 10px 24px rgba($shadow, .12);
+      @media (prefers-reduced-motion: no-preference) {
+        transform: translateY(-3px);
+      }
+    }
+  }
+}

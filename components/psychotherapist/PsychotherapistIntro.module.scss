@@ -13,11 +13,16 @@ $accent: #9b8956;
   overflow: hidden;
   box-shadow: 0 10px 36px rgb(38 52 46 / 6%);
   min-width: 0;
-  h2 {
+  h1, h2 {
     @include typography.card-heading;
     text-align: center;
     margin: 0 0 16px;
   }
+}
+.card h1 span {
+  display: block;
+  font-size: 0.8em;
+  margin-bottom: 4px;
 }
 .cardBody {
   padding: clamp(20px, 2vw, 28px);
@@ -75,7 +80,7 @@ $accent: #9b8956;
   display: grid;
   gap: 10px;
   min-width: 0;
-  a {
+  > a {
     display: flex;
     align-items: center;
     gap: 12px;
@@ -84,7 +89,7 @@ $accent: #9b8956;
     text-decoration: none;
     overflow-wrap: anywhere;
   }
-  svg {
+  > a svg {
     flex: 0 0 26px;
     color: $accent;
   }
@@ -115,7 +120,11 @@ $accent: #9b8956;
 }
 .copy {
   min-width: 0;
-  h1 {
+  .greeting {
+    font-weight: bold;
+    line-height: normal;
+  }
+  h1, .greeting {
     display: flex;
     align-items: center;
     gap: 28px;
@@ -131,7 +140,7 @@ $accent: #9b8956;
       background: $accent;
     }
   }
-  p {
+  p:where(:not(.greeting)) {
     margin: 0 0 24px;
     line-height: 1.65;
     font-size: clamp(17px, 1.5vw, 20px);
@@ -189,7 +198,7 @@ $accent: #9b8956;
       padding: 0;
     }
   }
-  .copy h1::after {
+  .copy h1::after, .copy .greeting::after {
     width: 60px;
   }
 }
@@ -202,7 +211,7 @@ $accent: #9b8956;
     width: 100%;
     margin: auto;
   }
-  .copy h1 {
+  .copy h1, .copy .greeting {
     margin-top: 12px;
   }
   .actions {

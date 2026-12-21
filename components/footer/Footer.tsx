@@ -24,8 +24,8 @@ export default async function Footer() {
         <li><Link href="/psyhoterapevt"><MenuIcon name="therapist" />Психотерапевт</Link></li>
         <li><Link href="/detskiy-psiholog"><MenuIcon name="child" />Детский психолог</Link></li>
         <li><Link href="/treningi"><MenuIcon name="training" />Тренинги</Link></li>
-        <li><Link href="/sections/meditations"><MenuIcon name="meditation" />Медитации</Link></li>
-        <li><Link href="/sections/tests"><MenuIcon name="tests" />Тесты</Link></li>
+        <li><Link href="/meditacii-online"><MenuIcon name="meditation" />Медитации</Link></li>
+        <li><Link href="/psihologicheskie-testy"><MenuIcon name="tests" />Тесты</Link></li>
         <li><Link href="/articles"><MenuIcon name="articles" />Статьи</Link></li>
       </ul></nav>
       <nav aria-labelledby="footer-information"><h2 id="footer-information">Полезная информация</h2><ul>

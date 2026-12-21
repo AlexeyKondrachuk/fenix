@@ -1,0 +1,163 @@
+@use "sass:color";
+@use "../../app/styles/variables" as brand;
+@use "../../app/styles/typography";
+@use "./profile-card";
+
+$accent: color.mix(brand.$milk, brand.$gold-line, 38%);
+$divider: 1px solid rgba(brand.$gold-line, .32);
+
+.section {
+  --space: clamp(20px, 2.5vw, 36px);
+  margin-top: clamp(56px, 7vw, 88px);
+  color: brand.$graphite;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+  p, h3, h4, ul { margin: 0; }
+  h3, h4 { @include typography.card-heading; text-wrap: balance; }
+  svg { width: 48px; flex: none; color: brand.$gold-line; }
+}
+
+.header {
+  text-align: center;
+  text-wrap: balance;
+  font-size: brand.$font-body;
+  p:last-child { max-width: 76ch; margin-inline: auto; }
+}
+
+.heading {
+  @include typography.section-heading;
+  @include typography.heading-lines;
+  margin: 0 0 20px;
+}
+
+.section .lead {
+  @include typography.card-heading;
+  margin: 0 0 12px;
+  text-wrap: balance;
+  font-weight: 400;
+}
+
+.intro, .fit, .family, .start {
+  display: grid;
+  align-items: center;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  gap: var(--space);
+  padding: var(--space);
+  border-radius: brand.$radius-large;
+  margin-top: 24px;
+}
+
+.intro, .fit {
+  h3::after {
+    content: "";
+    display: block;
+    width: 72px;
+    height: 2px;
+    margin-top: 16px;
+    background: linear-gradient(90deg, brand.$sage, brand.$gold-line);
+  }
+}
+
+.intro {
+  grid-template-columns: 1fr 1.1fr;
+  padding-block: 20px;
+  font-size: clamp(16px, 1.4vw, 19px);
+}
+
+.points {
+  display: grid;
+  gap: 10px;
+  list-style: none;
+  padding: 0;
+  li {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) minmax(0, 2fr);
+    gap: clamp(16px, 2vw, 28px);
+    align-items: center;
+    padding: 20px var(--space);
+    background: profile-card.$cream;
+    border: 1px solid rgba(brand.$gold-line, .12);
+    border-radius: brand.$radius-large;
+  }
+  span {
+    display: grid;
+    place-items: center;
+    width: 80px;
+    aspect-ratio: 1;
+    background: rgba(brand.$gold-line, .07);
+    border-radius: brand.$radius-small;
+  }
+  h4 {
+    font-size: clamp(21px, 2vw, 26px);
+    padding-left: 22px;
+    border-left: $divider;
+  }
+}
+
+.fit {
+  background: rgba(brand.$sage, .65);
+  p { color: brand.$green; font-size: brand.$font-body; font-weight: brand.$font-bold; }
+  ul { padding: 12px 0 0 20px; }
+  li + li { margin-top: 6px; }
+  li::marker { color: brand.$gold-line; }
+}
+
+.family, .start {
+  h3 { display: flex; align-items: flex-start; gap: 16px; font-size: clamp(22px, 2vw, 28px); }
+}
+.family {
+  background: profile-card.$cream;
+  h3 { align-self: start; }
+}
+
+.start {
+  grid-template-columns: 1fr 1.5fr minmax(210px, .7fr);
+  background: brand.$green;
+  color: brand.$milk;
+  h3 { color: inherit; align-items: center; }
+  svg { width: 36px; color: $accent; }
+  a {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    background: $accent;
+    color: brand.$green;
+    border-radius: brand.$radius-large;
+    padding: 14px 20px;
+    font-weight: brand.$font-bold;
+    text-decoration: none;
+    line-height: 1.4;
+    &:hover { background: color.mix(brand.$milk, $accent, 25%); }
+    &:focus-visible { outline: 2px solid brand.$milk; outline-offset: 4px; }
+  }
+}
+
+@media (min-width: 61rem) {
+  .fit > div, .family p, .start p {
+    border-left: $divider;
+    padding-left: var(--space);
+  }
+  .start p { border-color: rgba(brand.$milk, .4); }
+}
+
+@media (max-width: 61rem) {
+  .intro, .fit, .family, .start { grid-template-columns: 1fr; gap: 16px; }
+  .start a { justify-self: start; }
+  .points {
+    li { grid-template-columns: auto 1fr; }
+    p { grid-column: 1 / -1; }
+    span { width: 56px; }
+    svg { width: 38px; }
+    h4 { border: 0; padding: 0; }
+  }
+}
+
+@media (max-width: 35rem) {
+  .intro { padding-inline: 0; }
+  .family svg, .start svg { width: 32px; }
+  .points li { column-gap: 12px; }
+  .points span { width: 44px; }
+  .points svg { width: 32px; }
+  .start a { justify-self: stretch; }
+}

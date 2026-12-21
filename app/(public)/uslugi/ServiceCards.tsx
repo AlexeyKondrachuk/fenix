@@ -7,7 +7,7 @@ import { serviceHref } from "../../../lib/services";
 import styles from "./services.module.scss";
 
 export default function ServiceCards({ services, category, links }: {
-  services: Awaited<ReturnType<typeof getPublishedServices>>;
+  services: Pick<Awaited<ReturnType<typeof getPublishedServices>>[number], "id" | "title" | "summary" | "kind" | "slug" | "href">[];
   category: string;
   links?: InternalLinkRanges;
 }) {

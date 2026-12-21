@@ -44,12 +44,12 @@ export default async function ChildPsychologistPage({ searchParams }: { searchPa
           <div className={styles.contacts}>
             <div className={styles.direct}>
               <a className={styles.phone} href={`tel:${phone.replace(/[^+\d]/g, "")}`}><PhoneIcon badge /><span>{phone}</span></a>
+              {channels.length > 0 && <div className={styles.socials}>
+                {channels.map(({ key, label, href, shared }) => <a key={key} href={href}
+                  aria-label={shared ? `${label} — контакт центра` : label}><SocialIcon name={key} /></a>)}
+              </div>}
               <a href={`mailto:${contacts.childEmail}`}><SocialIcon name="email" />{contacts.childEmail}</a>
             </div>
-            {channels.length > 0 && <div className={styles.socials}>
-              {channels.map(({ key, label, href, shared }) => <a key={key} href={href}
-                aria-label={shared ? `${label} — контакт центра` : label}><SocialIcon name={key} /></a>)}
-            </div>}
           </div>
         </div>
       </aside>

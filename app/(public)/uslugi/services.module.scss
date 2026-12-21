@@ -1,4 +1,5 @@
 @use "../../styles/variables" as brand;
+@use "../../styles/typography";
 
 .main {
   max-width: 1160px;
@@ -7,6 +8,68 @@
 }
 
 .serviceContent { margin-block-start: 1.5rem; }
+
+.therapyServices {
+  margin-top: clamp(40px, 5vw, 72px);
+
+  h2 {
+    @include typography.section-heading;
+    margin: 0 0 clamp(20px, 2.4vw, 32px);
+  }
+
+  .cards {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(16px, 1.7vw, 24px);
+    @media (max-width: 62rem) { grid-template-columns: 1fr; }
+  }
+
+  .card {
+    --inset: clamp(20px, 2vw, 28px);
+    position: relative;
+    display: block;
+    padding: var(--inset);
+    background: brand.$sage;
+    transition: box-shadow 180ms ease, transform 180ms ease;
+
+    &:hover h3 { text-decoration: none; }
+
+    @media (hover: hover) {
+      &:hover {
+        box-shadow: 0 8px 20px rgba(brand.$green, .1);
+        transform: translateY(-3px);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      transition: none;
+      &:hover { transform: none; }
+    }
+
+    h3 {
+      padding-right: 52px;
+      font: 800 clamp(21px, 2.05vw, 28px)/1.2 brand.$font-family;
+      letter-spacing: -.035em;
+      text-wrap: balance;
+    }
+
+    p {
+      margin-top: 16px;
+      color: brand.$graphite;
+      font-size: clamp(16px, 1.35vw, 18px);
+      line-height: 1.4;
+      letter-spacing: -.02em;
+    }
+  }
+
+  .arrow {
+    position: absolute;
+    top: calc(var(--inset) - 6px);
+    right: var(--inset);
+    width: 44px;
+    height: 44px;
+    font-size: 24px;
+  }
+}
 
 
 .group {

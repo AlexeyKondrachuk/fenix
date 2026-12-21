@@ -1,0 +1,88 @@
+@use "./profile-card";
+@use "../../app/styles/variables" as brand;
+
+.wrapper {
+  text-align: left;
+  color: brand.$graphite;
+  :focus-visible { outline: 2px solid brand.$green; outline-offset: 4px; }
+}
+
+.tabs {
+  display: flex;
+  justify-content: center;
+  gap: clamp(10px, 5vw, 72px);
+  border-bottom: 1px solid rgba(brand.$green, .15);
+  margin-bottom: clamp(24px, 3vw, 40px);
+
+  button {
+    background: transparent;
+    border: 0;
+    border-bottom: 3px solid transparent;
+    margin-bottom: -1px;
+    padding: 16px 0;
+    font: brand.$font-bold clamp(.875rem, 2vw, 1.375rem)/1.4 brand.$font-family;
+    color: rgba(brand.$graphite, .78);
+    cursor: pointer;
+    &:hover { color: brand.$green; }
+    &[aria-selected="true"] { color: brand.$gold; border-color: brand.$gold-line; }
+  }
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(14px, 1.8vw, 24px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  @media (max-width: 60rem) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  @media (max-width: 40rem) { grid-template-columns: 1fr; }
+
+  li {
+    @include profile-card.surface;
+    padding: clamp(22px, 2.4vw, 34px);
+    border-radius: brand.$radius-small;
+    &::before {
+      content: "";
+      display: block;
+      width: 30px;
+      height: 3px;
+      background: brand.$green;
+      margin-bottom: 16px;
+    }
+  }
+
+  h4 {
+    margin: 0 0 16px;
+    color: brand.$green;
+    font: 400 clamp(22px, 1.9vw, 27px)/1.3 Georgia, serif;
+    text-wrap: pretty;
+    em { color: brand.$gold; }
+  }
+  p { margin: 0; font-size: 1rem; line-height: 1.55; }
+}
+
+.toggle {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 24px auto 0;
+  min-height: brand.$touch-min;
+  padding: 10px 24px;
+  border: 1px solid brand.$green;
+  border-radius: brand.$radius-small;
+  background: transparent;
+  color: brand.$green;
+  font: brand.$font-bold 1rem/1.5 brand.$font-family;
+  cursor: pointer;
+  &:hover { background: brand.$sage; }
+  &::after {
+    content: "";
+    width: 8px;
+    height: 8px;
+    border: solid currentColor;
+    border-width: 0 2px 2px 0;
+    transform: translateY(-2px) rotate(45deg);
+  }
+  &[aria-expanded="true"]::after { transform: translateY(2px) rotate(225deg); }
+}

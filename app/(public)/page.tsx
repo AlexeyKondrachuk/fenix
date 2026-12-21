@@ -146,7 +146,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ r
             <li><strong>Гибкий формат.</strong> Очные встречи в Тольятти, консультации психолога <strong>онлайн</strong> или интенсивный курс — от разовой консультации до психотерапевтического интенсива.</li>
             <li><strong>Глубину.</strong> Если процесс тормозится, предлагаем телесно-ориентированную и трансперсональную психотерапию — она помогает двигаться быстрее и эффективнее.</li>
           </ul>
-          <p><strong>Интенсив:</strong> 10 дней очной глубокой работы могут дать результат, сопоставимый с несколькими месяцами индивидуальной терапии.</p>
+          <p><strong><Link href="/treningi/psihoterapevticheskiy-intensiv">Интенсив</Link>:</strong> 10 дней очной глубокой работы могут дать результат, сопоставимый с несколькими месяцами индивидуальной терапии.</p>
         </div>
       </section>
       {formats && homeFormats.length > 0 && <section id={anchors.has("formats") ? "formats" : undefined} className={styles.content} aria-labelledby="work-formats-title">

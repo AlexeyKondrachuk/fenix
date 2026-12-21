@@ -1,5 +1,22 @@
 @use './variables' as brand;
 
+@mixin heading-lines {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(16px, 3vw, 40px);
+  &::before, &::after {
+    content: "";
+    flex: 0 1 110px;
+    height: 1px;
+    background: brand.$gold-line;
+  }
+  @media (max-width: 640px) {
+    gap: 12px;
+    &::before, &::after { flex-basis: 32px; }
+  }
+}
+
 @mixin section-heading {
   color: brand.$green;
   font-family: Georgia, 'Times New Roman', serif;

@@ -1,5 +1,5 @@
 import type { SVGProps } from "react";
-import type { ConcernIconName } from "../../lib/concerns-data";
+type ConcernIconName = "anxiety" | "self" | "mood" | "trauma" | "crisis" | "health" | "addiction" | "body" | "family" | "relationship";
 
 const gold = "#b69438";
 const paths = {

@@ -17,12 +17,19 @@
 }
 .article { line-height: 1.75; min-width: 0; img, video { border-radius: 20px; } figure { text-align: center; } figcaption { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 12px; font-size: 14px; } button { border: 1px solid brand.$green; background: transparent; color: brand.$green; border-radius: 12px; padding: 10px 16px; cursor: pointer; } }
 
+.articleAuthor, .cardBody .byline {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  overflow-wrap: anywhere;
+  svg { flex: none; width: 20px; height: 20px; }
+}
+
 .articleAuthor {
   margin: .5rem 0 0;
   color: brand.$green;
   font-size: .9375rem;
   font-weight: brand.$font-bold;
-  overflow-wrap: anywhere;
 }
 
 .articleBody { min-width: 0; }

@@ -28,6 +28,21 @@ export async function createServiceAnchor(_state: ServiceState, form: FormData):
   return { saved: true };
 }
 
+async function readBlocks(raw: string): Promise<{ blocks: ServiceBlock[] } | { error: string }> {
+  if (raw.length > 250000) return { error: "Содержание страницы слишком большое." };
+  let blocks;
+  try {
+    blocks = parseServiceBlocks(JSON.parse(raw));
+  } catch {
+    return { error: "Проверьте блоки содержания страницы." };
+  }
+  if (!blocks) return { error: "Заполните или удалите пустые блоки содержания страницы." };
+  const photos = await Promise.all(blocks.filter(block => block.type === "photo")
+    .map(block => stat(join(serviceImageDirectory, block.value)).catch(() => null)));
+  if (photos.some(photo => !photo?.isFile())) return { error: "Загрузите отсутствующие фото ещё раз." };
+  return { blocks };
+}
+
 export async function saveService(id: string | null, search: string, _state: ServiceState, form: FormData): Promise<ServiceState> {
   if (!await authorized()) redirect("/admin");
 
@@ -81,16 +96,9 @@ export async function saveService(id: string | null, search: string, _state: Ser
     if (seoTitle.length > serviceSeoTitleLimit || seoDescription.length > serviceSeoDescriptionLimit) {
       return { error: "Сократите SEO-заголовок или SEO-описание." };
     }
-    const rawBlocks = field("contentBlocks");
-    try {
-      if (rawBlocks.length <= 250000) contentBlocks = parseServiceBlocks(JSON.parse(rawBlocks)) ?? undefined;
-    } catch {
-      return { error: "Проверьте блоки содержания страницы." };
-    }
-    if (!contentBlocks) return { error: "Заполните или удалите пустые блоки содержания страницы." };
-    const photos = await Promise.all(contentBlocks.filter(block => block.type === "photo")
-      .map(block => stat(join(serviceImageDirectory, block.value)).catch(() => null)));
-    if (photos.some(photo => !photo?.isFile())) return { error: "Загрузите отсутствующие фото ещё раз." };
+    const result = await readBlocks(field("contentBlocks"));
+    if ("error" in result) return result;
+    contentBlocks = result.blocks;
     const template = field("template");
     if (template && !serviceTemplates.some(item => item.value === template)) return { error: "Выберите шаблон страницы." };
     if (template) pageDetails.template = template;
@@ -184,11 +192,19 @@ export async function saveCategory(existing: string | null, _state: ServiceState
   const field = (name: string) => String(form.get(name) ?? "").trim();
   const slug = existing ?? field("slug");
   const title = field("title");
-  const description = field("description");
+  const seoTitle = field("seoTitle");
+  const seoDescription = field("seoDescription");
+  if (seoTitle.length > serviceSeoTitleLimit || seoDescription.length > serviceSeoDescriptionLimit) {
+    return { error: "Сократите SEO-заголовок или SEO-описание." };
+  }
+  const result = await readBlocks(field("contentBlocks"));
+  if ("error" in result) return result;
+  const contentBlocks = result.blocks;
+  const description = contentBlocks.filter(block => block.type !== "photo").map(block => block.value).join("\n\n");
   const published = field("intent") === "publish";
-  if (!title || title === "__archive__" || title.length > 120 || description.length > 40000 ||
+  if (!title || title === "__archive__" || title.length > 120 ||
       !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug) || slug.length > 100) {
-    return { error: "Проверьте название, адрес и длину описания." };
+    return { error: "Проверьте название и адрес категории." };
   }
   try {
     await db().$transaction(async tx => {
@@ -197,7 +213,7 @@ export async function saveCategory(existing: string | null, _state: ServiceState
       const siblings = await tx.serviceCategory.findMany({
         where: { section, slug: { not: slug } }, orderBy: { position: "asc" },
       });
-      if (published && !description && !await tx.service.count({ where: {
+      if (published && !contentBlocks.length && !await tx.service.count({ where: {
         category: section, catalogGroup: section === "adult" ? (current?.title ?? title) : "", published: true,
       } })) throw new Error("empty-page");
       const position = Math.min(siblings.length + 1, Math.max(1, Number(field("position")) || 1));
@@ -205,7 +221,7 @@ export async function saveCategory(existing: string | null, _state: ServiceState
         const rank = index + 1 < position ? index + 1 : index + 2;
         if (rank !== sibling.position) await tx.serviceCategory.update({ where: { slug: sibling.slug }, data: { position: rank } });
       }
-      const data = { title, description, published, position };
+      const data = { title, description, contentBlocks, seoTitle, seoDescription, published, position };
       if (!current) await tx.serviceCategory.create({ data: { ...data, section, slug } });
       else {
         await tx.serviceCategory.update({ where: { slug }, data });
