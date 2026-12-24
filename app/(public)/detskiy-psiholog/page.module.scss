@@ -2,7 +2,7 @@
 @use '../../styles/variables' as brand;
 .card { background: #fcf6f1; }
 .portrait { background: brand.$peach; }
-.divider, .copy h1::after { background: brand.$peach; }
+.divider, .copy .greeting::after { background: brand.$peach; }
 .qualifications svg, .direct > a svg { color: #986446; }
 .direct .phone svg { color: brand.$graphite; background: brand.$peach; }
 .contacts { border-top-color: brand.$peach; }
@@ -26,7 +26,4 @@
   &:hover { background: #eac5ac; color: brand.$graphite; }
   &:focus-visible { outline: 2px solid #986446; outline-offset: 3px; }
 }
-.education {
-  margin-top: 40px;
-  scroll-margin-top: 160px;
-}
+.contacts { scroll-margin-top: 180px; }

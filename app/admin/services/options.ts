@@ -1,16 +1,15 @@
 export { categories } from "../../../lib/service-options";
 
 export const destinations = [
-  { value: "page", label: "Существующая страница" },
-  { value: "anchor", label: "Раздел существующей страницы" },
   { value: "draft", label: "Отдельная страница услуги" },
-  { value: "text", label: "Текст без ссылки" },
+  { value: "page", label: "Ссылка на страницу сайта" },
+  { value: "anchor", label: "Ссылка на блок страницы" },
+  { value: "text", label: "Без ссылки" },
 ] as const;
 
 export const anchors = [
   { value: "/psyhoterapevt#concerns", label: "Психотерапевт · С чем я работаю" },
   { value: "/psyhoterapevt#methods", label: "Психотерапевт · Методы психотерапии" },
-  { value: "/psyhoterapevt#first-meeting-title", label: "Психотерапевт · Первая встреча" },
   { value: "/psyhoterapevt#prices", label: "Психотерапевт · Стоимость" },
   { value: "/detskiy-psiholog#child-education", label: "Детский психолог · Профессиональная подготовка" },
   { value: "/detskiy-psiholog#child-neuro-title", label: "Детский психолог · Нейропсихологическая диагностика" },

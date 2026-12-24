@@ -2,12 +2,14 @@
 import { useSaveNotice } from "../Notifications";
 import { useActionState, useState } from "react";
 import type { Certificate, Certificates } from "../../../lib/certificates-data";
+import type { CertificateRole } from "../../../lib/certificates";
+import { educationSpecialists } from "../../../lib/education-specialists";
 import { uploadAdminPhoto, validateAdminPhoto } from "../../../lib/admin-photo-upload";
 import { saveCertificates, type SaveState } from "./actions";
 import styles from "../concerns/concerns.module.scss";
 import local from "./certificates.module.scss";
 
-export default function CertificatesEditor({ initial }: { initial: Certificates }) {
+export default function CertificatesEditor({ initial, role }: { initial: Certificates; role: CertificateRole }) {
   const [title, setTitle] = useState(initial.title);
   const [items, setItems] = useState(initial.items);
   const [dirty, setDirty] = useState(false);
@@ -15,7 +17,7 @@ export default function CertificatesEditor({ initial }: { initial: Certificates 
   const [feedback, setFeedback] = useState<{ target: string; message: string; error: boolean }>();
   const [state, action, pending] = useActionState<SaveState, FormData>(async (previous, data) => {
     try {
-      const result = await saveCertificates(previous, data);
+      const result = await saveCertificates(role, previous, data);
       if (result.saved) {
         setDirty(false);
         setFeedback(undefined);
@@ -25,7 +27,7 @@ export default function CertificatesEditor({ initial }: { initial: Certificates 
       return { error: "Не удалось отправить изменения. Проверьте соединение и попробуйте сохранить снова." };
     }
   }, {});
-  useSaveNotice(state, "Сертификаты сохранены");
+  useSaveNotice(state, role === "licenses" ? "Лицензии сохранены" : `${educationSpecialists[role].name} — сертификаты сохранены`);
   function update(id: string, patch: Partial<Certificate>) { setItems(current => current.map(i => i.id === id ? { ...i, ...patch } : i)); setDirty(true); }
 
   async function upload(file: File, id?: string) {

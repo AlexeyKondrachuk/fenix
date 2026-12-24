@@ -9,6 +9,7 @@ import AboutTherapy from "../../../components/psychotherapist/AboutTherapy";
 import PricesSection from "../../../components/psychotherapist/PricesSection";
 import CertificatesSection from "../../../components/psychotherapist/CertificatesSection";
 import Reviews from "../../../components/reviews/Reviews";
+import SpecialistFaq from "../../../components/SpecialistFaq";
 import SpecialistServices from "../uslugi/SpecialistServices";
 import styles from "./page.module.scss";
 
@@ -22,12 +23,13 @@ export default async function PsychotherapistPage({ searchParams }: { searchPara
     <PsychotherapistIntro />
     <SpecialistServices specialist="adult" />
     <EducationSection />
-    <CertificatesSection />
+    <CertificatesSection specialist="adult" />
     <AdvantagesSection />
     <ConcernsSection />
     <MethodsSection />
     <AboutTherapy />
     <PricesSection />
+    <SpecialistFaq specialist="adult" />
     <Reviews specialist="adult" requestedPage={reviewPage} />
   </main>;
 }

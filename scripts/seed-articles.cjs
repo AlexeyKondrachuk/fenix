@@ -40,9 +40,12 @@ async function seed() {
       const file = `${randomUUID()}.webp`;
       if (example.cover) blocks.unshift({ id: randomUUID(), type: 'photo', files: [file] });
       const result = await client.query(
-        'INSERT INTO "Article" ("id", "slug", "title", "blocks", "published", "updatedAt", "categoryId") VALUES ($1, $2, $3, $4::jsonb, true, clock_timestamp(), $5) ON CONFLICT ("slug") DO NOTHING',
-        [id, example.slug, example.title, JSON.stringify(blocks), categoryIds.get(example.category)],
+        'INSERT INTO "Article" ("id", "slug", "title", "blocks", "published", "updatedAt") VALUES ($1, $2, $3, $4::jsonb, true, clock_timestamp()) ON CONFLICT ("slug") DO NOTHING',
+        [id, example.slug, example.title, JSON.stringify(blocks)],
       );
+      if (result.rowCount) {
+        await client.query('INSERT INTO "_ArticleToArticleCategory" ("A", "B") VALUES ($1, $2)', [id, categoryIds.get(example.category)]);
+      }
       if (result.rowCount && example.cover) {
         const directory = resolve(process.env.ARTICLE_UPLOAD_DIR || 'article-uploads', id);
         await mkdir(directory, { recursive: true });

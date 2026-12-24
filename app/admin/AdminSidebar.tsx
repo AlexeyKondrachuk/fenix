@@ -26,9 +26,12 @@ export default function AdminSidebar() {
       <Link href="/admin/hero" aria-current={hero ? "page" : undefined}>Фото на главной</Link>
       <Link href="/admin/education" aria-current={education ? "page" : undefined}>Образование</Link>
       <Link href="/admin/concerns" aria-current={concerns ? "page" : undefined}>С чем я работаю</Link>
+      <Link href="/admin/faq" aria-current={pathname === "/admin/faq" ? "page" : undefined}>Вопросы и ответы</Link>
       <Link href="/admin/prices" aria-current={prices ? "page" : undefined}>Цены</Link>
       <Link href="/admin/certificates" aria-current={certificates ? "page" : undefined}>Дипломы и сертификаты</Link>
+      <Link href="/admin/licenses" aria-current={pathname === "/admin/licenses" ? "page" : undefined}>Слайдер лицензий</Link>
       <Link href="/admin/trainings" aria-current={trainings ? "page" : undefined}>Тренинги</Link>
+      <Link href="/admin/trainings/gallery" aria-current={pathname === "/admin/trainings/gallery" ? "page" : undefined}>Слайдер тренингов</Link>
       <Link href="/admin/services" aria-current={services ? "page" : undefined}>Услуги</Link>
       <Link href="/admin/reviews" aria-current={reviews ? "page" : undefined}>Отзывы</Link>
       <Link href="/admin?section=contacts" aria-current={contacts ? "page" : undefined}>Контакты</Link>

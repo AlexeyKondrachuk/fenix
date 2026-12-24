@@ -1,5 +1,21 @@
 @use "../../styles/variables" as brand;
 
+.faqTabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-block: 24px;
+  button {
+    padding: 12px 18px;
+    border-radius: brand.$radius-small;
+    border: 1px solid brand.$green;
+    color: brand.$green;
+    background: brand.$milk;
+    cursor: pointer;
+    &[aria-pressed="true"] { background: brand.$green; color: brand.$milk; }
+  }
+}
+
 main.editorPage { max-width: none; }
 
 form.editor {

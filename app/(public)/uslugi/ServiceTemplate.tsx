@@ -31,7 +31,7 @@ export default async function ServiceTemplate({ service, links }: { service: Ser
     </header>
     <div className={styles.layout} data-has-content={content.length > 0}>
       {content.length > 0 && <div className={styles.content}>
-        <div id="service-content" className={styles.section}><ContentBlocks content={content} links={links} /></div>
+        <div id="service-content" className={styles.section}><ContentBlocks content={content} links={links} child={child} /></div>
       </div>}
       {booking}
     </div>

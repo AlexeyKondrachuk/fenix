@@ -3,15 +3,18 @@ import Image from "next/image";
 import Link from "next/link";
 import Breadcrumbs from "../../../components/Breadcrumbs";
 import { siteUrl } from "../../../lib/article-seo";
+import ComingSoon from "../../../components/ComingSoon";
 import Practices from "./Practices";
 import styles from "./page.module.scss";
 
 export const metadata: Metadata = {
   title: { absolute: "Медитации онлайн — практики для заземления, расслабления и восстановления равновесия" },
-  description: "Практики для расслабления, сна, дыхательные упражнения и осознанность. Бесплатно, слушать онлайн в удобном темпе.",
+  description: "Готовим бесплатные медитации для расслабления и сна, дыхательные упражнения и практики осознанности.",
   alternates: { canonical: `${siteUrl() || ""}/meditacii-online` },
-  robots: { index: true, follow: true },
+  robots: { index: false, follow: true },
 };
+
+const practicesReady = false;
 
 export default function MeditationsPage() {
   return <main className={styles.main}>
@@ -24,6 +27,15 @@ export default function MeditationsPage() {
         <p>Медитации онлайн — это доступный способ уделить время себе, замедлиться в повседневной суете, снизить эмоциональное напряжение и лучше понять собственное внутреннее состояние. Даже несколько минут осознанной практики могут стать возможностью переключить внимание с повседневных забот на свои ощущения, мысли и переживания.</p>
       </div>
     </header>
+    {practicesReady ? <MeditationContent /> : <ComingSoon
+      title="Медитации скоро появятся"
+      text="Мы готовим для вас медитации для расслабления и сна, дыхательные упражнения и практики осознанности. Их можно будет слушать бесплатно с телефона или компьютера."
+    />}
+  </main>;
+}
+
+function MeditationContent() {
+  return <>
     <Practices />
     <section id="awareness" className={styles.about}>
       <h2>Что такое медитации онлайн и кому они подходят</h2>
@@ -77,5 +89,5 @@ export default function MeditationsPage() {
       <p>Выберите то, что вам сейчас ближе.</p>
       <a href="#practices">К направлениям <span aria-hidden="true">↑</span></a>
     </div>
-  </main>;
+  </>;
 }

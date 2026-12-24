@@ -1,0 +1,92 @@
+@use "../app/styles/variables" as brand;
+@use "../app/styles/typography";
+
+.specialist {
+  margin-top: clamp(48px, 6vw, 88px);
+  .faq > h2 {
+    @include typography.section-heading;
+    @include typography.heading-lines;
+    text-align: center;
+    margin-bottom: 28px;
+  }
+}
+
+.faq {
+  --accent: #{brand.$sage};
+  &[data-child="true"] { --accent: #{brand.$peach}; }
+  clear: both;
+  margin-block: 2rem;
+  color: brand.$graphite;
+  overflow-wrap: anywhere;
+  > h2 { margin: 0 0 1rem; color: brand.$green; }
+}
+
+.panel {
+  padding: clamp(12px, 2vw, 28px);
+  background: color-mix(in srgb, brand.$milk 72%, var(--accent));
+  border: 1px solid rgba(brand.$green, .14);
+  border-radius: brand.$radius-large;
+  font-size: clamp(1rem, 1.35vw, 1.125rem);
+  details + details {
+    margin-top: 16px;
+    padding-top: 16px;
+    border-top: 1px solid rgba(brand.$green, .13);
+  }
+  summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 14px clamp(14px, 2vw, 24px);
+    border-radius: brand.$radius-large;
+    background: brand.$milk;
+    font-weight: 600;
+    color: brand.$green;
+    cursor: pointer;
+    list-style: none;
+    &::-webkit-details-marker { display: none; }
+    &:hover { background: color-mix(in srgb, var(--accent) 45%, brand.$milk); }
+    span {
+      display: grid;
+      place-items: center;
+      flex: 0 0 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: var(--accent);
+      &::after {
+        content: "";
+        width: 7px;
+        height: 7px;
+        border: solid currentColor;
+        border-width: 0 2px 2px 0;
+        transform: translateY(-2px) rotate(45deg);
+      }
+    }
+  }
+  details[open] summary span {
+    transform: rotate(180deg);
+    color: brand.$milk;
+    background: brand.$green;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    summary span { transition: transform .24s ease, background-color .24s ease; }
+    @supports (interpolate-size: allow-keywords) {
+      details::details-content {
+        interpolate-size: allow-keywords;
+        overflow: hidden;
+        height: 0;
+        transition: height .25s ease, content-visibility .25s allow-discrete;
+      }
+      details[open]::details-content { height: auto; }
+    }
+  }
+}
+
+.answer {
+  margin: 16px clamp(8px, 3vw, 40px) 8px;
+  padding-left: 18px;
+  border-left: 2px solid rgba(brand.$green, .5);
+  white-space: pre-line;
+  line-height: 1.65;
+}
+.faq[data-child="true"] .answer { border-color: brand.$peach; }

@@ -4,13 +4,9 @@ import Image from "next/image";
 import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import styles from "./TrainingHeroGallery.module.scss";
 
-const photos = [
-  { src: "/trainings/training-room.webp", alt: "Светлая комната с креслами для групповых тренингов", unoptimized: true },
-  { src: "/trainings/training-group.webp", alt: "Участники группового занятия сидят в кругу и слушают ведущую" },
-  { src: "/trainings/training-notes.webp", alt: "Участник тренинга записывает мысли в блокнот" },
-];
 
-export default function TrainingHeroGallery() {
+
+export default function TrainingHeroGallery({ photos }: { photos: { src: string; alt: string; unoptimized: boolean }[] }) {
   const [active, setActive] = useState(0);
   const [focused, setFocused] = useState(false);
   const pointer = useRef<{ id: number; x: number; y: number; position?: string } | null>(null);

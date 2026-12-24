@@ -17,12 +17,12 @@
 }
 .article { line-height: 1.75; min-width: 0; img, video { border-radius: 20px; } figure { text-align: center; } figcaption { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 12px; font-size: 14px; } button { border: 1px solid brand.$green; background: transparent; color: brand.$green; border-radius: 12px; padding: 10px 16px; cursor: pointer; } }
 
-.articleAuthor, .cardBody .byline {
+.articleAuthor, .storyBody .byline {
   display: flex;
   align-items: center;
   gap: 8px;
   overflow-wrap: anywhere;
-  svg { flex: none; width: 20px; height: 20px; }
+  svg { flex: none; background: brand.$sage; border-radius: 9px; color: brand.$green; path:last-child { fill: brand.$gold-line; } }
 }
 
 .articleAuthor {
@@ -120,7 +120,8 @@ $gold: #a48539;
   p { font-size: 18px; margin: 0 0 22px; }
   .byline { margin-block: -.5rem .75rem; color: brand.$green; font-size: .9375rem; font-weight: brand.$font-bold; }
 }
-.categoryLabel { display: inline-block; border-radius: 24px; background: brand.$sage; color: brand.$green; font-size: 15px; padding: 5px 14px; overflow-wrap: anywhere; }
+.labels { display: flex; flex-wrap: wrap; gap: 6px; &:empty { display: none; } }
+.categoryLabel { text-decoration: none; &:hover { text-decoration: underline; } display: inline-block; border-radius: 24px; background: brand.$sage; color: brand.$green; font-size: 15px; padding: 5px 14px; overflow-wrap: anywhere; }
 .readStory { display: inline-flex; align-items: center; gap: 14px; color: brand.$green; font-size: 16px; font-weight: 700; text-decoration: none; span { color: $gold; font-size: 22px; } }
 .recent {
   align-self: start;

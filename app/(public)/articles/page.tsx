@@ -6,7 +6,7 @@ import { getPageAnchors } from "../../../lib/page-anchors";
 import { articleByline, articleExcerpt, mediaUrl, validBlock } from "../../../lib/articles";
 import ProfileIcon, { type ProfileIconName } from "../../../components/icons/ProfileIcon";
 import styles from "./articles.module.scss";
-import PsychotherapistIcon from "../../../components/icons/PsychotherapistIcon";
+import ArticleAuthorIcon from "../../../components/icons/ArticleAuthorIcon";
 
 export const metadata = {
   title: "Статьи",
@@ -28,8 +28,8 @@ export default async function Articles({ searchParams }: { searchParams: Promise
   const selected = categories.find(item => item.id === category);
   const [articles, recent, anchors] = await Promise.all([
     database.article.findMany({
-      where: { published: true, ...(selected ? { categoryId: selected.id } : {}) },
-      select: { id: true, slug: true, title: true, author: true, blocks: true, category: { select: { name: true } } },
+      where: { published: true, ...(selected ? { categories: { some: { id: selected.id } } } : {}) },
+      select: { id: true, slug: true, title: true, author: true, blocks: true, categories: { orderBy: { name: "asc" } } },
       orderBy: { updatedAt: "desc" },
     }),
     database.article.findMany({
@@ -64,9 +64,9 @@ export default async function Articles({ searchParams }: { searchParams: Promise
               {photo?.type === "photo" ? <img src={mediaUrl(article.id, photo.files[0])} alt="" loading="lazy" /> : <ProfileIcon name="sprout" />}
             </Link>
             <div className={styles.storyBody}>
-              {article.category && <span className={styles.categoryLabel}>{article.category.name}</span>}
+              <div className={styles.labels}>{article.categories.map(item => <Link key={item.id} className={styles.categoryLabel} href={`/articles?category=${item.id}`}>{item.name}</Link>)}</div>
               <h2><Link href={articlePath(article)}>{article.title}</Link></h2>
-              {author && <p className={styles.byline}><PsychotherapistIcon aria-hidden={false} role="img" aria-label="Автор" />{author}</p>}
+              {author && <p className={styles.byline}><ArticleAuthorIcon />{author}</p>}
               {excerpt && <p>{excerpt.length > 200 ? `${excerpt.slice(0, 197).trimEnd()}…` : excerpt}</p>}
               <Link className={styles.readStory} href={articlePath(article)} aria-label={`Читать статью «${article.title}»`}>Читать статью <span aria-hidden="true">→</span></Link>
             </div>

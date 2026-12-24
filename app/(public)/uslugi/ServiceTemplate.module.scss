@@ -66,12 +66,44 @@
 
 .section > h2:not(:first-child) { margin-top: 1.65rem; }
 
+.section {
+  display: flow-root;
+  > :is(h2, h3) { clear: both; }
+}
+
 .photo {
-  display: block;
-  max-width: 100%;
-  height: auto;
-  margin-block: 1rem;
-  border-radius: .75rem;
+  clear: both;
+  inline-size: fit-content;
+  max-inline-size: 100%;
+  margin: 1rem auto 1rem 0;
+  img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: brand.$radius-small;
+  }
+  figcaption {
+    contain: inline-size;
+    margin-top: .5rem;
+    text-align: center;
+    font-size: brand.$font-caption;
+    color: brand.$graphite;
+  }
+
+  @media (width > 48rem) {
+    &[data-align="center"] { margin-inline: auto; }
+    &[data-align="right"] { margin-inline: auto 0; }
+    &[data-wrap="true"] {
+      max-inline-size: 75%;
+      margin-block: .65rem 1rem;
+      &[data-align="left"] { float: left; margin-right: 1.25rem; }
+      &[data-align="right"] { float: right; margin-left: 1.25rem; }
+    }
+  }
+  @media (max-width: 48rem) {
+    margin-inline: auto;
+    &[style] { min-inline-size: min(100%, 16rem); }
+  }
 }
 
 .articleList {

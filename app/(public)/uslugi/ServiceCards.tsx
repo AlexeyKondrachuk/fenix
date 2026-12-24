@@ -15,6 +15,11 @@ export default function ServiceCards({ services, category, links }: {
   return <ul className={styles.cards}>
     {services.map(service => {
       const href = serviceHref(service);
+      if (service.kind === "text") return <li key={service.id} id={serviceCatalogItemId(service.id)}>
+        <div className={styles.card} data-category={category}>
+          <div><h3>{service.title}</h3>{service.summary && <p>{service.summary}</p>}</div>
+        </div>
+      </li>;
       const ranges = links?.get(service.id);
       const summary = normalizeLinkText(service.summary);
       const hasInlineLink = ranges?.some(range => summary.slice(range.start, range.end) === range.phrase);

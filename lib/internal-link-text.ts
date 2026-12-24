@@ -17,7 +17,7 @@ export function serviceLinkBlocks(service: Service) {
   const content = getServiceBlocks(service.pageDetails, service.content);
   const contentParagraphs = content.flatMap(({ id, type, value }): LinkBlock[] => {
     const label = serviceBlockLabels[type];
-    if (type === "photo") return [];
+    if (type === "photo" || type === "faq") return [];
     if (type === "list") return serviceListItems(value).map((text, index) => ({ key: serviceListItemKey(id, index), label, text }));
     return [{ key: id, label, text: value }];
   });

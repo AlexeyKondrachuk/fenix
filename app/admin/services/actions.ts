@@ -11,6 +11,7 @@ import { serviceImageDirectory } from "../../../lib/service-storage";
 import { serviceSeoDescriptionLimit, serviceSeoTitleLimit, serviceSpecialists, serviceSummaryLimit, serviceTemplates } from "../../../lib/service-options";
 import { categories, destinations, availableAnchors, type ServiceState } from "./options";
 import { getServiceAnchors } from "./anchors";
+import { getPageOptions } from "./page-options";
 
 export async function createServiceAnchor(_state: ServiceState, form: FormData): Promise<ServiceState> {
   if (!await authorized()) redirect("/admin");
@@ -57,7 +58,7 @@ export async function saveService(id: string | null, search: string, _state: Ser
   const summary = field("summary");
   const specialist = field("specialist");
   if (!title || title.length > 160 || !categories.some(item => item.value === category) ||
-      !destinations.some(item => item.value === kind) || (!["methods", "formats"].includes(category) && kind === "text") || !Number.isInteger(position) ||
+      !destinations.some(item => item.value === kind) || !Number.isInteger(position) ||
       position < 1 || position > 9999) {
     return { error: "Проверьте название, раздел, назначение и порядок." };
   }
@@ -81,7 +82,12 @@ export async function saveService(id: string | null, search: string, _state: Ser
     const url = URL.parse(path, origin);
     if (!path.startsWith("/") || path.startsWith("//") || /[\\\s]/.test(path) || path.length > 500 ||
         !url || url.origin !== origin || url.hash || /^\/(admin|api|_next)(\/|$)/i.test(url.pathname)) {
-      return { error: "Укажите адрес страницы сайта, например /sections/individual-therapy." };
+      return { error: "Выберите страницу сайта из списка." };
+    }
+    const pages = await getPageOptions(id);
+    if (!pages.some(group => group.items.some(item => item.href === path))) {
+      const existing = id && await db().service.findFirst({ where: { id, kind: "page", href: path }, select: { id: true } });
+      if (!existing) return { error: "Страница недоступна. Обновите список и выберите другую страницу." };
     }
     href = url.pathname + url.search;
   } else if (kind === "anchor") {
@@ -105,8 +111,8 @@ export async function saveService(id: string | null, search: string, _state: Ser
     if (slug.length > 100 || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) {
       return { error: "Проверьте адрес страницы." };
     }
-    if (published && (!summary || !contentBlocks.length)) {
-      return { error: "Для публикации заполните краткое описание и добавьте содержимое страницы." };
+    if (published && !contentBlocks.length) {
+      return { error: "Для публикации добавьте хотя бы один блок в «Содержание страницы»." };
     }
   }
 

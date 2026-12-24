@@ -160,3 +160,34 @@
 @media (max-width: 36rem) {
   .columns { grid-template-columns: minmax(0, 1fr); }
 }
+
+.editor .categoryPicker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-width: 0;
+  border: none;
+  padding: 0;
+  margin: 0;
+  legend { margin-bottom: 10px; font-weight: 700; }
+  label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: brand.$touch-min;
+    padding: 0 14px;
+    border-radius: 24px;
+    border: 1px solid brand.$sage;
+    overflow-wrap: anywhere;
+    cursor: pointer;
+    &:hover, &:has(:checked) { background: brand.$sage; border-color: brand.$green; }
+  }
+  input[type="checkbox"] {
+    width: 17px;
+    height: 17px;
+    min-height: 0;
+    margin: 0;
+    flex: none;
+    accent-color: brand.$green;
+  }
+}

@@ -18,7 +18,7 @@ export default async function CategoryTemplate({ section }: { section: ServiceCa
     ]} />
     <h1>{section.title}</h1>
     {content.length > 0 && <div className={template.section}>
-      <ContentBlocks content={content} />
+      <ContentBlocks content={content} child={section.section === "child"} />
     </div>}
     {items.length > 0 && <section>
       <h2>Услуги категории</h2>

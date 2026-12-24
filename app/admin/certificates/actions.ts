@@ -4,11 +4,16 @@ import { stat } from "node:fs/promises";
 import { join } from "node:path";
 import { authorized } from "../../../lib/admin-auth";
 import { db } from "../../../lib/db";
-import { certificateDirectory } from "../../../lib/certificates";
+import { certificateDirectory, licensesContentId, type CertificateRole } from "../../../lib/certificates";
 import { validCertificates } from "../../../lib/certificates-data";
+import { educationSpecialists } from "../../../lib/education-specialists";
 export type SaveState = { error?: string; saved?: boolean };
-export async function saveCertificates(_previous: SaveState, form: FormData): Promise<SaveState> {
+export async function saveCertificates(role: CertificateRole, _previous: SaveState, form: FormData): Promise<SaveState> {
   if (!await authorized()) return { error: "Сессия закончилась. Войдите в админку в новой вкладке и повторите сохранение." };
+  if (role !== "adult" && role !== "child" && role !== "licenses") return { error: "Выберите специалиста." };
+  const { id, path } = role === "licenses"
+    ? { id: licensesContentId, path: "/medicinskiy-centr-feniks" }
+    : educationSpecialists[role];
   const raw = String(form.get("content") ?? "");
   if (raw.length > 150_000) return { error: "Список документов слишком большой. Сократите названия или уберите лишние документы." };
   let content: unknown;
@@ -19,8 +24,8 @@ export async function saveCertificates(_previous: SaveState, form: FormData): Pr
   const missing = files.findIndex(file => !file?.isFile());
   if (missing >= 0) return { error: `Фото документа «${cleaned.items[missing].title}» не найдено. Загрузите его снова.` };
   try {
-    await db().certificatesContent.upsert({ where: { id: 1 }, create: { id: 1, content: cleaned }, update: { content: cleaned } });
+    await db().certificatesContent.upsert({ where: { id }, create: { id, content: cleaned }, update: { content: cleaned } });
   } catch { return { error: "Не удалось сохранить документы. Попробуйте ещё раз. Изменения остались в форме." }; }
-  revalidatePath("/psyhoterapevt"); revalidatePath("/admin/certificates");
+  revalidatePath(path); revalidatePath(role === "licenses" ? "/admin/licenses" : "/admin/certificates");
   return { saved: true };
 }

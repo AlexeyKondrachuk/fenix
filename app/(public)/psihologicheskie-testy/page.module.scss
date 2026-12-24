@@ -18,7 +18,7 @@ $paper: color.mix(brand.$milk, brand.$peach, 80%);
   ul, ol { padding: 0; list-style: none; }
 }
 
-.hero, .end {
+.hero {
   display: grid;
   align-items: center;
   gap: var(--pad);
@@ -124,7 +124,7 @@ $paper: color.mix(brand.$milk, brand.$peach, 80%);
     border-top: 1px solid brand.$gold-line;
     counter-increment: step;
     &::before {
-      content: counter(step, decimal-leading-zero);
+      content: counter(step);
       display: block;
       color: brand.$gold;
       font: italic 36px/1 Georgia, serif;
@@ -140,28 +140,13 @@ $paper: color.mix(brand.$milk, brand.$peach, 80%);
   h2 { margin: 0; }
   a { color: brand.$green; text-underline-offset: 3px; }
 }
-.end {
-  grid-template-columns: 1fr auto;
-  background: brand.$green;
-  color: brand.$milk;
-  padding: var(--pad);
-  margin-top: 24px;
-  p { font: 400 clamp(22px, 2vw, 28px)/1.35 Georgia, serif; }
-  a {
-    background: brand.$sage;
-    color: brand.$green;
-    &:hover { background: brand.$milk; }
-    &:focus-visible { outline-color: brand.$milk; }
-  }
-}
 @media (max-width: 1120px) {
   .topics ul { grid-template-columns: 1fr 1fr; }
 }
 @media (max-width: 860px) {
-  .hero, .practice, .notice, .end { grid-template-columns: 1fr; }
+  .hero, .practice, .notice { grid-template-columns: 1fr; }
   .hero img { max-width: 480px; justify-self: center; }
   .topics { scroll-margin-top: 240px; }
-  .end a { justify-self: start; }
 }
 @media (max-width: 640px) {
   .hero h1 { font-size: clamp(26px, 7.8vw, 36px); }

@@ -10,8 +10,11 @@ import { getServiceBlocks } from "../../../lib/service-content";
 import ServiceContentEditor from "./ServiceContentEditor";
 import { categories, destinations, type AnchorOption, type ServiceState } from "./options";
 import styles from "./services.module.scss";
+import { normalizeSearchText, searchWords } from "../../../lib/site-search";
+import type { getPageOptions } from "./page-options";
 
-export default function ServiceEditor({ service, redirects, anchors, search, groups, entries }: {
+export default function ServiceEditor({ service, redirects, anchors, search, groups, entries, pages }: {
+  pages: Awaited<ReturnType<typeof getPageOptions>>;
   service: Service | null;
   redirects: string[];
   groups: { section: string; title: string }[];
@@ -23,6 +26,16 @@ export default function ServiceEditor({ service, redirects, anchors, search, gro
   const [title, setTitle] = useState(service?.title ?? "");
   const [category, setCategory] = useState(service?.category ?? categories[0].value);
   const [href, setHref] = useState(service?.kind === "page" ? service.href ?? "" : "");
+  const [pageSearch, setPageSearch] = useState("");
+  const words = searchWords(pageSearch);
+  const matches = kind === "page" ? pages.map(group => ({
+    ...group,
+    items: group.items.filter(item => {
+      const text = normalizeSearchText(item.title + " " + item.href);
+      return words.every(word => text.includes(word));
+    }),
+  })).filter(group => group.items.length) : [];
+  const currentPage = href && pages.flatMap(group => group.items).find(item => item.href === href);
   const [anchor, setAnchor] = useState(service?.kind === "anchor" ? service.href ?? "" : "");
   const [slug, setSlug] = useState(service?.slug ?? "");
   const [seoTitle, setSeoTitle] = useState(service?.seoTitle ?? "");
@@ -54,7 +67,7 @@ export default function ServiceEditor({ service, redirects, anchors, search, gro
         setCategory(event.target.value);
         if (event.target.value === "methods" && kind !== "draft") setKind("text");
         setCatalogGroup("");
-        if (event.target.value !== "methods" && event.target.value !== "formats" && kind === "text") setKind("draft");
+        if (isMethod && kind === "text") setKind("draft");
       }}>
         {categories.map(({ value, label }) => <option key={value} value={value}>{groups.find(group => group.section === value && value !== "adult")?.title ?? label}</option>)}
       </select>
@@ -65,7 +78,7 @@ export default function ServiceEditor({ service, redirects, anchors, search, gro
         {serviceSpecialists.map(({ value, label }) => <option key={value} value={value}>{label}</option>)}
       </select>
     </label>
-    <label>Краткое описание для каталога
+    <label>Краткое описание для каталога (необязательно)
       <textarea name="summary" value={summary} onChange={event => setSummary(event.target.value)}
         rows={3} maxLength={serviceSummaryLimit(category)} />
     </label>
@@ -77,7 +90,7 @@ export default function ServiceEditor({ service, redirects, anchors, search, gro
     </label>}
     <label>{isMethod ? "Описание метода" : "Куда ведёт пункт"}
       <select name="kind" value={kind} onChange={event => setKind(event.target.value)}>
-        {destinations.filter(item => isMethod ? ["text", "draft"].includes(item.value) : item.value !== "text" || category === "formats")
+        {destinations.filter(item => !isMethod || ["text", "draft"].includes(item.value))
           .map(({ value, label }) => <option key={value} value={value}>
             {isMethod ? (value === "draft" ? "Страница метода" : "Только для админки") : label}
           </option>)}
@@ -86,10 +99,32 @@ export default function ServiceEditor({ service, redirects, anchors, search, gro
     {isMethod && kind === "text" && <p>Чтобы опубликовать метод, выберите «Страница метода». {blocksEdited && blocks.length ? "В редакторе уже есть блоки. Они сохранятся при переключении." : "Описание перейдёт в содержание страницы."}</p>}
     {category === "formats" && kind === "draft" && service?.kind === "page" &&
       <p>После публикации ссылка на этот формат будет открывать новую страницу услуги вместо прежнего адреса.</p>}
-    <label hidden={isMethod || kind !== "page"}>Адрес страницы
-      <input name="href" value={href} onChange={event => setHref(event.target.value)}
-        placeholder="/sections/individual-therapy" disabled={isMethod || kind !== "page"} required maxLength={500} />
-    </label>
+    {!isMethod && kind === "page" && <>
+      <label>Поиск страницы
+        <input type="search" placeholder="Введите название или часть адреса" value={pageSearch}
+          onChange={event => setPageSearch(event.target.value)}
+          onKeyDown={event => { if (event.key === "Enter") event.preventDefault(); }} />
+      </label>
+      <label>Страница сайта
+        <select name="href" required value={href} onChange={event => {
+          setHref(event.target.value);
+          setPageSearch("");
+        }}>
+          <option value="">Выберите страницу</option>
+          {href && !matches.some(group => group.items.some(item => item.href === href)) &&
+            <option value={href}>Текущая ссылка · {currentPage ? currentPage.title : href}</option>}
+          {matches.map(group => <optgroup key={group.label} label={group.label}>
+            {group.items.map(item => <option key={item.href} value={item.href}>{item.title}</option>)}
+          </optgroup>)}
+        </select>
+      </label>
+      <small role="status">{matches.length ? `Найдено страниц: ${matches.reduce((n, group) => n + group.items.length, 0)}` : "Ничего не найдено. Измените запрос."}</small>
+      {href && <p>Выбранный адрес — <code>{href}</code></p>}
+    </>}
+    {!isMethod && kind === "text" && <p>В каталоге будет показан текст без перехода на другую страницу.</p>}
+    {service?.kind === "draft" && kind !== "draft" && <p role="alert">
+      При сохранении отдельная страница услуги, её содержимое и SEO-поля будут удалены.
+    </p>}
     <label hidden={isMethod || kind !== "anchor"}>Блок страницы, к которому ведёт ссылка
       <select name="anchor" value={anchor} onChange={event => setAnchor(event.target.value)} disabled={isMethod || kind !== "anchor"} required>
         <option value="">Выберите раздел</option>
@@ -116,7 +151,7 @@ export default function ServiceEditor({ service, redirects, anchors, search, gro
         <textarea name="seoDescription" value={seoDescription} onChange={event => setSeoDescription(event.target.value)}
           rows={3} maxLength={serviceSeoDescriptionLimit} />
       </label>
-      <p>Если SEO-поля пустые, сайт возьмёт название услуги и её краткое описание.</p>
+      <p>Если SEO-заголовок пуст, сайт использует название услуги. Если SEO-описание пусто, сайт возьмёт краткое описание для каталога, если оно заполнено.</p>
     </fieldset>
     {isMethod && kind === "text" && <label>Описание метода для админки
       <textarea name="content" value={content} onChange={event => {

@@ -1,0 +1,88 @@
+@use "../../styles/variables" as brand;
+
+.content {
+  max-width: 76rem;
+  margin: auto;
+  padding: clamp(16px, 3vw, 40px);
+  color: brand.$green;
+  overflow-wrap: anywhere;
+}
+.header, .topic, .panel h2 {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.header {
+  flex-wrap: wrap;
+  margin-bottom: 24px;
+  h1 { margin: 0; font-size: brand.$font-section; }
+  button::before { content: "+ "; }
+}
+.header button, .panel button, .panel input {
+  font: inherit;
+  padding: 10px 16px;
+  min-height: brand.$touch-min;
+  border-radius: brand.$radius-small;
+  border: 1px solid brand.$green;
+}
+.header button, .panel button {
+  background: brand.$green;
+  color: brand.$milk;
+  font-weight: 700;
+  cursor: pointer;
+  &:hover { background: brand.$graphite; }
+  &:disabled { opacity: .6; cursor: wait; }
+}
+.dashboard {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(280px, 1fr);
+  align-items: start;
+  gap: 24px;
+  @media (max-width: 900px) { grid-template-columns: minmax(0, 1fr); }
+}
+.panel {
+  background: white;
+  padding: clamp(16px, 2vw, 28px);
+  border-radius: brand.$radius-large;
+  border: 1px solid brand.$sage;
+  box-shadow: 0 8px 26px rgba(brand.$green, .04);
+  h2 { margin: 0 0 18px; font-size: 22px; }
+  ul { padding: 0; margin: 0; list-style: none; }
+  li { border-top: 1px solid brand.$sage; }
+  form, label { display: grid; gap: 10px; min-width: 0; font-size: 15px; }
+  form { margin-bottom: 20px; }
+  input { min-width: 0; width: 100%; box-sizing: border-box; border-color: rgba(brand.$green,.35); }
+}
+.topic { padding: 14px 0; font-size: 15px; }
+.topic span, .panel h2 span, .tags span, .live, .draft {
+  border-radius: 20px;
+  background: brand.$sage;
+  padding: 4px 10px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  justify-items: start;
+  gap: 10px;
+  padding: 20px 8px;
+  color: inherit;
+  text-decoration: none;
+  transition: background .2s;
+  strong { font-size: 19px; }
+  &:hover, &:focus-visible { background: brand.$milk; }
+  &:hover .arrow { transform: translateX(4px); }
+}
+.arrow {
+  grid-area: 1 / 2 / 4 / 3;
+  align-self: center;
+  color: brand.$gold;
+  font-size: 24px;
+  transition: transform .2s;
+}
+.tags { display: flex; flex-wrap: wrap; gap: 6px; font-size: 14px; span { background: brand.$milk; } }
+.draft { background: brand.$peach; }
+.live::before, .draft::before { content: "●"; margin-right: 6px; }
+.draft::before { color: brand.$gold; }

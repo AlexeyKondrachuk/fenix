@@ -107,7 +107,7 @@ function ArticleLinks({ block, targets, update }: {
   </section>;
 }
 
-export default function ArticleEditor({ id, initial, categories, linkTargets }: { id: string; initial: { title: string; slug: string | null; author: string; blocks: Block[]; published: boolean; categoryId: string | null; seoTitle: string; seoDescription: string }; categories: { id: string; name: string }[]; linkTargets: LinkTarget[] }) {
+export default function ArticleEditor({ id, initial, categories, linkTargets }: { id: string; initial: { title: string; slug: string | null; author: string; blocks: Block[]; published: boolean; categoryIds: string[]; seoTitle: string; seoDescription: string }; categories: { id: string; name: string }[]; linkTargets: LinkTarget[] }) {
   const [saveArticle] = useSaveArticleMutation();
   const [uploadMedia] = useUploadArticleMediaMutation();
   const [title, setTitle] = useState(initial.title);
@@ -115,7 +115,7 @@ export default function ArticleEditor({ id, initial, categories, linkTargets }: 
   const [author, setAuthor] = useState(articleByline(initial.blocks, initial.author) ?? "");
   const [seoTitle, setSeoTitle] = useState(initial.seoTitle);
   const [seoDescription, setSeoDescription] = useState(initial.seoDescription);
-  const [categoryId, setCategoryId] = useState(initial.categoryId ?? "");
+  const [categoryIds, setCategoryIds] = useState(initial.categoryIds);
   const [blocks, setBlocks] = useState(initial.blocks);
   const [published, setPublished] = useState(initial.published);
   const [busy, setBusy] = useState(false);
@@ -149,7 +149,7 @@ export default function ArticleEditor({ id, initial, categories, linkTargets }: 
       if (blocks.some(block => block.type === "text" && !validBlock(block))) {
         throw new Error("Проверьте текстовые блоки и фрагменты ссылок перед сохранением.");
       }
-      const saved = await saveArticle({ id, title, slug, author, blocks, published: nextPublished, categoryId: categoryId || null, seoTitle, seoDescription }).unwrap();
+      const saved = await saveArticle({ id, title, slug, author, blocks, published: nextPublished, categoryIds, seoTitle, seoDescription }).unwrap();
       setSlug(saved.slug ?? "");
       setPublished(nextPublished);
       notify(nextPublished ? "Статья опубликована." : "Черновик сохранён.");
@@ -197,11 +197,18 @@ export default function ArticleEditor({ id, initial, categories, linkTargets }: 
             <small>Латинские буквы, цифры и дефисы. Старый адрес продолжит работать после сохранения.</small>
           </label>
           <label>Автор<input value={author} maxLength={articleAuthorLimit} onChange={event => setAuthor(event.target.value)} /></label>
-          <label>Категория<select value={categoryId} onChange={event => setCategoryId(event.target.value)}>
-            <option value="">Без категории</option>
-            {categories.map(category => <option key={category.id} value={category.id}>{category.name}</option>)}
-          </select></label>
         </div>
+        <fieldset className={styles.categoryPicker}>
+          <legend>Категории · выбрано {categoryIds.length}</legend>
+          {categories.length === 0 && <p>Добавьте категории на странице «Статьи».</p>}
+          {categories.map(({ id, name }) => <label key={id}>
+            <input type="checkbox" checked={categoryIds.includes(id)} onChange={event => {
+              const checked = event.target.checked;
+              setCategoryIds(ids => checked ? [...ids, id] : ids.filter(value => value !== id));
+            }} />
+            {name}
+          </label>)}
+        </fieldset>
       </section>
       <section className={styles.panel}>
         <h2>SEO и превью ссылки</h2>

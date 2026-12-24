@@ -4,6 +4,7 @@ export const serviceBlockLabels = {
   list: "Список",
   paragraph: "Абзац",
   photo: "Фото",
+  faq: "Вопросы и ответы",
   legacy: "Текст услуги",
 };
 
@@ -17,11 +18,19 @@ export const serviceBlockBackgrounds = {
   graphite: "Графитовый",
 };
 
+export const photoWidths = [25, 33, 50, 75, 100] as const;
+export const photoAlignments = { left: "Слева", center: "По центру", right: "Справа" };
+
 export type ServiceBlock = {
+  questions?: { question: string; answer: string }[];
   id: string;
   type: keyof typeof serviceBlockLabels;
   value: string;
   alt?: string;
+  caption?: string;
+  photoWidth?: typeof photoWidths[number];
+  align?: keyof typeof photoAlignments;
+  wrap?: boolean;
   font?: keyof typeof serviceBlockFonts;
   background?: keyof typeof serviceBlockBackgrounds;
   size?: number;
@@ -52,7 +61,18 @@ export function serviceBlockAppearance(block: ServiceBlock) {
 
 function validBlock(raw: unknown): raw is ServiceBlock {
   if (!raw || typeof raw !== "object") return false;
+  const { caption, photoWidth, align, wrap } = raw as Partial<ServiceBlock>;
+  if (caption !== undefined && (typeof caption !== "string" || caption.length > 500)) return false;
+  if (photoWidth !== undefined && !photoWidths.includes(photoWidth)) return false;
+  if (align !== undefined && (typeof align !== "string" || !Object.hasOwn(photoAlignments, align))) return false;
+  if (wrap !== undefined && typeof wrap !== "boolean") return false;
   const { id, type, value, alt, font, background, size, bold, italic, ordered, legacyItemOffsets } = raw as Partial<ServiceBlock>;
+  if (type === "faq") {
+    const { questions } = raw as Partial<ServiceBlock>;
+    if (typeof value !== "string" || value.length > 300 || !Array.isArray(questions) || !questions.length ||
+      !questions.every(item => item && typeof item.question === "string" && item.question.trim() && item.question.length <= 500 &&
+        typeof item.answer === "string" && item.answer.trim() && item.answer.length <= 10000)) return false;
+  }
   return typeof id === "string" && typeof type === "string" &&
     (legacyBlockId.test(id) || /^[a-f0-9-]{36}$/.test(id)) &&
     Object.hasOwn(serviceBlockLabels, type) && typeof value === "string" && !!value.trim() &&
@@ -70,13 +90,20 @@ function validBlock(raw: unknown): raw is ServiceBlock {
 
 export function parseServiceBlocks(raw: unknown) {
   if (!Array.isArray(raw) || !raw.every(validBlock) || new Set(raw.map(block => block.id)).size !== raw.length) return null;
-  return raw.map(({ id, type, value, alt, font, background, size, bold, italic, ordered, legacyItemOffsets }) => ({
+  return raw.map(({ id, type, value, questions, alt, caption, photoWidth, align, wrap, font, background, size, bold, italic, ordered, legacyItemOffsets }) => ({
     id, type, value: type === "legacy" ? value.replace(/\r\n?/g, "\n") : value.replace(/\r\n?/g, "\n").trim(),
+    ...(type === "faq" && questions ? { questions: questions.map(({ question, answer }) => ({
+      question: question.trim(), answer: answer.trim(),
+    })) } : {}),
     ...(size ? { size } : {}),
     ...(bold !== undefined ? { bold } : {}),
     ...(italic ? { italic } : {}),
     ...(ordered ? { ordered } : {}),
     ...(alt ? { alt: alt.trim() } : {}),
+    ...(type === "photo" && caption?.trim() ? { caption: caption.trim() } : {}),
+    ...(type === "photo" && photoWidth ? { photoWidth } : {}),
+    ...(type === "photo" && align ? { align } : {}),
+    ...(type === "photo" && wrap && align !== "center" && photoWidth !== 100 ? { wrap: true } : {}),
     ...(font ? { font } : {}),
     ...(background ? { background } : {}),
     ...(legacyItemOffsets ? { legacyItemOffsets } : {}),

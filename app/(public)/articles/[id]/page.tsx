@@ -12,24 +12,24 @@ import { normalizeLinkText } from "../../../../lib/internal-link-text";
 import { articleByline, articleId, articleLinkRanges, mediaUrl, validBlock } from "../../../../lib/articles";
 import { db } from "../../../../lib/db";
 import styles from "../articles.module.scss";
-import PsychotherapistIcon from "../../../../components/icons/PsychotherapistIcon";
+import ArticleAuthorIcon from "../../../../components/icons/ArticleAuthorIcon";
 
 const getArticle = cache(async (key: string) => {
   try { key = decodeURIComponent(key); } catch { notFound(); }
   const database = db();
   const current = await database.article.findFirst({
     where: { published: true, OR: [{ slug: key }, ...(articleId.test(key) ? [{ id: key }] : [])] },
-    include: { category: true },
+    include: { categories: { orderBy: { name: "asc" } } },
   });
   if (current) return current;
 
   const previous = await database.articleSlugHistory.findUnique({
     where: { slug: key, article: { published: true } },
-    include: { article: { include: { category: true } } },
+    include: { article: { include: { categories: { orderBy: { name: "asc" } } } } },
   });
   const normalized = titleSlug(key);
   const article = previous?.article ?? (normalized !== key
-    ? await database.article.findUnique({ where: { slug: normalized, published: true }, include: { category: true } })
+    ? await database.article.findUnique({ where: { slug: normalized, published: true }, include: { categories: { orderBy: { name: "asc" } } } })
     : null);
   if (!article) notFound();
   return article;
@@ -60,7 +60,7 @@ export default async function Article({ params }: { params: Promise<{ id: string
   const cover = blocks.find(block => block.type === "photo" && block.files.length > 0);
   const structuredData = { "@context": "https://schema.org", "@type": "Article", headline: article.title,
     description: seo.description, dateModified: article.updatedAt.toISOString(), inLanguage: "ru",
-    ...(article.category ? { articleSection: article.category.name } : {}),
+    ...(article.categories.length ? { articleSection: article.categories.map(item => item.name) } : {}),
     ...(author ? { author: { "@type": "Person", name: author } } : {}),
     ...(origin ? { mainEntityOfPage: origin + articlePath(article), ...(seo.image ? { image: [origin + seo.image] } : {}) } : {}),
     publisher: { "@type": "Organization", name: "Феникс" } };
@@ -77,9 +77,9 @@ export default async function Article({ params }: { params: Promise<{ id: string
     <Link className={styles.back} href="/articles">← Все статьи</Link>
     <article className={`${styles.article}${cover ? ` ${styles.articleWithCover}` : ""}`}>
       <header className={styles.articleHeader}>
-        {article.category && <Link className={styles.categoryLabel} href={`/articles?category=${article.category.id}`}>{article.category.name}</Link>}
+        <div className={styles.labels}>{article.categories.map(item => <Link key={item.id} className={styles.categoryLabel} href={`/articles?category=${item.id}`}>{item.name}</Link>)}</div>
         <h1><InternalLinkText text={article.title} ranges={internalLinks.get("title")} className={styles.articleLink} /></h1>
-        {author && <p className={styles.articleAuthor}><PsychotherapistIcon aria-hidden={false} role="img" aria-label="Автор" />{author}</p>}
+        {author && <p className={styles.articleAuthor}><ArticleAuthorIcon />{author}</p>}
       </header>
       {cover?.type === "photo" && <div className={styles.articleCover}>
         <ArticlePhotos id={id} files={cover.files} details={cover.details} />

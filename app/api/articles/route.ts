@@ -50,9 +50,13 @@ export async function POST(request: Request) {
     if (seoDescription !== undefined && (typeof seoDescription !== "string" || seoDescription.trim().length > seoDescriptionLimit)) {
       return error(`SEO-описание должно быть не длиннее ${seoDescriptionLimit} символов.`);
     }
-    if (categoryId !== undefined && categoryId !== null && (typeof categoryId !== "string" ||
-      !articleId.test(categoryId) || !await db().articleCategory.findUnique({ where: { id: categoryId }, select: { id: true } }))) {
-      return error("Выберите существующую категорию.");
+    const categoryIds = body.categoryIds === undefined && categoryId !== undefined
+      ? (categoryId === null ? [] : [categoryId])
+      : body.categoryIds;
+    if (categoryIds !== undefined && (!Array.isArray(categoryIds) ||
+      categoryIds.some(value => typeof value !== "string" || !articleId.test(value)) ||
+      await db().articleCategory.count({ where: { id: { in: categoryIds } } }) !== categoryIds.length)) {
+      return error("Проверьте выбранные категории.");
     }
     if (published && (!title.trim() || !articleBlocks.length || articleBlocks.some(block =>
       block.type === "text" ? !block.text.trim() : !block.files.length))) {
@@ -97,7 +101,7 @@ export async function POST(request: Request) {
           where: { id },
           data: { title: title.trim(), slug, author: author?.trim(), blocks: articleBlocks, published,
             seoTitle: seoTitle?.trim(), seoDescription: seoDescription?.trim(),
-            ...(categoryId !== undefined ? { categoryId } : {}) },
+            ...(categoryIds !== undefined ? { categories: { set: categoryIds.map((id: string) => ({ id })) } } : {}) },
         });
         return Response.json({ id, slug });
       }, { isolationLevel: "Serializable" });

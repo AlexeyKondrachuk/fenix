@@ -13,6 +13,7 @@ import AnchorEditor from "./AnchorEditor";
 import CategoryTemplate from "../../(public)/uslugi/CategoryTemplate";
 import CategoryEditor from "./CategoryEditor";
 import { getServiceAnchors } from "./anchors";
+import { getPageOptions } from "./page-options";
 import styles from "./services.module.scss";
 
 export default async function AdminServices({ searchParams }: {
@@ -89,7 +90,7 @@ export default async function AdminServices({ searchParams }: {
         Предпросмотр сохранённой страницы ↗
       </Link></p>}
       {query.id && !service ? <p>Пункт каталога не найден.</p> :
-        <ServiceEditor groups={ordered.map(({ section, title }) => ({ section, title }))} entries={services} key={service?.id ?? "new"} service={service} redirects={sources} anchors={anchors} search={search} />}
+        <ServiceEditor pages={await getPageOptions(service?.id)} groups={ordered.map(({ section, title }) => ({ section, title }))} entries={services} key={service?.id ?? "new"} service={service} redirects={sources} anchors={anchors} search={search} />}
     </main>;
   }
 

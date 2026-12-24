@@ -7,6 +7,11 @@ datasource db {
   provider = "postgresql"
 }
 
+model SpecialistFaq {
+  specialist String @id
+  blocks Json
+}
+
 model SiteContacts {
   address String @default("г. Тольятти, ул. Офицерская, 31, офис 10")
   id         Int    @id
@@ -38,11 +43,8 @@ model Article {
   blocks    Json     @default("[]")
   published Boolean  @default(false)
   updatedAt DateTime @updatedAt
-  categoryId String?
-  category ArticleCategory? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  categories ArticleCategory[]
   slugHistory ArticleSlugHistory[]
-
-  @@index([categoryId])
 }
 
 model ArticleSlugHistory {
@@ -181,4 +183,9 @@ model ServiceCategory {
   seoDescription String @default("")
   published Boolean @default(false)
   position Int
+}
+
+model TrainingGallery {
+  id Int @id
+  photos Json
 }

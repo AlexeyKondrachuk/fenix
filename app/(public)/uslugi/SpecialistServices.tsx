@@ -1,6 +1,14 @@
+import Link from "next/link";
 import { getPublishedServices, serviceHref } from "../../../lib/services";
 import ServiceCards from "./ServiceCards";
 import styles from "./services.module.scss";
+
+const childFormats = [
+  { title: "Нейропсихологическая диагностика", anchor: "child-neuro-title" },
+  { title: "Нейропсихологическая коррекция", anchor: "child-program-title" },
+  { title: "Онлайн-консультация детского психолога и нейропсихолога" },
+  { title: "Семейная консультация: родитель и ребёнок" },
+];
 
 export default async function SpecialistServices({ specialist }: { specialist: "adult" | "child" }) {
   const published = await getPublishedServices();
@@ -36,10 +44,20 @@ export default async function SpecialistServices({ specialist }: { specialist: "
       <ServiceCards services={formats} category={specialist} />
     </section>;
   }
-  if (!services.length) return null;
-
-  return <section className={styles.group} aria-labelledby="specialist-services">
+  return <section className={styles.childServices} aria-labelledby="specialist-services">
     <h2 id="specialist-services">Услуги специалиста</h2>
-    <ServiceCards services={services} category={specialist} />
+    <ul>
+      {childFormats.map(({ title, anchor }) => {
+        const service = published.find(item => item.title === title);
+        const href = service && serviceHref(service);
+        const destination = href && !href.startsWith("/detskiy-psiholog") ? href : "#child-booking-title";
+        return <li key={title} id={anchor}>
+          <Link href={destination}>
+            <h3>{title}</h3>
+            <span aria-hidden="true">↗</span>
+          </Link>
+        </li>;
+      })}
+    </ul>
   </section>;
 }

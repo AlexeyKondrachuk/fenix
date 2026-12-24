@@ -100,8 +100,16 @@ export default async function ContactsPage() {
                 <address>{contacts.address}</address>
                 {contacts.address === centerAddress && (
                   <dl className={styles.offices}>
-                    <div><dt>Офис 1</dt><dd>2-й подъезд, 1-й этаж, кабинет 7</dd></div>
-                    <div><dt>Офис 2</dt><dd>7-й подъезд, 2-й этаж, кабинет 26А</dd></div>
+                    <div>
+                      <dt>Офис 1</dt>
+                      <dd>2-й подъезд, 1-й этаж, кабинет 7</dd>
+                      <dd>Индивидуальная психотерапия у взрослых</dd>
+                    </div>
+                    <div>
+                      <dt>Офис 2</dt>
+                      <dd>7-й подъезд, 2-й этаж, кабинет 26А</dd>
+                      <dd>Проведение тренингов и занятия с детским нейропсихологом</dd>
+                    </div>
                   </dl>
                 )}
                 <p className={styles.note}>

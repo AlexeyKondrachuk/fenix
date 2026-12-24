@@ -16,10 +16,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     getPublishedServices(),
   ]);
   return [
+    { url: `${origin}/medicinskiy-centr-feniks` },
     { url: `${origin}/articles` },
     { url: `${origin}/uslugi` },
-    { url: `${origin}/psihologicheskie-testy` },
-    { url: `${origin}/meditacii-online` },
     ...(await getServiceCategories()).filter(section => section.published).map(section => ({ url: origin + section.href })),
     ...services.flatMap(service => service.kind === "draft" && service.slug
       ? [{ url: origin + servicePath(service.slug) }] : []),

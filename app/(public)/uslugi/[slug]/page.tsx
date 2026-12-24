@@ -32,7 +32,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const indexable = Boolean(origin);
   return {
     title: service.seoTitle.trim() ? { absolute: service.seoTitle.trim() } : `${service.title} — Феникс`,
-    description: service.seoDescription.trim() || service.summary,
+    description: service.seoDescription.trim() || service.summary.trim() || undefined,
     alternates: { canonical: (origin || "") + servicePath(slug) },
     robots: { index: indexable, follow: indexable },
   };
