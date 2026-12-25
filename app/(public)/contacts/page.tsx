@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import { pageMetadata } from "../../../lib/site-seo";
 import Breadcrumbs from "../../../components/Breadcrumbs";
 import YandexMap from "../../../components/YandexMap/YandexMap";
 import MenuIcon from "../../../components/icons/MenuIcon";
@@ -8,11 +8,11 @@ import { centerAddress, getContacts, getSpecialistChannels } from "../../../lib/
 import styles from "./page.module.scss";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = {
-  title: "Контакты — Феникс",
-  description:
-    "Контакты центра «Феникс» в Тольятти. Запись к психотерапевту, детскому и семейному психологу.",
-};
+export const metadata = pageMetadata(
+  "/contacts",
+  "Контакты",
+  "Контакты центра «Феникс» в Тольятти. Запись к психотерапевту, детскому и семейному психологу.",
+);
 
 export default async function ContactsPage() {
   const contacts = await getContacts();

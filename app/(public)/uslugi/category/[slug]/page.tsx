@@ -1,7 +1,7 @@
 import { cache } from "react";
 import { notFound } from "next/navigation";
 import { db } from "../../../../../lib/db";
-import { siteUrl } from "../../../../../lib/article-seo";
+import { pageMetadata } from "../../../../../lib/site-seo";
 import site from "../../../../site.module.scss";
 import CategoryTemplate from "../../CategoryTemplate";
 
@@ -15,10 +15,10 @@ const sectionFor = cache(async (slug: string) => {
 
 export async function generateMetadata({ params }: Props) {
   const section = await sectionFor((await params).slug);
+  const seoTitle = section.seoTitle.trim();
   return {
-    title: section.seoTitle.trim() ? { absolute: section.seoTitle.trim() } : section.title,
-    description: section.seoDescription.trim() || section.description.trim().slice(0, 160) || undefined,
-    alternates: { canonical: (siteUrl() || "") + `/uslugi/category/${section.slug}` },
+    ...pageMetadata(`/uslugi/category/${section.slug}`, seoTitle || section.title, section.seoDescription.trim() || section.description.trim().slice(0, 160) || undefined),
+    ...(seoTitle ? { title: { absolute: seoTitle } } : {}),
   };
 }
 

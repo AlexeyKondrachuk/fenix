@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import { pageMetadata } from "../../../lib/site-seo";
 import Breadcrumbs from "../../../components/Breadcrumbs";
 import SpecialistPhoto from "../../../components/SpecialistPhoto";
 import ProfileIcon from "../../../components/icons/ProfileIcon";
@@ -14,10 +14,11 @@ import layout from "../psyhoterapevt/page.module.scss";
 import styles from "./page.module.scss";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = {
-  title: "Детский психолог Волкова Алла Владимировна — Феникс",
-  description: "Детский клинический психолог, нейропсихолог Алла Владимировна Волкова. Сенсомоторная интеграция и нейрокоррекция для детей от 3 до 7 лет в центре «Феникс».",
-};
+export const metadata = pageMetadata(
+  "/detskiy-psiholog",
+  "Детский психолог Волкова Алла Владимировна",
+  "Детский клинический психолог, нейропсихолог Алла Владимировна Волкова. Сенсомоторная интеграция и нейрокоррекция для детей от 3 до 7 лет в центре «Феникс».",
+);
 
 const fullName = "Волкова Алла Владимировна";
 const qualifications = [

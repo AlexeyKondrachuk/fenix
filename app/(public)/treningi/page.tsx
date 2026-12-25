@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import { pageMetadata } from "../../../lib/site-seo";
 import Link from "next/link";
 import Breadcrumbs from "../../../components/Breadcrumbs";
 import ActionLink from "../../../components/ActionLink";
@@ -11,7 +11,11 @@ import { getTrainings } from "../../../lib/trainings";
 import { upcomingTrainings } from "../../../lib/trainings-data";
 import styles from "../../../components/trainings/trainings.module.scss";
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Психологические тренинги — Феникс", description: "Расписание психотерапевтических групп и тренингов центра «Феникс». Программы, даты, стоимость и условия участия." };
+export const metadata = pageMetadata(
+  "/treningi",
+  "Психологические тренинги",
+  "Расписание психотерапевтических групп и тренингов центра «Феникс». Программы, даты, стоимость и условия участия.",
+);
 const benefits = [
   { icon: "people" as const, text: "Групповая психотерапия" }, { icon: "lotus" as const, text: "Глубокая личностная работа" },
   { icon: "shield" as const, text: "Поддержка и безопасная среда" }, { icon: "leaf" as const, text: "Осознанность, ресурсы и изменения" },

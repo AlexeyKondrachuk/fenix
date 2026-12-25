@@ -1,7 +1,7 @@
 import Link from "next/link";
 import PolicyPage from "../../../components/PolicyPage";
 
-export const metadata = { title: "Политика конфиденциальности", description: "Информация о конфиденциальности и использовании сайта центра Феникс." };
+export const metadata = { title: "Политика конфиденциальности", description: "Информация о конфиденциальности и использовании сайта центра Феникс.", robots: { index: false, follow: true } };
 
 export default function PrivacyPolicy() {
   return <PolicyPage title="Политика конфиденциальности">

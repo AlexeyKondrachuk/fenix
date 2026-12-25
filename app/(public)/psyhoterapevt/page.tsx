@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import { pageMetadata } from "../../../lib/site-seo";
 import Breadcrumbs from "../../../components/Breadcrumbs";
 import PsychotherapistIntro from "../../../components/psychotherapist/PsychotherapistIntro";
 import EducationSection from "../../../components/psychotherapist/EducationSection";
@@ -14,7 +14,11 @@ import SpecialistServices from "../uslugi/SpecialistServices";
 import styles from "./page.module.scss";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = { title: "Психотерапевт Волков Виталий Владимирович — Феникс", description: "Врач-психотерапевт, клинический психолог, кандидат медицинских наук. Индивидуальная и групповая психотерапия в центре «Феникс»." };
+export const metadata = pageMetadata(
+  "/psyhoterapevt",
+  "Психотерапевт Волков Виталий Владимирович",
+  "Врач-психотерапевт, клинический психолог, кандидат медицинских наук. Индивидуальная и групповая психотерапия в центре «Феникс».",
+);
 
 export default async function PsychotherapistPage({ searchParams }: { searchParams: Promise<{ reviewPage?: string | string[] }> }) {
   const { reviewPage } = await searchParams;

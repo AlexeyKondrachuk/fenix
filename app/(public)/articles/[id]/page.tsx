@@ -3,6 +3,7 @@ import { cache } from "react";
 import { articlePath, articleSeo, siteUrl } from "../../../../lib/article-seo";
 import { titleSlug } from "../../../../lib/article-slug";
 import Breadcrumbs from "../../../../components/Breadcrumbs";
+import JsonLd from "../../../../components/JsonLd";
 import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
 import ArticlePhotos from "../../../../components/ArticlePhotos";
@@ -41,7 +42,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   const origin = siteUrl();
   const url = `${origin || ""}${articlePath(article)}`;
   const images = image && origin ? [{ url: origin + image, alt: imageAlt || article.title }] : undefined;
-  return { title, description, robots: { index: true, follow: true },
+  return { title, description,
     alternates: { canonical: url },
     openGraph: { type: "article", title, description, url, siteName: "Феникс", locale: "ru_RU", modifiedTime: article.updatedAt.toISOString(), images },
     twitter: { card: images ? "summary_large_image" : "summary", title, description, images },
@@ -72,7 +73,7 @@ export default async function Article({ params }: { params: Promise<{ id: string
   }) : []]);
   const targetPaths = new Map(targets.map(target => [target.id, articlePath(target)]));
   return <main className={`${styles.main} ${styles.detail}${cover ? ` ${styles.detailWithCover}` : ""}`}>
-    <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData).replace(/</g, "\\u003c") }} />
+    <JsonLd data={structuredData} />
     <Breadcrumbs items={[{ label: "\u0413\u043b\u0430\u0432\u043d\u0430\u044f", href: "/" }, { label: "\u0421\u0442\u0430\u0442\u044c\u0438", href: "/articles" }, { label: article.title }]} />
     <Link className={styles.back} href="/articles">← Все статьи</Link>
     <article className={`${styles.article}${cover ? ` ${styles.articleWithCover}` : ""}`}>

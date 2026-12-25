@@ -1,10 +1,9 @@
-import type { Metadata } from "next";
+import { pageMetadata } from "../../../lib/site-seo";
 import Link from "next/link";
 import Breadcrumbs from "../../../components/Breadcrumbs";
 import MenuIcon from "../../../components/icons/MenuIcon";
 import ProfileIcon from "../../../components/icons/ProfileIcon";
 import InternalLinkText from "../../../components/InternalLinkText";
-import { siteUrl } from "../../../lib/article-seo";
 import { getInternalLinkRanges } from "../../../lib/internal-links";
 import { catalogHeading, catalogIntro, catalogSource, catalogSubgroupId } from "../../../lib/internal-link-text";
 import { serviceCatalogItemId } from "../../../lib/service-options";
@@ -18,11 +17,11 @@ import ServiceCards from "./ServiceCards";
 import styles from "./services.module.scss";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = {
-  title: "Услуги — Феникс",
-  description: "Психотерапия для взрослых и детская психология в центре «Феникс» в Тольятти.",
-  alternates: { canonical: `${siteUrl() || ""}/uslugi` },
-};
+export const metadata = pageMetadata(
+  "/uslugi",
+  "Услуги",
+  "Психотерапия для взрослых и детская психология в центре «Феникс» в Тольятти.",
+);
 
 const tabLabels = { adult: "Взрослые", child: "Дети", methods: "Методы", formats: "Форматы" } as const;
 

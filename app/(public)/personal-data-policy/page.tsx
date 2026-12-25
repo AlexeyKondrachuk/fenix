@@ -1,6 +1,6 @@
 import PolicyPage from "../../../components/PolicyPage";
 
-export const metadata = { title: "Политика обработки персональных данных", description: "Цели и основания обработки персональных данных, права посетителей сайта центра Феникс." };
+export const metadata = { title: "Политика обработки персональных данных", description: "Цели и основания обработки персональных данных, права посетителей сайта центра Феникс.", robots: { index: false, follow: true } };
 
 export default function PersonalDataPolicy() {
   return <PolicyPage title="Политика обработки персональных данных">

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound, permanentRedirect } from "next/navigation";
 import { cache } from "react";
 import Breadcrumbs from "../../../../components/Breadcrumbs";
-import { siteUrl } from "../../../../lib/article-seo";
+import { pageMetadata } from "../../../../lib/site-seo";
 import { servicePath } from "../../../../lib/service-options";
 import { getPublishedService, getServiceCategory } from "../../../../lib/services";
 import { getInternalLinkRanges } from "../../../../lib/internal-links";
@@ -28,13 +28,10 @@ const getServiceForRoute = cache(async (slug: string) => {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const service = await getServiceForRoute(slug);
-  const origin = siteUrl();
-  const indexable = Boolean(origin);
+  const seoTitle = service.seoTitle.trim();
   return {
-    title: service.seoTitle.trim() ? { absolute: service.seoTitle.trim() } : `${service.title} — Феникс`,
-    description: service.seoDescription.trim() || service.summary.trim() || undefined,
-    alternates: { canonical: (origin || "") + servicePath(slug) },
-    robots: { index: indexable, follow: indexable },
+    ...pageMetadata(servicePath(service.slug || slug), seoTitle || service.title, service.seoDescription.trim() || service.summary.trim() || undefined),
+    ...(seoTitle ? { title: { absolute: seoTitle } } : {}),
   };
 }
 

@@ -1,11 +1,15 @@
+import { pageMetadata } from "../../../lib/site-seo";
 import Breadcrumbs from "../../../components/Breadcrumbs";
+import JsonLd from "../../../components/JsonLd";
 import CertificatesSection from "../../../components/psychotherapist/CertificatesSection";
+import { siteUrl } from "../../../lib/article-seo";
 import styles from "./page.module.scss";
 
-export const metadata = {
-  title: "Об ООО ФЕНИКС",
-  description: "Адреса, контакты, график работы, сведения о персонале и лицензиях медицинского центра «Феникс» в Тольятти.",
-};
+export const metadata = pageMetadata(
+  "/medicinskiy-centr-feniks",
+  "Об ООО ФЕНИКС",
+  "Адреса, контакты, график работы, сведения о персонале и лицензиях медицинского центра «Феникс» в Тольятти.",
+);
 
 const phones = [
   ["+78482950303", "+7 (8482) 95-03-03"],
@@ -42,7 +46,24 @@ const staff = [
 ];
 
 export default function AboutCenterPage() {
+  const origin = siteUrl();
   return <main className={styles.main}>
+    {origin && <JsonLd data={{
+      "@context": "https://schema.org",
+      "@type": "MedicalClinic",
+      "@id": `${origin}/#clinic`,
+      name: "Медицинский центр «Феникс»",
+      url: `${origin}/medicinskiy-centr-feniks`,
+      telephone: phones[0][0],
+      address: {
+        "@type": "PostalAddress",
+        streetAddress: "ул. Офицерская, д. 35",
+        addressLocality: "Тольятти",
+        addressRegion: "Самарская область",
+        postalCode: "445044",
+        addressCountry: "RU",
+      },
+    }} />}
     <Breadcrumbs items={[{ label: "Главная", href: "/" }, { label: "Об ООО ФЕНИКС" }]} />
     <header className={styles.hero}>
       <h1>Об ООО ФЕНИКС</h1>

@@ -8,7 +8,7 @@ import TrainingDates from "../../../../components/trainings/TrainingDates";
 import TrainingContact from "../../../../components/trainings/TrainingContact";
 import TrainingPhotos from "../../../../components/trainings/TrainingPhotos";
 import { getTraining } from "../../../../lib/trainings";
-import { siteUrl } from "../../../../lib/article-seo";
+import { pageMetadata } from "../../../../lib/site-seo";
 import styles from "../../../../components/trainings/trainings.module.scss";
 export const dynamic = "force-dynamic";
 type Props = { params: Promise<{ slug: string }> };
@@ -17,14 +17,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!training) notFound();
   const title = training.seoTitle?.trim() || training.title;
   const description = training.seoDescription?.trim() || training.summary;
-  const origin = siteUrl();
-  const url = origin ? `${origin}/treningi/${training.slug}` : undefined;
-  return {
-    title, description,
-    ...(url ? { alternates: { canonical: url }, robots: { index: true, follow: true } } : {}),
-    openGraph: { type: "website", title, description, url },
-    twitter: { card: "summary", title, description },
-  };
+  return pageMetadata(`/treningi/${training.slug}`, title, description);
 }
 export default async function TrainingPage({ params }: Props) {
   const training = await getTraining((await params).slug);

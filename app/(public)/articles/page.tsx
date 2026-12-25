@@ -1,4 +1,5 @@
-import { articlePath, siteUrl } from "../../../lib/article-seo";
+import { pageMetadata } from "../../../lib/site-seo";
+import { articlePath } from "../../../lib/article-seo";
 import Breadcrumbs from "../../../components/Breadcrumbs";
 import Link from "next/link";
 import { db } from "../../../lib/db";
@@ -8,12 +9,11 @@ import ProfileIcon, { type ProfileIconName } from "../../../components/icons/Pro
 import styles from "./articles.module.scss";
 import ArticleAuthorIcon from "../../../components/icons/ArticleAuthorIcon";
 
-export const metadata = {
-  title: "Статьи",
-  description: "Материалы центра Феникс о чувствах, отношениях и заботе о себе.",
-  robots: { index: true, follow: true },
-  alternates: { canonical: `${siteUrl() || ""}/articles` },
-};
+export const metadata = pageMetadata(
+  "/articles",
+  "Статьи",
+  "Материалы центра Феникс о чувствах, отношениях и заботе о себе.",
+);
 export const dynamic = "force-dynamic";
 
 const categoryIcons: Record<string, ProfileIconName> = {

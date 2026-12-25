@@ -17,6 +17,7 @@ const nextConfig: NextConfig = {
       { source: "/psihologicheskie-treningi", destination: "/treningi", permanent: true },
       { source: "/metody-psihoterapii", destination: "/uslugi?category=methods#methods", permanent: true },
       { source: "/kontakty-feniks", destination: "/contacts", permanent: true },
+      { source: "/psihologicheskie-stati", destination: "/articles", permanent: true },
       { source: "/sections/contacts", destination: "/contacts", permanent: true },
       { source: "/sections/psychotherapist", destination: "/psyhoterapevt", permanent: true },
       { source: "/sections/child-psychology", destination: "/detskiy-psiholog", permanent: true },

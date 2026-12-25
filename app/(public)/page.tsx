@@ -8,13 +8,14 @@ import ActionLink from "../../components/ActionLink";
 import ProfileIcon from "../../components/icons/ProfileIcon";
 import TrainingIcon from "../../components/icons/TrainingIcon";
 import Reviews from "../../components/reviews/Reviews";
-import type { Metadata } from "next";
+import { pageMetadata } from "../../lib/site-seo";
 
 export const dynamic = "force-dynamic";
-export const metadata: Metadata = {
-  title: "Психологическая помощь в Тольятти и онлайн",
-  description: "Центр «Феникс». Индивидуальная и групповая психотерапия для взрослых, детская нейропсихология и семейные консультации.",
-};
+export const metadata = pageMetadata(
+  "/",
+  "Психологическая помощь в Тольятти и онлайн",
+  "Центр «Феникс». Индивидуальная и групповая психотерапия для взрослых, детская нейропсихология и семейные консультации.",
+);
 
 const homeFormatIds = new Set([
   "service-adult-individual",
