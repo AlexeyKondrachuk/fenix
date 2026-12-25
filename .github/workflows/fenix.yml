@@ -34,6 +34,7 @@ jobs:
         run: |
           set -euo pipefail
           bash -n deploy/update.sh
+          bash -n deploy/renew-certificate.sh
           image="ghcr.io/${GITHUB_REPOSITORY,,}"
           printf '%s' "$GHCR_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
           docker buildx build --platform linux/amd64 --push \

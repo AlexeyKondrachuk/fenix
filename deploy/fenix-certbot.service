@@ -1,0 +1,11 @@
+[Unit]
+Description=Renew the Fenix HTTPS certificate
+Requires=docker.service
+After=docker.service network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=fnx
+WorkingDirectory=/home/fnx/fenix
+ExecStart=/bin/bash /home/fnx/fenix/deploy/renew-certificate.sh

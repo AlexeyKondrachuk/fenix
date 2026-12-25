@@ -1,6 +1,21 @@
 # Деплой «Феникса» на VPS
 
-На сервере понадобятся Docker Engine с Compose и открытый порт 80. Временная конфигурация Nginx открывает сайт по HTTP на IP сервера. Next.js и PostgreSQL доступны внутри сети Compose. Когда будет готов домен, настройте HTTPS перед использованием админки через интернет.
+На сервере понадобятся Docker Engine с Compose и открытые порты 80 и 443. Для запуска текущей конфигурации Nginx заранее выпустите или восстановите сертификат для `psyhoterapevt.pro` и `www.psyhoterapevt.pro` с именем `psyhoterapevt.pro` в `/etc/letsencrypt`. Сохраните оба каталога сертификата в `live` и `archive`. При первоначальном выпуске без работающего веб-сервера можно пройти проверку DNS-01. Next.js и PostgreSQL доступны внутри сети Compose.
+
+## Автопродление сертификата
+
+После первого успешного деплоя с HTTPS один раз выполните на VPS под `fnx`:
+
+```sh
+cd /home/fnx/fenix
+bash deploy/renew-certificate.sh --dry-run &&
+  sudo install -m 0644 deploy/fenix-certbot.service deploy/fenix-certbot.timer /etc/systemd/system/ &&
+  sudo systemctl daemon-reload &&
+  sudo systemctl enable --now fenix-certbot.timer
+systemctl list-timers fenix-certbot.timer
+```
+
+Таймер дважды в сутки запускает Certbot от пользователя `fnx` с доступом к Docker. После успешной проверки Certbot скрипт проверяет конфигурацию Nginx и перечитывает сертификат. Журнал доступен через `sudo journalctl -u fenix-certbot.service`.
 
 ## Образ из GitHub Actions
 
@@ -11,7 +26,7 @@ Workflow **Fenix VPS** на каждый пуш в `main` собирает об�
 ## Первый запуск и перенос
 
 1. Скопируйте `deploy/production.env.example` в `.env.production`, ограничьте доступ к файлу командой `chmod 600 .env.production` и заполните значения. Один и тот же случайный пароль PostgreSQL укажите в обоих полях, например из `openssl rand -hex 32`. Секрет сессии и пароль админки задайте отдельно. Ключ карт подставляется при сборке образа.
-2. Создайте `deploy-data/media`. Для проверки по IP можно оставить `SITE_URL` пустым. Перед запуском на домене настройте HTTPS с сертификатом для `psyhoterapevt.pro`, постоянные перенаправления с HTTP и используемых альтернативных имён на `https://psyhoterapevt.pro` с сохранением пути и параметров. Прокси должен передавать `Host: psyhoterapevt.pro` приложению. Задайте `SITE_URL=https://psyhoterapevt.pro` в `.env.production` и пересоздайте контейнер приложения, чтобы загрузить новое значение. Проверьте `/robots.txt`, `/sitemap.xml`, `/llms.txt` и canonical на главной перед отправкой карты сайта в Google Search Console и Яндекс Вебмастер.
+2. Создайте `deploy-data/media` и `deploy-data/acme`. Боевой `SITE_URL` задан в `compose.prod.yaml`. Nginx перенаправляет HTTP и `www` на основной HTTPS-адрес. Проверка HTTP-01 остаётся доступна по `/.well-known/acme-challenge/` из `deploy-data/acme`. Проверьте `/robots.txt`, `/sitemap.xml`, `/llms.txt` и canonical на главной перед отправкой карты сайта в Google Search Console и Яндекс Вебмастер.
 3. Для переноса скачайте в старой админке **оба** архива: базу и фото/видео. На время создания пары копий приостановите обновление контента. Передайте архивы на VPS по SSH и выполните команды ниже из каталога проекта. Для установки с пустой базой пропустите восстановление базы и распаковку медиа.
 
 ```sh

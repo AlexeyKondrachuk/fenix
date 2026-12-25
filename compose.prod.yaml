@@ -19,6 +19,7 @@ services:
     env_file: ${FENIX_ENV_FILE:-.env.production}
     environment:
       ARTICLE_UPLOAD_DIR: /media/fenix
+      SITE_URL: https://psyhoterapevt.pro
       DATABASE_BACKUP_MODE: pg_dump
       NGINX_MEDIA_OFFLOAD: "1"
     volumes:
@@ -37,10 +38,13 @@ services:
     restart: unless-stopped
     ports:
       - "80:80"
+      - "443:443"
     volumes:
       - ./deploy/nginx.conf:/etc/nginx/conf.d/default.conf:ro
       - ./deploy-data/acme:/var/www/acme:ro
       - ./deploy-data/media:/media/fenix:ro
+      - /etc/letsencrypt/live/psyhoterapevt.pro:/etc/letsencrypt/live/psyhoterapevt.pro:ro
+      - /etc/letsencrypt/archive/psyhoterapevt.pro:/etc/letsencrypt/archive/psyhoterapevt.pro:ro
     depends_on:
       app:
         condition: service_healthy
