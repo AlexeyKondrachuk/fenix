@@ -23,7 +23,7 @@ export async function getPageOptions(excludeId?: string | null) {
       { title: "Услуги", href: "/uslugi" },
       { title: "Психотерапевт", href: "/psyhoterapevt" },
       { title: "Детский психолог", href: "/detskiy-psiholog" },
-      { title: "Тренинги", href: "/treningi" },
+      { title: "Тренинги", href: "/psihologicheskie-treningi" },
       { title: "Медитации", href: "/meditacii-online" },
       { title: "Психологические тесты", href: "/psihologicheskie-testy" },
       { title: "Статьи", href: "/articles" },
@@ -31,7 +31,7 @@ export async function getPageOptions(excludeId?: string | null) {
     ] },
     { label: "Услуги", items: services.flatMap(({ slug, title }) => slug ? [{ title, href: servicePath(slug) }] : []) },
     { label: "Категории услуг", items: categories.map(({ slug, title }) => ({ title, href: `/uslugi/category/${slug}` })) },
-    { label: "Тренинги", items: trainings.map(({ slug, title }) => ({ title, href: `/treningi/${slug}` })) },
+    { label: "Тренинги", items: trainings.map(({ slug, title }) => ({ title, href: `/psihologicheskie-treningi/${slug}` })) },
     { label: "Статьи", items: articles.map(article => ({ title: article.title, href: articlePath(article) })) },
   ];
 }

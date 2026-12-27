@@ -5,7 +5,7 @@ const socialImage = "/web-app-manifest-512x512.png";
 
 export const indexablePagePaths = [
   "/", "/psyhoterapevt", "/detskiy-psiholog", "/contacts",
-  "/medicinskiy-centr-feniks", "/uslugi", "/treningi", "/articles",
+  "/medicinskiy-centr-feniks", "/uslugi", "/psihologicheskie-treningi", "/articles",
 ] as const;
 
 export function pageMetadata(path: string, title: string, description?: string): Metadata {

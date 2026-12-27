@@ -25,7 +25,7 @@ export default async function SpecialistServices({ specialist }: { specialist: "
       {
         id: "service-adult-group",
         title: "Групповая психотерапия",
-        href: "/treningi",
+        href: "/psihologicheskie-treningi",
         summary: "Работа с личным запросом в группе. Программы, направления и расписание ближайших встреч.",
       },
       {

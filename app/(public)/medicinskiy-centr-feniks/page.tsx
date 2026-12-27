@@ -5,6 +5,8 @@ import CertificatesSection from "../../../components/psychotherapist/Certificate
 import { siteUrl } from "../../../lib/article-seo";
 import styles from "./page.module.scss";
 
+const organizationName = "ООО «Медицинский центр «Феникс»";
+
 export const metadata = pageMetadata(
   "/medicinskiy-centr-feniks",
   "Об ООО ФЕНИКС",
@@ -64,10 +66,10 @@ export default function AboutCenterPage() {
         addressCountry: "RU",
       },
     }} />}
-    <Breadcrumbs items={[{ label: "Главная", href: "/" }, { label: "Об ООО ФЕНИКС" }]} />
+    <Breadcrumbs items={[{ label: "Главная" }, { label: "Об ООО ФЕНИКС" }]} />
     <header className={styles.hero}>
       <h1>Об ООО ФЕНИКС</h1>
-      <p>ООО «Медицинский центр „Феникс“»</p>
+      <p>{organizationName}</p>
     </header>
 
     <div className={styles.grid}>
@@ -78,9 +80,9 @@ export default function AboutCenterPage() {
           <li>Подъезд № 2, офис 7</li>
           <li>Подъезд № 7, офис 26А</li>
         </ul>
-        <p className={styles.links}>{phones.map(([tel, label]) => <a key={tel} href={`tel:${tel}`}>{label}</a>)}</p>
-        <p className={styles.links}><a href="mailto:psy63@mail.ru">psy63@mail.ru</a><a href="mailto:v.volkov@bk.ru">v.volkov@bk.ru</a></p>
-        <p><a href="https://psyhoterapevt.pro">psyhoterapevt.pro</a></p>
+        <p className={styles.contactItems}>{phones.map(([tel, label]) => <span key={tel}>{label}</span>)}</p>
+        <p className={styles.contactItems}><span>psy63@mail.ru</span><span>v.volkov@bk.ru</span></p>
+        <p>psyhoterapevt.pro</p>
       </section>
       <section className={styles.panel}>
         <h2>Режим работы</h2>
@@ -93,7 +95,7 @@ export default function AboutCenterPage() {
     <section className={styles.panel}>
       <h2>Информация о юридическом лице</h2>
       <dl className={styles.details}>
-        <dt>Наименование</dt><dd>ООО «Медицинский центр „Феникс“»</dd>
+        <dt>Наименование</dt><dd>{organizationName}</dd>
         <dt>Директор</dt><dd>Волков Виталий Владимирович</dd>
         <dt>Лицензия</dt><dd>№ ЛО-63-01-002460 от 20 февраля 2014 года, выдана Министерством здравоохранения Самарской области</dd>
         <dt>ОГРН</dt><dd>1126324001033</dd>
@@ -108,8 +110,8 @@ export default function AboutCenterPage() {
 
     <section className={styles.panel}>
       <h2>Программа государственных гарантий</h2>
-      <p>ООО «Медицинский центр „Феникс“» не участвует в федеральной и территориальной программах государственных гарантий бесплатного оказания гражданам медицинской помощи.</p>
-      <a href="https://minzdrav.samregion.ru/documents/postanovleniya-resheniya-polozheniya/document3125.html">Территориальная программа государственных гарантий</a>
+      <p>{organizationName} не участвует в федеральной и территориальной программах государственных гарантий бесплатного оказания гражданам медицинской помощи.</p>
+      <p>Территориальная программа государственных гарантий</p>
     </section>
 
     <section aria-labelledby="agencies-title">
@@ -119,10 +121,10 @@ export default function AboutCenterPage() {
           <h3>{agency.name}</h3>
           <p>{agency.address}</p>
           <p>Телефон {agency.phone}</p>
-          <p className={styles.links}>
-            {agency.email && <a href={`mailto:${agency.email}`}>{agency.email}</a>}
-            {agency.website && <a href={agency.website}>Официальный сайт</a>}
-          </p>
+          {(agency.email || agency.website) && <p className={styles.contactItems}>
+            {agency.email && <span>{agency.email}</span>}
+            {agency.website && <span>{agency.website}</span>}
+          </p>}
         </article>)}
       </div>
     </section>

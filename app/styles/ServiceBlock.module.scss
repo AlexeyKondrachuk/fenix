@@ -31,4 +31,16 @@
     li::marker { color: inherit; }
     &::placeholder { color: inherit; }
   }
+
+  @each $name, $color in (
+    "graphite": brand.$graphite,
+    "green": brand.$green,
+    "gold": brand.$gold,
+    "gold-line": brand.$gold-line,
+    "milk": brand.$milk,
+    "sage": brand.$sage,
+    "peach": brand.$peach
+  ) {
+    &[data-color="#{$name}"] { color: $color; }
+  }
 }

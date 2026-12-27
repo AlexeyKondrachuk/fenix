@@ -19,7 +19,7 @@ async function getReviews(requestedPage: string | string[] | undefined, speciali
     orderBy: [{ createdAt: "desc" }, { id: "desc" }],
     skip: (page - 1) * pageSize,
     take: pageSize,
-    select: { id: true, name: true, specialist: true, createdAt: true, text: true, rating: true, media: { select: { id: true, mimeType: true } } },
+    select: { id: true, name: true, specialist: true, text: true, rating: true, media: { select: { id: true, mimeType: true } } },
   });
   return { reviews, page, lastPage };
 }

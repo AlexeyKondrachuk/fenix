@@ -16,6 +16,16 @@ import { getServiceAnchors } from "./anchors";
 import { getPageOptions } from "./page-options";
 import styles from "./services.module.scss";
 
+function EditorNavigation({ back, label, preview }: { back: string; label: string; preview?: string }) {
+  if (!preview) return <Link href={back}>{label}</Link>;
+  return <div className={styles.editorNavigation}>
+    <Link href={back}>{label}</Link>
+    <Link href={preview} target="_blank" rel="noopener" className={styles.previewButton}>
+      Предпросмотр сохранённой страницы ↗
+    </Link>
+  </div>;
+}
+
 export default async function AdminServices({ searchParams }: {
   searchParams: Promise<{ id?: string; new?: string; category?: string; createCategory?: string; anchor?: string; preview?: string; q?: string | string[] }>;
 }) {
@@ -51,11 +61,9 @@ export default async function AdminServices({ searchParams }: {
       </main>;
     }
     return <main className={`${site.content} ${styles.editorPage}`}>
-      <Link href="/admin/services">← Все услуги</Link>
+      <EditorNavigation back="/admin/services" label="← Все услуги"
+        preview={category ? `/admin/services?category=${category.slug}&preview=1` : undefined} />
       <h1>{category ? "Редактирование категории" : "Новая категория для взрослых"}</h1>
-      {category && <p><Link href={`/admin/services?category=${category.slug}&preview=1`} target="_blank">
-        Предпросмотр сохранённой страницы ↗
-      </Link></p>}
       {category?.published && <p><Link href={`/uslugi/category/${category.slug}`}>Открыть страницу ↗</Link></p>}
       {query.category && !category ? <p>Категория не найдена.</p> :
         <CategoryEditor key={category?.slug ?? "new"} category={category}
@@ -84,11 +92,9 @@ export default async function AdminServices({ searchParams }: {
       </main>;
     }
     return <main className={`${site.content} ${styles.editorPage}`}>
-      <Link href={listUrl}>{search ? "← К результатам поиска" : "← Все услуги"}</Link>
+      <EditorNavigation back={listUrl} label={search ? "← К результатам поиска" : "← Все услуги"}
+        preview={service?.kind === "draft" ? `/admin/services?id=${service.id}&preview=1${searchSuffix}` : undefined} />
       <h1>{service?.category === "methods" ? "Редактирование метода" : query.id ? "Редактирование пункта каталога" : "Новый пункт каталога"}</h1>
-      {service?.kind === "draft" && <p><Link href={`/admin/services?id=${service.id}&preview=1${searchSuffix}`} target="_blank">
-        Предпросмотр сохранённой страницы ↗
-      </Link></p>}
       {query.id && !service ? <p>Пункт каталога не найден.</p> :
         <ServiceEditor pages={await getPageOptions(service?.id)} groups={ordered.map(({ section, title }) => ({ section, title }))} entries={services} key={service?.id ?? "new"} service={service} redirects={sources} anchors={anchors} search={search} />}
     </main>;

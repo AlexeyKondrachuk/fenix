@@ -1,6 +1,7 @@
 import { createReadStream } from "node:fs";
 import { Readable } from "node:stream";
 import { authorized } from "../../../../../lib/admin-auth";
+import { hasSameAdminOrigin } from "../../../../../lib/admin-request-origin";
 import { createMediaBackup } from "../../../../../lib/media-backup";
 
 export const runtime = "nodejs";
@@ -11,7 +12,7 @@ const headers = { "Cache-Control": "private, no-store", "X-Content-Type-Options"
 
 export async function POST(request: Request) {
   if (!await authorized()) return Response.json({ error: "Войдите в админку." }, { status: 401, headers });
-  if (request.headers.get("origin") !== new URL(request.url).origin) {
+  if (!hasSameAdminOrigin(request)) {
     return Response.json({ error: "Недопустимый запрос." }, { status: 403, headers });
   }
   if (running) return Response.json({ error: "Архив материалов уже готовится или скачивается. Попробуйте позже." }, { status: 409, headers });

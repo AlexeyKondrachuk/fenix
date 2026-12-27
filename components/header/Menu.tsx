@@ -13,7 +13,7 @@ const [therapist, child, , training] = navigation;
 const groups = [
   { ...therapist, href: "/psyhoterapevt", icon: "therapist" },
   { ...child, href: "/detskiy-psiholog", icon: "child" },
-  { ...training, href: "/treningi", icon: "training" },
+  { ...training, href: "/psihologicheskie-treningi", icon: "training" },
 ] as const;
 const icons = { meditations: "meditation", tests: "tests", articles: "articles" } as const;
 

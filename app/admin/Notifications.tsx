@@ -58,7 +58,7 @@ export default function Notifications() {
       if (key === "draft") text = "Черновик метода сохранён";
       query.delete("method");
     }
-    if (query.get("saved") === "1") text = path === "/admin/trainings" ? "Тренинг сохранён" : "Контакты сохранены";
+    if (query.get("saved") === "1") text = path === "/admin/psihologicheskie-treningi" ? "Тренинг сохранён" : "Контакты сохранены";
     if (query.get("categorySaved") === "1") text = "Категория создана";
     if (query.get("deleted") === "1") text = "Статья удалена";
     if (path === "/admin/hero" && query.get("status") === "saved") {

@@ -3,7 +3,7 @@ export const searchQueryLimit = 120;
 const sections = [
   { href: "/uslugi", label: "Услуги", keywords: "консультация методы форматы заболевания" },
   { href: "/articles", label: "Статьи", keywords: "публикации материалы" },
-  { href: "/treningi", label: "Тренинги", keywords: "расписание группы психотерапия интенсив даты стоимость" },
+  { href: "/psihologicheskie-treningi", label: "Тренинги", keywords: "расписание группы психотерапия интенсив даты стоимость" },
   { href: "/#directions", label: "Направления", keywords: "помощь консультация психология" },
   { href: "/psyhoterapevt", label: "Психотерапевт", keywords: "психотерапия взрослые" },
   { href: "/detskiy-psiholog", label: "Детский психолог", keywords: "дети подростки" },

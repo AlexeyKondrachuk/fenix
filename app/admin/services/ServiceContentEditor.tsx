@@ -2,7 +2,7 @@
 
 import { useState, type Dispatch, type SetStateAction } from "react";
 import { uploadAdminPhoto, validateAdminPhoto } from "../../../lib/admin-photo-upload";
-import { fontSizes, photoAlignments, photoWidths, serviceBlockAppearance, serviceBlockBackgrounds, serviceBlockFonts, serviceBlockLabels, servicePhotoUrl, type ServiceBlock } from "../../../lib/service-content";
+import { blockAlignments, fontSizes, photoWidths, serviceBlockAppearance, serviceBlockBackgrounds, serviceBlockColors, serviceBlockFonts, serviceBlockLabels, servicePhotoUrl, type ServiceBlock } from "../../../lib/service-content";
 import blockStyles from "../../styles/ServiceBlock.module.scss";
 import styles from "./services.module.scss";
 
@@ -89,7 +89,8 @@ export default function ServiceContentEditor({ blocks, setBlocks, active, onUplo
     <input type="hidden" name="contentBlocks" value={JSON.stringify(blocks)} />
     {blocks.map((block, index) => {
       const appearance = { className: blockStyles.block, ...serviceBlockAppearance(block) };
-      const bold = block.bold ?? (block.type === "h2" || block.type === "h3");
+      const heading = block.type === "h2" || block.type === "h3";
+      const bold = block.bold ?? heading;
       return <fieldset key={block.id}>
         <legend>{serviceBlockLabels[block.type]}</legend>
         <div className={styles.blockControls}>
@@ -112,6 +113,19 @@ export default function ServiceContentEditor({ blocks, setBlocks, active, onUplo
               {fontSizes.map(size => <option key={size} value={size}>{size} px</option>)}
             </select>
           </label>
+          <label>Цвет текста
+            <select value={block.color ?? ""} onChange={event =>
+              update(block.id, { color: (event.currentTarget.value || undefined) as ServiceBlock["color"] })}>
+              <option value="">По умолчанию</option>
+              {Object.entries(serviceBlockColors).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+            </select>
+          </label>
+          {heading && <label>Выравнивание заголовка
+            <select value={block.textAlign ?? "left"} onChange={event =>
+              update(block.id, { textAlign: event.currentTarget.value as ServiceBlock["textAlign"] })}>
+              {Object.entries(blockAlignments).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+            </select>
+          </label>}
           <div className={styles.emphasis}>
             <button type="button" aria-pressed={bold} onClick={() => update(block.id, { bold: !bold })}><b>Жирный</b></button>
             <button type="button" aria-pressed={!!block.italic} onClick={() => update(block.id, { italic: !block.italic })}><i>Курсив</i></button>
@@ -147,7 +161,7 @@ export default function ServiceContentEditor({ blocks, setBlocks, active, onUplo
                 const align = event.target.value as ServiceBlock["align"];
                 update(block.id, { align, wrap: align === "center" ? false : block.wrap });
               }}>
-                {Object.entries(photoAlignments).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
+                {Object.entries(blockAlignments).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
               </select>
             </label>
             <label>Ширина фото
@@ -174,7 +188,7 @@ export default function ServiceContentEditor({ blocks, setBlocks, active, onUplo
           <label>Описание фото (ALT)
             <input value={block.alt ?? ""} maxLength={300} onChange={event => update(block.id, { alt: event.target.value })} />
           </label>
-        </> : block.type === "h2" || block.type === "h3" ? <label>Текст заголовка
+        </> : heading ? <label>Текст заголовка
           <input {...appearance} required value={block.value} maxLength={300} onChange={event => update(block.id, { value: event.target.value })} />
         </label> : <label>{block.type === "list" ? "Пункты списка, каждый с новой строки" : "Текст"}
           <textarea {...appearance} required rows={block.type === "paragraph" ? 4 : 6} value={block.value} maxLength={40000}

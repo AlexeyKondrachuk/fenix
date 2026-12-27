@@ -1,24 +1,13 @@
 import { authorized } from "./admin-auth";
+import { hasSameAdminOrigin } from "./admin-request-origin";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { randomUUID } from "node:crypto";
 import sharp from "sharp";
 
-function sameUploadOrigin(request: Request) {
-  const origin = request.headers.get("origin");
-  if (!origin) return false;
-
-  const url = new URL(request.url);
-  // Nginx sets both forwarded headers before passing requests to the internal app.
-  const host = request.headers.get("x-forwarded-host") ?? request.headers.get("host") ?? url.host;
-  const protocol = request.headers.get("x-forwarded-proto") ?? url.protocol.slice(0, -1);
-  if ((protocol !== "http" && protocol !== "https") || /[\s,/\\@?#]/.test(host)) return false;
-  return origin === URL.parse(`${protocol}://${host}`)?.origin;
-}
-
 export async function uploadLibraryImage(request: Request, directory: string) {
   if (!await authorized()) return Response.json({ error: "Войдите в админку." }, { status: 401 });
-  if (!sameUploadOrigin(request)) return Response.json({ error: "Недопустимый запрос." }, { status: 403 });
+  if (!hasSameAdminOrigin(request)) return Response.json({ error: "Недопустимый запрос." }, { status: 403 });
   const limit = 12 * 1024 * 1024;
   if (Number(request.headers.get("content-length")) > limit) return Response.json({ error: "Максимальный размер фото — 10 МБ." }, { status: 413 });
   try {

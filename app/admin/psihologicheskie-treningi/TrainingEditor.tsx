@@ -41,7 +41,7 @@ export default function TrainingEditor({ id, initial }: { id: string; initial: T
     <fieldset disabled={pending || uploading} className={shared.fields}>
       <input type="hidden" name="id" value={id} /><input type="hidden" name="content" value={JSON.stringify(data)} />
       <label>Название тренинга<input required maxLength={250} value={data.title} onChange={e => update({ title: e.target.value, ...(!initial.slug && (!data.slug || data.slug === transliterate(data.title)) ? { slug: transliterate(e.target.value) } : {}) })} /></label>
-      <label>Адрес страницы<input required pattern="[a-z0-9]+(-[a-z0-9]+)*" maxLength={120} placeholder="nazvanie-treninga" value={data.slug} onChange={e => update({ slug: e.target.value })} /><small>/treningi/{data.slug || "nazvanie-treninga"} — латинские буквы, цифры и дефис.</small></label>
+      <label>Адрес страницы<input required pattern="[a-z0-9]+(-[a-z0-9]+)*" maxLength={120} placeholder="nazvanie-treninga" value={data.slug} onChange={e => update({ slug: e.target.value })} /><small>/psihologicheskie-treningi/{data.slug || "nazvanie-treninga"} — латинские буквы, цифры и дефис.</small></label>
       <label>Краткое описание для карточки<textarea required maxLength={1500} rows={3} value={data.summary} onChange={e => update({ summary: e.target.value })} /></label>
       <fieldset>
         <legend>SEO и превью ссылки</legend>
@@ -69,6 +69,6 @@ export default function TrainingEditor({ id, initial }: { id: string; initial: T
       <label>Порядок в расписании<input type="number" min={0} max={10000} required value={data.position} onChange={e => update({ position: Number(e.target.value) })} /></label>
       <label className={styles.checkbox}><input type="checkbox" checked={data.published} onChange={e => update({ published: e.target.checked })} />Опубликован — показывать на сайте</label>
     </fieldset>
-    <div className={shared.save}><button type="submit" disabled={pending || uploading}>{pending ? "Сохраняем…" : "Сохранить тренинг"}</button><span role="status" aria-live="polite">{state.error || (dirty ? "Есть несохранённые изменения" : "")}</span>{initial.published && initial.slug && <Link href={`/treningi/${initial.slug}`} target="_blank">Открыть на сайте ↗</Link>}</div>
+    <div className={shared.save}><button type="submit" disabled={pending || uploading}>{pending ? "Сохраняем…" : "Сохранить тренинг"}</button><span role="status" aria-live="polite">{state.error || (dirty ? "Есть несохранённые изменения" : "")}</span>{initial.published && initial.slug && <Link href={`/psihologicheskie-treningi/${initial.slug}`} target="_blank">Открыть на сайте ↗</Link>}</div>
   </form>;
 }

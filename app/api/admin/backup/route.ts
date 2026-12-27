@@ -1,4 +1,5 @@
 import { authorized } from "../../../../lib/admin-auth";
+import { hasSameAdminOrigin } from "../../../../lib/admin-request-origin";
 import { createDatabaseBackup } from "../../../../lib/database-backup";
 
 export const runtime = "nodejs";
@@ -9,8 +10,7 @@ const headers = { "Cache-Control": "private, no-store", "X-Content-Type-Options"
 
 export async function POST(request: Request) {
   if (!await authorized()) return Response.json({ error: "Войдите в админку." }, { status: 401, headers });
-  const origin = request.headers.get("origin");
-  if (!origin || origin !== new URL(request.url).origin) {
+  if (!hasSameAdminOrigin(request)) {
     return Response.json({ error: "Недопустимый запрос." }, { status: 403, headers });
   }
   if (running) return Response.json({ error: "Выгрузка уже выполняется. Попробуйте позже." }, { status: 409, headers });

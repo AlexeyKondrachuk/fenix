@@ -34,7 +34,7 @@ export const anchorPages = [
   { path: "/detskiy-psiholog", label: "Детский психолог", blocks: [
     { id: "child-booking-title", label: "Как записаться и подготовиться" },
   ] },
-  { path: "/treningi", label: "Тренинги", blocks: [
+  { path: "/psihologicheskie-treningi", label: "Тренинги", blocks: [
     { id: "schedule", label: "Расписание групп" },
     { id: "training-contact", label: "Запись на тренинг" },
   ] },

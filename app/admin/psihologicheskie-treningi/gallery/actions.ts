@@ -23,7 +23,7 @@ export async function saveGallery(_state: string, form: FormData) {
   } catch {
     return "Не удалось сохранить фотографии. Повторите попытку.";
   }
-  revalidatePath("/treningi");
-  revalidatePath("/admin/trainings/gallery");
+  revalidatePath("/psihologicheskie-treningi");
+  revalidatePath("/admin/psihologicheskie-treningi/gallery");
   return "Слайдер обновлён.";
 }

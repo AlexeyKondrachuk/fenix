@@ -8,7 +8,7 @@ import GalleryEditor from "./GalleryEditor";
 export default async function GalleryPage() {
   if (!await authorized()) redirect("/admin");
   return <main className={site.content}>
-    <Link href="/admin/trainings">← Все тренинги</Link>
+    <Link href="/admin/psihologicheskie-treningi">← Все тренинги</Link>
     <h1>Слайдер тренингов</h1>
     <p>Замените фотографии в верхней части страницы «Тренинги» и сохраните изменения.</p>
     <GalleryEditor slides={await getTrainingGallery()} />

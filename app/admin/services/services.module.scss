@@ -18,6 +18,32 @@
 
 main.editorPage { max-width: none; }
 
+.editorNavigation {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .75rem 1rem;
+  padding-block: .75rem;
+  background: brand.$milk;
+}
+
+.previewButton {
+  margin-inline-start: auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: brand.$control-min;
+  padding: .5rem 1rem;
+  border-radius: brand.$radius-small;
+  background: brand.$green;
+  color: brand.$milk;
+  text-align: center;
+  text-decoration: none;
+}
+
 form.editor {
   max-width: none;
   grid-template-columns: minmax(0, 1fr);

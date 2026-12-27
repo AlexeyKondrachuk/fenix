@@ -29,8 +29,8 @@ export async function saveTraining(_previous: SaveState, form: FormData): Promis
     if (error && typeof error === "object" && "code" in error && error.code === "P2002") return { error: "Этот адрес уже занят другим тренингом. Измените адрес страницы." };
     return { error: "Не удалось сохранить тренинг. Проверьте фотографии и подключение к базе. Изменения остались в форме." };
   }
-  revalidatePath("/treningi"); revalidatePath(`/treningi/${slug}`); revalidatePath("/admin/trainings");
-  if (previous && previous.slug !== slug) revalidatePath(`/treningi/${previous.slug}`);
-  if (!previous) redirect(`/admin/trainings?id=${id}&saved=1`);
+  revalidatePath("/psihologicheskie-treningi"); revalidatePath(`/psihologicheskie-treningi/${slug}`); revalidatePath("/admin/psihologicheskie-treningi");
+  if (previous && previous.slug !== slug) revalidatePath(`/psihologicheskie-treningi/${previous.slug}`);
+  if (!previous) redirect(`/admin/psihologicheskie-treningi?id=${id}&saved=1`);
   return { saved: true };
 }

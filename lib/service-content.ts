@@ -17,9 +17,18 @@ export const serviceBlockBackgrounds = {
   green: "Зелёный",
   graphite: "Графитовый",
 };
+export const serviceBlockColors = {
+  graphite: "Графитовый",
+  green: "Зелёный",
+  gold: "Золотой",
+  "gold-line": "Светло-золотой",
+  milk: "Молочный",
+  sage: "Шалфейный",
+  peach: "Персиковый",
+};
 
 export const photoWidths = [25, 33, 50, 75, 100] as const;
-export const photoAlignments = { left: "Слева", center: "По центру", right: "Справа" };
+export const blockAlignments = { left: "Слева", center: "По центру", right: "Справа" };
 
 export type ServiceBlock = {
   questions?: { question: string; answer: string }[];
@@ -29,11 +38,13 @@ export type ServiceBlock = {
   alt?: string;
   caption?: string;
   photoWidth?: typeof photoWidths[number];
-  align?: keyof typeof photoAlignments;
+  align?: keyof typeof blockAlignments;
   wrap?: boolean;
   font?: keyof typeof serviceBlockFonts;
   background?: keyof typeof serviceBlockBackgrounds;
   size?: number;
+  color?: keyof typeof serviceBlockColors;
+  textAlign?: keyof typeof blockAlignments;
   bold?: boolean;
   italic?: boolean;
   ordered?: boolean;
@@ -51,10 +62,12 @@ export function serviceBlockAppearance(block: ServiceBlock) {
   return {
     "data-font": block.font,
     "data-background": block.background,
+    "data-color": block.color,
     style: {
       fontSize: block.size ? `${block.size / 16}rem` : undefined,
       fontWeight: block.bold === undefined ? undefined : block.bold ? 700 : 400,
       fontStyle: block.italic ? "italic" : undefined,
+      textAlign: block.textAlign,
     },
   };
 }
@@ -64,9 +77,9 @@ function validBlock(raw: unknown): raw is ServiceBlock {
   const { caption, photoWidth, align, wrap } = raw as Partial<ServiceBlock>;
   if (caption !== undefined && (typeof caption !== "string" || caption.length > 500)) return false;
   if (photoWidth !== undefined && !photoWidths.includes(photoWidth)) return false;
-  if (align !== undefined && (typeof align !== "string" || !Object.hasOwn(photoAlignments, align))) return false;
+  if (align !== undefined && (typeof align !== "string" || !Object.hasOwn(blockAlignments, align))) return false;
   if (wrap !== undefined && typeof wrap !== "boolean") return false;
-  const { id, type, value, alt, font, background, size, bold, italic, ordered, legacyItemOffsets } = raw as Partial<ServiceBlock>;
+  const { id, type, value, alt, font, background, size, color, textAlign, bold, italic, ordered, legacyItemOffsets } = raw as Partial<ServiceBlock>;
   if (type === "faq") {
     const { questions } = raw as Partial<ServiceBlock>;
     if (typeof value !== "string" || value.length > 300 || !Array.isArray(questions) || !questions.length ||
@@ -77,6 +90,10 @@ function validBlock(raw: unknown): raw is ServiceBlock {
     (legacyBlockId.test(id) || /^[a-f0-9-]{36}$/.test(id)) &&
     Object.hasOwn(serviceBlockLabels, type) && typeof value === "string" && !!value.trim() &&
     (size === undefined || fontSizes.includes(size)) &&
+    (color === undefined || (type !== "photo" && type !== "faq" &&
+      typeof color === "string" && Object.hasOwn(serviceBlockColors, color))) &&
+    (textAlign === undefined || ((type === "h2" || type === "h3") &&
+      typeof textAlign === "string" && Object.hasOwn(blockAlignments, textAlign))) &&
     (bold === undefined || typeof bold === "boolean") &&
     (italic === undefined || typeof italic === "boolean") &&
     (ordered === undefined || (type === "list" && typeof ordered === "boolean")) &&
@@ -90,12 +107,14 @@ function validBlock(raw: unknown): raw is ServiceBlock {
 
 export function parseServiceBlocks(raw: unknown) {
   if (!Array.isArray(raw) || !raw.every(validBlock) || new Set(raw.map(block => block.id)).size !== raw.length) return null;
-  return raw.map(({ id, type, value, questions, alt, caption, photoWidth, align, wrap, font, background, size, bold, italic, ordered, legacyItemOffsets }) => ({
+  return raw.map(({ id, type, value, questions, alt, caption, photoWidth, align, wrap, font, background, size, color, textAlign, bold, italic, ordered, legacyItemOffsets }) => ({
     id, type, value: type === "legacy" ? value.replace(/\r\n?/g, "\n") : value.replace(/\r\n?/g, "\n").trim(),
     ...(type === "faq" && questions ? { questions: questions.map(({ question, answer }) => ({
       question: question.trim(), answer: answer.trim(),
     })) } : {}),
     ...(size ? { size } : {}),
+    ...(color ? { color } : {}),
+    ...(textAlign ? { textAlign } : {}),
     ...(bold !== undefined ? { bold } : {}),
     ...(italic ? { italic } : {}),
     ...(ordered ? { ordered } : {}),

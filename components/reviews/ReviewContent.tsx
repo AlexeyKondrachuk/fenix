@@ -12,7 +12,7 @@ const dateFormat = new Intl.DateTimeFormat("ru-RU", {
 });
 
 export default function ReviewContent({ review, textContent }: {
-  review: { name: string | null; specialist: string | null; createdAt: Date; rating: number; text: string; media: { id: string; mimeType: string }[] };
+  review: { name: string | null; specialist: string | null; createdAt?: Date; rating: number; text: string; media: { id: string; mimeType: string }[] };
   textContent?: ReactNode;
 }) {
   return <>
@@ -21,7 +21,7 @@ export default function ReviewContent({ review, textContent }: {
     </span>}
     <header className={styles.reviewAuthor}>
       <strong>{review.name || "Анонимно"}</strong>
-      <time dateTime={review.createdAt.toISOString()}>{dateFormat.format(review.createdAt)}</time>
+      {review.createdAt && <time dateTime={review.createdAt.toISOString()}>{dateFormat.format(review.createdAt)}</time>}
     </header>
     <div className={styles.rating} aria-label={`Оценка ${review.rating} из 5`} role="img">
       {"★".repeat(review.rating)}{"☆".repeat(5 - review.rating)}

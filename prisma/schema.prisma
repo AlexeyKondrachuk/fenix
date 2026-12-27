@@ -7,6 +7,12 @@ datasource db {
   provider = "postgresql"
 }
 
+model AdminLoginAttempt {
+  ip        String   @id
+  failures  Int
+  expiresAt DateTime
+}
+
 model SpecialistFaq {
   specialist String @id
   blocks Json

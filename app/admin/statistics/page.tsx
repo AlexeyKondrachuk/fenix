@@ -7,7 +7,7 @@ import site from "../../site.module.scss";
 import styles from "./statistics.module.scss";
 
 const mainPages = [
-  "/", "/uslugi", "/articles", "/treningi", "/contacts", "/psyhoterapevt", "/detskiy-psiholog",
+  "/", "/uslugi", "/articles", "/psihologicheskie-treningi", "/contacts", "/psyhoterapevt", "/detskiy-psiholog",
   "/privacy-policy", "/personal-data-policy",
 ];
 

@@ -54,9 +54,9 @@ export const getLinkTargets = cache(async () => {
           value: `service-part:${service.id}:${key}`, label: `${service.title} — ${label}`, href: `${serviceHref(service)}#service-${key}`,
         }));
     }),
-    ...trainings.map(training => ({ value: `training:${training.id}`, label: `Тренинг — ${training.title}`, href: `/treningi/${training.slug}` })),
+    ...trainings.map(training => ({ value: `training:${training.id}`, label: `Тренинг — ${training.title}`, href: `/psihologicheskie-treningi/${training.slug}` })),
     ...Object.entries({
-      "/": "Главная", "/articles": "Все статьи", "/treningi": "Все тренинги", "/contacts": "Контакты",
+      "/": "Главная", "/articles": "Все статьи", "/psihologicheskie-treningi": "Все тренинги", "/contacts": "Контакты",
       "/psyhoterapevt": "Психотерапевт", "/detskiy-psiholog": "Детский психолог",
       "/privacy-policy": "Политика конфиденциальности", "/personal-data-policy": "Обработка персональных данных",
     }).map(([href, label]) => ({ value: href, label, href })),

@@ -3,9 +3,11 @@ import { db } from "../../lib/db";
 import { getContacts, messengers, phones, specialistContacts } from "../../lib/site";
 import type { Metadata } from "next";
 
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
+import { isIP } from "node:net";
 import { redirect } from "next/navigation";
 import { authorized, matches, sessionToken } from "../../lib/admin-auth";
+import { checkAdminLoginAttempt } from "../../lib/admin-login-attempt";
 
 import styles from "../site.module.scss";
 import BackupDownload from "./BackupDownload";
@@ -15,9 +17,14 @@ export const metadata: Metadata = { title: "Админка", robots: { index: fa
 async function login(data: FormData) {
   "use server";
   const token = sessionToken();
-  if (!token || !matches(String(data.get("password") ?? ""), process.env.ADMIN_PASSWORD ?? "")) {
-    redirect("/admin?error=login");
-  }
+  if (!token) redirect("/admin?error=login");
+
+  // Production Nginx overwrites this header with the client IP.
+  const forwardedIp = (await headers()).get("x-forwarded-for") ?? "";
+  const ip = isIP(forwardedIp) ? forwardedIp : "unknown";
+  const validPassword = matches(String(data.get("password") ?? ""), process.env.ADMIN_PASSWORD ?? "");
+  const result = await checkAdminLoginAttempt(ip, validPassword);
+  if (result !== "success") redirect(`/admin?error=${result}`);
   const cookieStore = await cookies();
   cookieStore.set("fenix_admin", "", { path: "/admin", maxAge: 0 });
   cookieStore.set("fenix_admin", token, {
@@ -68,8 +75,7 @@ async function saveContacts(data: FormData) {
     create: { id: 1, ...contacts },
     update: contacts,
   });
-  revalidatePath("/");
-  revalidatePath("/contacts");
+  revalidatePath("/(public)", "layout");
   redirect("/admin?section=contacts&saved=1");
 }
 
@@ -81,6 +87,7 @@ export default async function Admin({ searchParams }: Props) {
   if (!await authorized()) return <main className={styles.content}>
     <h1>Вход в админку</h1>
     {error === "login" && <p role="alert">Проверьте пароль.</p>}
+    {error === "locked" && <p role="alert">Слишком много неверных попыток. Вход с вашего IP заблокирован на 2 часа после пятой ошибки.</p>}
     <form action={login} className={styles.form}>
       <label>Пароль<input name="password" type="password" autoComplete="current-password" required /></label>
       <button>Войти</button>
@@ -106,7 +113,7 @@ export default async function Admin({ searchParams }: Props) {
         {error === "email" && <p role="alert">{"\u041f\u0440\u043e\u0432\u0435\u0440\u044c\u0442\u0435 email."}</p>}
         <fieldset>
           <legend>Общие ссылки центра</legend>
-          <p>VK и Telegram используются в подвале. В карточках специалистов общая ссылка на VK, Telegram или MAX подставляется, если личная ссылка не указана.</p>
+          <p>В подвале и карточках специалистов используются личные ссылки на VK, Telegram и MAX. Если личное поле пустое, подставляется общая ссылка на эту соцсеть.</p>
           {messengers.map(({ key, label }) => <label key={key}>{label}
             <input type="url" name={key} maxLength={500} defaultValue={contacts[key]} />
           </label>)}

@@ -36,7 +36,7 @@ export default function TestsPage() {
       </div>
       <Image src="/psychological-tests.webp" width={1254} height={1254} preload
         sizes="(max-width: 860px) 90vw, (max-width: 1400px) 42vw, 560px"
-        alt="Профиль человека с золотым лабиринтом, ветвью и листом опросника" />
+        alt="Фото для страницы «Психологические тесты онлайн»" />
     </header>
 
     <ComingSoon
