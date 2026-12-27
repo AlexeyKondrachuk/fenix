@@ -129,7 +129,15 @@ export default async function ContactsPage() {
               <p>Уточните адрес при записи к специалисту.</p>
             )}
           </div>
-          {contacts.address && (
+          {contacts.address === centerAddress ? (
+            <iframe
+              className={styles.mapWidget}
+              src="https://yandex.ru/map-widget/v1/?mode=search&oid=1270025772&ol=biz&z=17"
+              title="Центр «Феникс» на Яндекс Картах"
+              loading="lazy"
+              allowFullScreen
+            />
+          ) : contacts.address && (
             <YandexMap center={contacts.address} hintContent="Центр «Феникс»" />
           )}
         </section>

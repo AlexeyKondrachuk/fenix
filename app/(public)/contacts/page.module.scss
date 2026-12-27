@@ -122,3 +122,11 @@
   dt { font-weight: brand.$font-bold; }
   dd { margin: 0; overflow-wrap: anywhere; }
 }
+.mapWidget {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 420px;
+  border: 0;
+  border-radius: 24px;
+}
