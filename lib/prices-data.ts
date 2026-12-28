@@ -1,6 +1,12 @@
 export type ServicePrice = { name: string; price: string; note: string };
 export type Prices = { title: string; services: ServicePrice[] };
 
+export const priceSpecialists = {
+  adult: { id: 1, path: "/psyhoterapevt" },
+  child: { id: 2, path: "/detskiy-psiholog" },
+} as const;
+export type PriceSpecialist = keyof typeof priceSpecialists;
+
 export function validPrices(value: unknown): value is Prices {
   if (!value || typeof value !== "object") return false;
   const v = value as Prices;
@@ -18,4 +24,9 @@ export const defaultPrices: Prices = {
     { name: "Психотерапевтическая группа «Свободное дыхание» (4 дня, 30 часов)", price: "12 000 руб", note: "" },
     { name: "Оказание медицинской психотерапевтической и психологической помощи военным, спасателям и гражданам, осуществляющим работу в зоне чрезвычайных ситуаций.", price: "По договорённости", note: "" },
   ],
+};
+
+export const defaultChildPrices: Prices = {
+  title: "Стоимость услуг детского психолога",
+  services: [],
 };

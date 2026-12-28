@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { pageMetadata } from "../../../lib/site-seo";
 import Breadcrumbs from "../../../components/Breadcrumbs";
 import PsychotherapistIntro from "../../../components/psychotherapist/PsychotherapistIntro";
@@ -14,11 +15,15 @@ import SpecialistServices from "../uslugi/SpecialistServices";
 import styles from "./page.module.scss";
 
 export const dynamic = "force-dynamic";
-export const metadata = pageMetadata(
-  "/psyhoterapevt",
-  "Психотерапевт Волков Виталий Владимирович",
-  "Врач-психотерапевт, клинический психолог, кандидат медицинских наук. Индивидуальная и групповая психотерапия в центре «Феникс».",
-);
+const pageTitle = "Психотерапевт Волков Виталий Владимирович";
+export const metadata: Metadata = {
+  ...pageMetadata(
+    "/psyhoterapevt",
+    pageTitle,
+    "Врач-психотерапевт Волков Виталий, кандидат медицинских наук. Профессиональная деятельность с 2003 года. Полимодальная немедикаментозная психотерапия.",
+  ),
+  title: { absolute: pageTitle },
+};
 
 export default async function PsychotherapistPage({ searchParams }: { searchParams: Promise<{ reviewPage?: string | string[] }> }) {
   const { reviewPage } = await searchParams;

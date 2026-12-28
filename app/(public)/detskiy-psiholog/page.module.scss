@@ -27,3 +27,48 @@
   &:focus-visible { outline: 2px solid #986446; outline-offset: 3px; }
 }
 .contacts { scroll-margin-top: 180px; }
+
+.approach { border-color: brand.$peach; }
+
+.profileCards {
+  @media (min-width: 62.5rem) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  > section, > section + section { background: #fcf6f1; }
+}
+
+.profileQuote {
+  margin: 1.5rem 0;
+  padding: clamp(1.25rem, 4vw, 2rem);
+  border-radius: brand.$radius-large;
+  background: brand.$peach;
+  color: brand.$green;
+
+  > span {
+    display: block;
+    height: .75em;
+    color: brand.$gold-line;
+    font: 700 4rem/1 Georgia, serif;
+  }
+
+  blockquote {
+    margin: 0;
+    font-size: clamp(1.2rem, 2.8vw, 1.65rem);
+    font-weight: 700;
+    line-height: 1.4;
+  }
+
+  figcaption {
+    margin-top: 1rem;
+    font-size: brand.$font-caption;
+    &::before {
+      display: block;
+      width: 3rem;
+      height: 2px;
+      margin-bottom: .75rem;
+      background: brand.$gold-line;
+      content: '';
+    }
+  }
+}

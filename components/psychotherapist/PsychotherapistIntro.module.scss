@@ -1,5 +1,22 @@
 @use '../../app/styles/typography' as typography;
 @use "../../app/styles/variables" as brand;
+
+.profileText {
+  display: grid;
+  gap: clamp(2rem, 5vw, 4rem);
+  max-width: 52rem;
+  margin: clamp(2.5rem, 6vw, 5rem) auto;
+  overflow-wrap: anywhere;
+
+  h2 {
+    @include typography.section-heading;
+    margin: 0 0 1rem;
+    font-size: clamp(1.45rem, 3vw, 2.25rem);
+  }
+
+  p { margin: 0 0 1rem; }
+  p:last-child { margin-bottom: 0; }
+}
 $accent: #9b8956;
 .intro {
   display: grid;
@@ -148,6 +165,44 @@ $accent: #9b8956;
   p a {
     color: brand.$green;
     text-underline-offset: 4px;
+  }
+}
+.approach {
+  margin-top: clamp(2rem, 4vw, 3.25rem);
+  padding: clamp(1.25rem, 3vw, 2rem);
+  border: 1px solid brand.$sage;
+  border-radius: brand.$radius-large;
+  background: #fbfaf6;
+
+  h2 {
+    @include typography.section-heading;
+    margin: 0 0 1rem;
+    font-size: clamp(1.45rem, 2.5vw, 2rem);
+  }
+
+  p:where(:not(.greeting)) {
+    margin-bottom: 1rem;
+    font-size: 1rem;
+  }
+
+  p:last-child { margin-bottom: 0; }
+}
+.profileCards {
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(1rem, 2.5vw, 2rem);
+  max-width: none;
+
+  > section {
+    padding: clamp(1.25rem, 3vw, 2rem);
+    border-radius: brand.$radius-large;
+    background: brand.$sage;
+  }
+
+  > section + section { background: #fbfaf6; }
+
+  @media (min-width: 62.5rem) {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    align-items: start;
   }
 }
 .actions {

@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { pageMetadata } from "../../../lib/site-seo";
 import Breadcrumbs from "../../../components/Breadcrumbs";
 import YandexMap from "../../../components/YandexMap/YandexMap";
@@ -8,11 +9,15 @@ import { centerAddress, getContacts, getSpecialistChannels } from "../../../lib/
 import styles from "./page.module.scss";
 
 export const dynamic = "force-dynamic";
-export const metadata = pageMetadata(
-  "/contacts",
-  "Контакты",
-  "Контакты центра «Феникс» в Тольятти. Запись к психотерапевту, детскому и семейному психологу.",
-);
+const contactsTitle = "Контакты центра «Феникс» в Тольятти";
+export const metadata: Metadata = {
+  ...pageMetadata(
+    "/contacts",
+    contactsTitle,
+    "Центр «Феникс» в Тольятти, ул. Офицерская, 35. Телефоны для записи к психотерапевту и детскому психологу, адреса кабинетов и карта проезда.",
+  ),
+  title: { absolute: contactsTitle },
+};
 
 export default async function ContactsPage() {
   const contacts = await getContacts();
@@ -43,8 +48,8 @@ export default async function ContactsPage() {
           items={[{ label: "Главная", href: "/" }, { label: "Контакты" }]}
         />
         <header className={styles.intro}>
-          <p className={styles.eyebrow}>Центр «Феникс»</p>
-          <h1>Будем на связи</h1>
+          <p className={styles.eyebrow}>Будем на связи</p>
+          <h1>Контакты центра «Феникс»</h1>
           <p>
             Позвоните или напишите специалисту, чтобы задать вопрос и
             договориться о первой встрече.

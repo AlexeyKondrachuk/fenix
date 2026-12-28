@@ -2,14 +2,14 @@
 import { useSaveNotice } from "../Notifications";
 import { useActionState, useState } from "react";
 import { createClientId } from "../../../lib/client-id";
-import type { Prices } from "../../../lib/prices-data";
+import type { Prices, PriceSpecialist } from "../../../lib/prices-data";
 import { savePrices } from "./actions";
 import styles from "../concerns/concerns.module.scss";
 
-export default function PricesEditor({ initial }: { initial: Prices }) {
+export default function PricesEditor({ initial, specialist }: { initial: Prices; specialist: PriceSpecialist }) {
   const [title, setTitle] = useState(initial.title);
   const [services, setServices] = useState(() => initial.services.map((s, index) => ({ ...s, id: `initial-${index}` })));
-  const [state, action, pending] = useActionState(savePrices, {});
+  const [state, action, pending] = useActionState(savePrices.bind(null, specialist), {});
   useSaveNotice(state, "Цены сохранены");
   const [dirty, setDirty] = useState(false);
   const content: Prices = { title, services: services.map(({ name, price, note }) => ({ name, price, note })) };
@@ -27,6 +27,7 @@ export default function PricesEditor({ initial }: { initial: Prices }) {
       <label>Заголовок блока<input required maxLength={200} value={title} onChange={e => { setTitle(e.target.value); setDirty(true); }} /></label>
       <input type="hidden" name="content" value={JSON.stringify(content)} />
       <p>Укажите цену вместе с валютой, например «6 000 руб», или напишите «По договорённости». Изменения публикуются после сохранения.</p>
+      {specialist === "child" && <p>Пустой прайс скрыт на странице детского психолога.</p>}
       <ol className={styles.list}>{services.map((service, index) => <li key={service.id}>
         <label>Услуга {index + 1}<textarea required maxLength={1000} rows={2} value={service.name} onChange={e => update(service.id, { name: e.target.value })} /></label>
         <label>Стоимость<input required maxLength={100} value={service.price} onChange={e => update(service.id, { price: e.target.value })} /></label>
